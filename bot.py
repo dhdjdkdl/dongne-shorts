@@ -104,6 +104,9 @@ def label(jid, info):
 # ---------------------------------------------------------------- 메시지 처리
 def handle_updates(state, jobs):
     ups = tg('getUpdates', offset=state.get('offset', 0), timeout=0, allowed_updates=['message'])
+    if not state.get('_me'):
+        me = tg('getMe'); wh = tg('getWebhookInfo')
+        print(f"bot=@{me.get('username')} updates={len(ups)} webhook={'yes' if wh.get('url') else 'no'} pending={wh.get('pending_update_count')}")
     for u in ups:
         state['offset'] = u['update_id'] + 1
         m = u.get('message') or {}
