@@ -129,40 +129,47 @@ def silences(path, noise='-38dB', d=0.12):
                        capture_output=True, text=True, errors='ignore')
     st = [float(x) for x in re.findall(r'silence_start: ([\d.]+)', r.stderr)]
     en = [float(x) for x in re.findall(r'silence_end: ([\d.]+)', r.stderr)]
-    return list(zip(st, en))
+    out = []
+    for a, b in zip(st, en):  # 아주 짧은 잡음(0.12초 미만)으로 끊긴 쉼은 하나로 합친다
+        if out and a - out[-1][1] < 0.12: out[-1] = (out[-1][0], b)
+        else: out.append((a, b))
+    return out
 
-def split_points(path, texts):
-    """긴 음성 1개를 문장 수만큼 자를 지점(초) 찾기: 글자 수 비율로 예상 위치를 잡고, 가까운 긴 쉼을 고름(DP)."""
-    total = wav_len(path); n = len(texts)
+def split_points(path, texts, A=3.0, B=2.0):
+    """긴 음성 1개를 문장 수만큼 자를 지점(초) 찾기.
+    쉼 후보 중에서, (1) 문장마다 말 속도가 고르게 나오고 (2) 긴 쉼을 고르는 조합을 DP로 찾는다."""
+    import math
+    total = wav_len(path); n = len(texts); k = n - 1
+    if k == 0: return []
     sil = [(s, e) for s, e in silences(path) if s > 0.05 and e < total - 0.05]
     w = [max(1, len(re.findall(r'[가-힣0-9A-Za-z]', t))) for t in texts]
-    exp = []; acc = 0
-    for x in w[:-1]: acc += x; exp.append(total * acc / sum(w))
-    k = n - 1
-    if k == 0: return []
     if len(sil) < k:
-        log('쉼 구간이 부족해서 글자 비율로 자름'); return exp
-    # 1순위: 문장 사이 쉼(약 1초 지시)이 문장 안 쉼표보다 확실히 길면, 가장 긴 쉼 k개를 그대로 쓴다
-    by_len = sorted(sil, key=lambda x: x[1] - x[0], reverse=True)
-    dk = by_len[k - 1][1] - by_len[k - 1][0]
-    dn = (by_len[k][1] - by_len[k][0]) if len(by_len) > k else 0
-    if dk >= 0.45 and dk - dn >= 0.12:
-        return sorted((a + b) / 2 for a, b in by_len[:k])
-    M = len(sil); NEG = -1e18
-    def score(j, i):  # j번째 쉼을 i번째 경계로 쓸 때 점수
-        s, e = sil[j]; mid = (s + e) / 2
-        return min(e - s, 1.2) * 3.0 - 1.6 * abs(mid - exp[i]) / (total / n)
+        log('쉼 구간이 부족해서 글자 비율로 자름'); acc = 0; out = []
+        for x in w[:-1]: acc += x; out.append(total * acc / sum(w))
+        return out
+    mids = [(s + e) / 2 for s, e in sil]; durs = [e - s for s, e in sil]
+    r0 = sum(w) / total; M = len(sil); NEG = -1e18
+    def seg(i, t0, t1):  # i번째 문장이 t0~t1 일 때 점수
+        L = t1 - t0
+        if L <= 0.25: return NEG
+        return -A * abs(math.log((w[i] / L) / r0))
+    bonus = [B * min(d, 1.0) for d in durs]
     dp = [[NEG] * M for _ in range(k)]; bk = [[-1] * M for _ in range(k)]
-    for j in range(M): dp[0][j] = score(j, 0)
+    for j in range(M): dp[0][j] = seg(0, 0, mids[j]) + bonus[j]
     for i in range(1, k):
-        best, bj = NEG, -1
-        for j in range(M):
-            if j - 1 >= 0 and dp[i - 1][j - 1] > best: best, bj = dp[i - 1][j - 1], j - 1
-            if best > NEG: dp[i][j] = best + score(j, i); bk[i][j] = bj
-    j = max(range(M), key=lambda x: dp[k - 1][x]); pts = []
+        for j in range(i, M):
+            best, bj = NEG, -1
+            for jj in range(i - 1, j):
+                if dp[i - 1][jj] <= NEG / 2: continue
+                v = dp[i - 1][jj] + seg(i, mids[jj], mids[j])
+                if v > best: best, bj = v, jj
+            if bj >= 0: dp[i][j] = best + bonus[j]; bk[i][j] = bj
+    j = max(range(M), key=lambda x: dp[k - 1][x] + seg(k, mids[x], total) if dp[k - 1][x] > NEG / 2 else NEG)
+    pts = []
     for i in range(k - 1, -1, -1):
-        s, e = sil[j]; pts.append((s + e) / 2); j = bk[i][j]
+        pts.append(mids[j]); j = bk[i][j]
     return pts[::-1]
+
 
 def cut(src, dst, a, b):
     with wave.open(src) as r:
