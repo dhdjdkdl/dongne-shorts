@@ -37,15 +37,15 @@ HELP = ('📌 사용법\n'
 
 
 # ---------------------------------------------------------------- 텔레그램
-def tg(method, timeout=60, **params):
+def tg(method, http_timeout=60, **params):
     data = urllib.parse.urlencode({k: (json.dumps(v) if isinstance(v, (dict, list)) else v) for k, v in params.items()}).encode()
-    with urllib.request.urlopen(urllib.request.Request(f'{API}/{method}', data), timeout=timeout) as r:
+    with urllib.request.urlopen(urllib.request.Request(f'{API}/{method}', data), timeout=http_timeout) as r:
         res = json.load(r)
     if not res.get('ok'): raise RuntimeError(res)
     return res['result']
 
 
-def tg_file(method, field, path, timeout=300, **params):
+def tg_file(method, field, path, http_timeout=300, **params):
     boundary = uuid.uuid4().hex; body = b''
     for k, v in params.items():
         body += f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
@@ -54,7 +54,7 @@ def tg_file(method, field, path, timeout=300, **params):
              f'Content-Type: application/octet-stream\r\n\r\n').encode('latin-1', 'ignore')
     body += open(path, 'rb').read() + f'\r\n--{boundary}--\r\n'.encode()
     req = urllib.request.Request(f'{API}/{method}', body, {'Content-Type': f'multipart/form-data; boundary={boundary}'})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    with urllib.request.urlopen(req, timeout=http_timeout) as r:
         return json.load(r)
 
 
