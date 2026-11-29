@@ -3,8 +3,8 @@
  "jobs": {
   "06": {
    "announced": true,
-   "status": "ready",
-   "done_at": "2026-11-29 10:21"
+   "status": "done",
+   "done_at": "2026-11-29 10:24"
   }
  },
  "owner": 5843377507
