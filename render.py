@@ -7,6 +7,11 @@
 job JSON이 하는 일: 문장마다 음성 1개 → 그 길이만큼 장면 1개 → 이어 붙여 mp4.
 음성은 영상당 TTS 1번(batch)으로 만들어 work/<id>/line_XX.wav 로 잘라 캐시하므로, 자막이나 장면만 고쳐서 다시 돌리면 TTS를 다시 부르지 않는다.
 """
+import socket as _socket
+_orig_gai = _socket.getaddrinfo
+def _gai4(host, port, family=0, *a, **k):  # GitHub 서버에서 IPv6가 막혀 있어서 IPv4만 쓴다
+    return _orig_gai(host, port, _socket.AF_INET, *a, **k)
+_socket.getaddrinfo = _gai4
 import base64, hashlib, json, os, re, subprocess, sys, time, urllib.request, urllib.error, wave, shutil
 from scenes import render_scene
 

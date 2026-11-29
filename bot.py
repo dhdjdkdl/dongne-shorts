@@ -9,6 +9,11 @@
 비밀 설정(GitHub Secrets): TELEGRAM_BOT_TOKEN, GEMINI_API_KEY
 처음 /start 를 보낸 사람이 주인이 되고, 그 뒤로는 주인 메시지만 받는다.
 """
+import socket as _socket
+_orig_gai = _socket.getaddrinfo
+def _gai4(host, port, family=0, *a, **k):  # GitHub 서버에서 IPv6가 막혀 있어서 IPv4만 쓴다
+    return _orig_gai(host, port, _socket.AF_INET, *a, **k)
+_socket.getaddrinfo = _gai4
 import glob, json, os, re, shutil, subprocess, sys, time, urllib.parse, urllib.request, uuid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
