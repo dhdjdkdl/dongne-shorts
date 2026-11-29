@@ -1,0 +1,7 @@
+__pycache__/
+out/
+work/*/line_*
+work/*/voice.wav
+work/*/frame_*
+work/*/video.txt
+.lock

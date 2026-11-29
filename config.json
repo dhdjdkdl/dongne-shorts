@@ -1,0 +1,28 @@
+{
+  "channel": "동네경제학",
+  "tts_mode": "batch",
+  "tts_models": [
+    "gemini-3.8-flash-tts",
+    "gemini-3.1-flash-tts-preview",
+    "gemini-3.8-flash-lite-tts",
+    "gemini-2.5-flash-preview-tts"
+  ],
+  "language_code": "ko-KR",
+  "voice": "Koda",
+  "fallback_voice": "Kore",
+  "tts_style": "Read the following Korean text as a friendly, clear explainer for a short-form economics video. Bright and curious tone, slightly fast pace.",
+  "tts_delay_sec": 2,
+  "api_key_env_names": [
+    "GEMINI_API_KEY",
+    "GOOGLE_API_KEY",
+    "GEMINI_KEY"
+  ],
+  "env_files": [],
+  "pause_sec": 0.35,
+  "lead_sec": 0.25,
+  "tail_sec": 1.0,
+  "img_dir": "images",
+  "out_dir": "out",
+  "ffmpeg": "ffmpeg",
+  "batch_pause_hint": "Each blank-line-separated paragraph is one sentence of the script: read them in order, never skip or merge lines, and leave a clear pause of about one second between paragraphs."
+}

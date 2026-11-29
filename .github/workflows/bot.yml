@@ -1,0 +1,48 @@
+name: dongne-bot
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"     # 10분마다 텔레그램 확인 (GitHub 사정으로 조금 늦을 수 있음)
+  push:
+    branches: [main]
+    paths: ["jobs/**"]         # Claude가 대본을 올리면 바로 실행
+  workflow_dispatch: {}        # Actions 탭에서 수동 실행
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dongne-bot
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install tools
+        run: |
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          pip install -q pillow
+
+      - name: Run bot
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python bot.py
+
+      - name: Save state, photos, voice cache
+        if: always()
+        run: |
+          git config user.name "dongne-bot"
+          git config user.email "dongne-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -q -m "bot: update [skip ci]"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done

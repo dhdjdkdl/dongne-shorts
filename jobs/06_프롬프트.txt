@@ -1,0 +1,9 @@
+[06 키오스크는 왜 이렇게 늘었을까?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 06 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 훅) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Inside a bright modern Korean fast-food restaurant, three tall self-order touchscreen kiosks standing side by side near the entrance, screens glowing with colorful burger menu pictures. Two or three customers are using the kiosks, seen from behind or the side so faces are not visible. Behind them, a mostly empty ordering counter with no staff in front. Slightly elevated eye-level view, natural daylight mixed with warm indoor lighting, shallow depth of field, realistic smartphone photo look. No readable text, no brand logos, no watermarks.
+
+──────────────── 2번 (단점 · 어르신) ────────────────
+Photorealistic vertical photo, 4:5 ratio. An elderly Korean man in a beige jacket standing in front of a self-order touchscreen kiosk in a fast-food restaurant, seen from behind and slightly to the side, his face not visible. He is leaning toward the screen with one finger raised, hesitating, looking a little confused. The kiosk screen shows many small colorful menu buttons, slightly blurred. Soft warm indoor lighting, calm and empathetic mood, realistic smartphone photo look. No readable text, no brand logos, no watermarks.

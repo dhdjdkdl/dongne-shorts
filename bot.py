@@ -1,0 +1,238 @@
+"""동네경제학 텔레그램 봇 (GitHub Actions에서 10분마다 + 대본이 올라올 때마다 실행).
+
+하는 일:
+  1) 텔레그램 새 메시지 처리: 사진 저장, 명령어(/상태 /다시 /사진초기화 /도움말)
+  2) 새 대본(jobs/*.json)이 올라오면 봇이 알려주고 ChatGPT 사진 프롬프트를 보냄
+  3) 사진이 다 모인 대본을 렌더링해서 영상과 캡션을 텔레그램으로 보냄
+상태는 state.json 에 저장되고, 워크플로가 저장소에 커밋한다.
+
+비밀 설정(GitHub Secrets): TELEGRAM_BOT_TOKEN, GEMINI_API_KEY
+처음 /start 를 보낸 사람이 주인이 되고, 그 뒤로는 주인 메시지만 받는다.
+"""
+import glob, json, os, re, shutil, subprocess, sys, time, urllib.parse, urllib.request, uuid
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+os.chdir(HERE)
+TOKEN = os.environ['TELEGRAM_BOT_TOKEN'].strip()
+API = f'https://api.telegram.org/bot{TOKEN}'
+STATE_PATH = 'state.json'
+TIME_BUDGET = 45 * 60  # 한 번 실행에 쓰는 최대 시간(초)
+START = time.time()
+
+HELP = ('📌 사용법\n'
+        '1) Claude가 대본을 올리면 제가 사진 프롬프트를 보내드려요.\n'
+        '2) ChatGPT로 뽑은 사진을 여기로 보내주세요. 설명에 번호(예: 07)를 적으면 확실해요.\n'
+        '   번호가 없으면 사진을 기다리는 가장 오래된 대본에 들어가요. 순서대로 1번, 2번 사진이 돼요.\n'
+        '3) 사진이 다 모이면 10~20분 안에 영상과 캡션을 보내드려요.\n\n'
+        '명령어\n'
+        '/상태 - 대본별 진행 상황\n'
+        '/다시 07 - 07번 다시 만들기 (목소리는 재사용)\n'
+        '/사진초기화 07 - 07번 사진 지우고 다시 받기\n'
+        '/도움말 - 이 안내')
+
+
+# ---------------------------------------------------------------- 텔레그램
+def tg(method, timeout=60, **params):
+    data = urllib.parse.urlencode({k: (json.dumps(v) if isinstance(v, (dict, list)) else v) for k, v in params.items()}).encode()
+    with urllib.request.urlopen(urllib.request.Request(f'{API}/{method}', data), timeout=timeout) as r:
+        res = json.load(r)
+    if not res.get('ok'): raise RuntimeError(res)
+    return res['result']
+
+
+def tg_file(method, field, path, timeout=300, **params):
+    boundary = uuid.uuid4().hex; body = b''
+    for k, v in params.items():
+        body += f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
+    name = os.path.basename(path).encode('utf-8').decode('latin-1', 'ignore') or 'file'
+    body += (f'--{boundary}\r\nContent-Disposition: form-data; name="{field}"; filename="{name}"\r\n'
+             f'Content-Type: application/octet-stream\r\n\r\n').encode('latin-1', 'ignore')
+    body += open(path, 'rb').read() + f'\r\n--{boundary}--\r\n'.encode()
+    req = urllib.request.Request(f'{API}/{method}', body, {'Content-Type': f'multipart/form-data; boundary={boundary}'})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.load(r)
+
+
+def say(state, text):
+    if state.get('owner'):
+        for i in range(0, len(text), 3900):
+            tg('sendMessage', chat_id=state['owner'], text=text[i:i + 3900])
+
+
+def download(file_id, dest):
+    info = tg('getFile', file_id=file_id)
+    url = f'https://api.telegram.org/file/bot{TOKEN}/{info["file_path"]}'
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    with urllib.request.urlopen(url, timeout=120) as r, open(dest, 'wb') as f:
+        shutil.copyfileobj(r, f)
+
+
+# ---------------------------------------------------------------- 대본
+def load_jobs():
+    jobs = {}
+    for jf in sorted(glob.glob('jobs/*.json')):
+        try:
+            j = json.load(open(jf, encoding='utf-8-sig'))
+        except Exception as e:
+            jobs[os.path.basename(jf)] = {'error': str(e), 'file': jf}; continue
+        jid = str(j['id'])
+        need = []
+        for s in j['segments']:
+            sc = s.get('scene')
+            if isinstance(sc, dict) and sc.get('img') and sc['img'] not in need: need.append(sc['img'])
+            if isinstance(sc, dict) and sc.get('type') == 'draw':
+                for e in sc.get('elements', []):
+                    if e.get('t') == 'img' and e.get('src') and e['src'] not in need: need.append(e['src'])
+        jobs[jid] = {'file': jf, 'title': ' '.join(j.get('title', [])), 'need': need, 'caption': j.get('caption', ''),
+                     'slug': j.get('slug', 'video')}
+    return jobs
+
+
+def have(jid, need):
+    return [n for n in need if os.path.exists(os.path.join('images', jid, n))]
+
+
+def label(jid, info):
+    return f"{jid} {info.get('title', '')}".strip()
+
+
+# ---------------------------------------------------------------- 메시지 처리
+def handle_updates(state, jobs):
+    ups = tg('getUpdates', offset=state.get('offset', 0), timeout=0, allowed_updates=['message'])
+    for u in ups:
+        state['offset'] = u['update_id'] + 1
+        m = u.get('message') or {}
+        chat = m.get('chat', {}).get('id'); text = (m.get('text') or m.get('caption') or '').strip()
+        if not state.get('owner'):
+            if text.startswith('/start'):
+                state['owner'] = chat
+                say(state, '안녕하세요! 동네경제학 제작봇이에요. 이제 이 대화로만 움직여요.\n\n' + HELP)
+            continue
+        if chat != state['owner']: continue
+        if m.get('photo') or (m.get('document') or {}).get('mime_type', '').startswith('image/'):
+            on_photo(state, jobs, m, text)
+        elif text.startswith('/'):
+            on_command(state, jobs, text)
+        elif text:
+            say(state, '사진이나 명령어만 알아들어요. /도움말 을 보내보세요.')
+
+
+def target_job(state, jobs, text):
+    m = re.search(r'\d+', text or '')
+    if m:
+        jid = m.group(0).zfill(2)
+        if jid in jobs: return jid
+    for jid, info in jobs.items():
+        if 'need' in info and state['jobs'].get(jid, {}).get('status') == 'waiting' and len(have(jid, info['need'])) < len(info['need']):
+            return jid
+    return None
+
+
+def on_photo(state, jobs, m, text):
+    jid = target_job(state, jobs, text)
+    if not jid:
+        say(state, '사진을 기다리는 대본이 없어요. 설명에 번호(예: 07)를 적어서 다시 보내주세요.'); return
+    info = jobs[jid]; got = have(jid, info['need'])
+    missing = [n for n in info['need'] if n not in got]
+    if not missing:
+        say(state, f'{label(jid, info)}: 사진이 이미 다 있어요. 바꾸려면 /사진초기화 {jid} 후 다시 보내주세요.'); return
+    fid = m['photo'][-1]['file_id'] if m.get('photo') else m['document']['file_id']
+    download(fid, os.path.join('images', jid, missing[0]))
+    n = len(got) + 1
+    if n < len(info['need']):
+        say(state, f'{label(jid, info)}: 사진 {n}/{len(info["need"])}장 받았어요. {len(info["need"]) - n}장 더 보내주세요.')
+    else:
+        state['jobs'].setdefault(jid, {})['status'] = 'ready'
+        say(state, f'{label(jid, info)}: 사진 {n}장 다 받았어요! 지금 만들기 시작해요. (5~10분)')
+
+
+def on_command(state, jobs, text):
+    cmd = text.split()[0].split('@')[0]; arg = text[len(cmd):].strip()
+    if cmd in ('/도움말', '/help', '/start'):
+        say(state, HELP)
+    elif cmd in ('/상태', '/status', '/목록', '/list'):
+        lines = []
+        names = {'waiting': '사진 기다리는 중', 'ready': '만들 차례', 'done': '완성', 'failed': '실패'}
+        for jid, info in jobs.items():
+            if 'need' not in info: lines.append(f'⚠️ {jid}: 대본 오류'); continue
+            st = state['jobs'].get(jid, {}).get('status', 'new')
+            extra = f' (사진 {len(have(jid, info["need"]))}/{len(info["need"])})' if st == 'waiting' else ''
+            lines.append(f'• {label(jid, info)}: {names.get(st, "새 대본")}{extra}')
+        say(state, '\n'.join(lines) or '아직 대본이 없어요.')
+    elif cmd in ('/다시', '/redo'):
+        jid = (re.search(r'\d+', arg) or [None])[0]
+        jid = jid.zfill(2) if jid else None
+        if not jid or jid not in jobs: say(state, '예: /다시 07'); return
+        state['jobs'].setdefault(jid, {})['status'] = 'ready' if len(have(jid, jobs[jid]['need'])) == len(jobs[jid]['need']) else 'waiting'
+        say(state, f'{label(jid, jobs[jid])}: 다시 만들게요.')
+    elif cmd in ('/사진초기화', '/resetphotos'):
+        jid = (re.search(r'\d+', arg) or [None])[0]
+        jid = jid.zfill(2) if jid else None
+        if not jid or jid not in jobs: say(state, '예: /사진초기화 07'); return
+        shutil.rmtree(os.path.join('images', jid), ignore_errors=True)
+        state['jobs'].setdefault(jid, {})['status'] = 'waiting'
+        say(state, f'{label(jid, jobs[jid])}: 사진을 지웠어요. 1번부터 다시 보내주세요.')
+    else:
+        say(state, '모르는 명령어예요. /도움말 을 보내보세요.')
+
+
+# ---------------------------------------------------------------- 새 대본 알림 + 렌더링
+def announce(state, jobs):
+    for jid, info in jobs.items():
+        if 'need' not in info:
+            if not state['jobs'].get(jid, {}).get('warned'):
+                state['jobs'].setdefault(jid, {})['warned'] = True
+                say(state, f'⚠️ 대본 파일을 읽지 못했어요: {jid}\n{info["error"]}')
+            continue
+        js = state['jobs'].setdefault(jid, {})
+        if js.get('announced'): continue
+        js['announced'] = True
+        if len(have(jid, info['need'])) == len(info['need']):
+            js['status'] = 'ready'; say(state, f'🆕 {label(jid, info)} 대본이 올라왔어요. 사진이 필요 없어서 바로 만들게요.'); continue
+        js['status'] = 'waiting'
+        msg = f'🆕 {label(jid, info)} 대본이 올라왔어요!\n사진 {len(info["need"])}장을 순서대로 보내주세요. (설명에 {jid} 라고 적으면 확실해요)'
+        say(state, msg)
+        pf = glob.glob(f'jobs/{jid}_프롬프트*.txt') + glob.glob(f'jobs/{jid}_prompt*.txt')
+        if pf: say(state, open(pf[0], encoding='utf-8').read())
+
+
+def render_ready(state, jobs):
+    for jid, info in jobs.items():
+        js = state['jobs'].get(jid, {})
+        if js.get('status') != 'ready': continue
+        if time.time() - START > TIME_BUDGET - 8 * 60:
+            say(state, f'{label(jid, info)}: 이번 차례 시간이 부족해서 다음 실행 때 만들게요.'); break
+        p = subprocess.run([sys.executable, 'render.py', info['file']] + (['--dummy'] if os.environ.get('DONGNE_DUMMY') else []), capture_output=True, text=True)
+        out = os.path.join('out', f"동네경제학_{jid}_{info['slug']}.mp4")
+        if p.returncode == 0 and os.path.exists(out):
+            mb = os.path.getsize(out) / 1e6
+            r = tg_file('sendVideo', 'video', out, chat_id=state['owner'], supports_streaming='true',
+                        caption=f'✅ {label(jid, info)} 완성 ({mb:.1f}MB)')
+            if not r.get('ok'):
+                tg_file('sendDocument', 'document', out, chat_id=state['owner'], caption=f'✅ {label(jid, info)} 완성')
+            if info['caption']: say(state, info['caption'])
+            js['status'] = 'done'; js['done_at'] = time.strftime('%Y-%m-%d %H:%M')
+        else:
+            js['status'] = 'failed'
+            tail = (p.stdout + '\n' + p.stderr).strip()[-1500:]
+            say(state, f'❌ {label(jid, info)} 만들기 실패. 이 메시지를 Claude에게 보여주세요.\n\n{tail}')
+            print(tail)
+        state['jobs'][jid] = js
+
+
+def main():
+    state = json.load(open(STATE_PATH, encoding='utf-8')) if os.path.exists(STATE_PATH) else {}
+    state.setdefault('offset', 0); state.setdefault('jobs', {})
+    jobs = load_jobs()
+    try:
+        if state.get('owner'): announce(state, jobs)   # 새 대본 먼저 알려야 사진이 그 대본으로 들어감
+        handle_updates(state, jobs)
+        if state.get('owner'):
+            announce(state, jobs)
+            render_ready(state, jobs)
+    finally:
+        json.dump(state, open(STATE_PATH, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+
+
+if __name__ == '__main__':
+    main()
