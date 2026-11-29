@@ -31,6 +31,15 @@ jobs:
           which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           pip install -q pillow
 
+      - name: Network check
+        continue-on-error: true
+        run: |
+          getent ahosts api.telegram.org | head -4 || true
+          curl -4 -sS -m 15 -o /dev/null -w "telegram v4: %{http_code}\n" https://api.telegram.org || true
+          curl -6 -sS -m 15 -o /dev/null -w "telegram v6: %{http_code}\n" https://api.telegram.org || true
+          curl -sS -m 15 -o /dev/null -w "google: %{http_code}\n" https://generativelanguage.googleapis.com || true
+          env | grep -i proxy || echo "no proxy env"
+
       - name: Run bot
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
