@@ -1,0 +1,9 @@
+[07 점심 특선이 싼 건 빈자리 때문이다?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 07 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 빈자리) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Inside a cozy Korean barbecue restaurant at lunchtime, many wooden tables with built-in grills standing empty and neatly set, chairs tucked in. Only one or two tables in the far background have customers, seen from behind or blurred so faces are not visible. Bright midday sunlight coming through the front windows, calm and quiet mood, slightly elevated eye-level view, shallow depth of field, realistic smartphone photo look. No readable text, no brand logos, no watermarks.
+
+──────────────── 2번 (점심 특선 한 상) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Close-up of a Korean lunch set meal on a wooden restaurant table: a bowl of rice, a hot stew in a small earthenware pot, a plate of grilled meat, and several small side dishes (banchan) arranged neatly on a tray. Steam rising from the stew, chopsticks and a spoon beside the tray. Warm natural daylight, appetizing and homely mood, realistic smartphone food photo look. No people, no readable text, no menus, no brand logos, no watermarks.
