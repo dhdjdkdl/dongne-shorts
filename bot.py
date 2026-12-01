@@ -2,7 +2,8 @@
 
 하는 일:
   1) 텔레그램 새 메시지 처리: 사진 저장, 명령어(/상태 /다시 /사진초기화 /도움말)
-  2) 새 대본(jobs/*.json)이 올라오면 봇이 알려주고 ChatGPT 사진 프롬프트를 보냄
+  2) 새 대본(jobs/*.json)이 올라오면 '저장됨'으로만 알리고, 사용자가 "7번 할래"처럼
+     시작을 말하면 그때 ChatGPT 사진 프롬프트를 보냄
   3) 사진이 다 모인 대본을 렌더링해서 영상과 캡션을 텔레그램으로 보냄
 상태는 state.json 에 저장되고, 워크플로가 저장소에 커밋한다.
 
@@ -25,12 +26,13 @@ TIME_BUDGET = 45 * 60  # 한 번 실행에 쓰는 최대 시간(초)
 START = time.time()
 
 HELP = ('📌 사용법\n'
-        '1) Claude가 대본을 올리면 제가 사진 프롬프트를 보내드려요.\n'
+        '1) Claude가 대본을 올리면 저장만 해둬요. "7번 할래" 또는 /시작 07 이라고 보내면 사진 프롬프트를 보내드려요.\n'
         '2) ChatGPT로 뽑은 사진을 여기로 보내주세요. 설명에 번호(예: 07)를 적으면 확실해요.\n'
         '   번호가 없으면 사진을 기다리는 가장 오래된 대본에 들어가요. 순서대로 1번, 2번 사진이 돼요.\n'
         '3) 사진이 다 모이면 10~20분 안에 영상과 캡션을 보내드려요.\n\n'
         '명령어\n'
         '/상태 - 대본별 진행 상황\n'
+        '/시작 07 - 07번 시작 (사진 프롬프트 받기)\n'
         '/다시 07 - 07번 다시 만들기 (목소리는 재사용)\n'
         '/사진초기화 07 - 07번 사진 지우고 다시 받기\n'
         '/도움말 - 이 안내')
@@ -122,7 +124,30 @@ def handle_updates(state, jobs):
         elif text.startswith('/'):
             on_command(state, jobs, text)
         elif text:
-            say(state, '사진이나 명령어만 알아들어요. /도움말 을 보내보세요.')
+            jid = num_job(jobs, text)
+            if jid: start_job(state, jobs, jid)
+            else: say(state, '번호를 알려주세요. 예: "7번 할래" 또는 /시작 07\n(/상태 로 저장된 대본을 볼 수 있어요)')
+
+
+def num_job(jobs, text):
+    m = re.search(r'\d+', text or '')
+    if m:
+        jid = m.group(0).zfill(2)
+        if jid in jobs and 'need' in jobs[jid]: return jid
+    return None
+
+
+def start_job(state, jobs, jid):
+    info = jobs[jid]; js = state['jobs'].setdefault(jid, {})
+    if js.get('status') in ('ready', 'done'):
+        say(state, f'{label(jid, info)}: 이미 {"완성됐어요" if js["status"] == "done" else "만드는 중이에요"}. 다시 만들려면 /다시 {jid}'); return
+    if len(have(jid, info['need'])) == len(info['need']):
+        js['status'] = 'ready'; say(state, f'▶️ {label(jid, info)}: 사진이 필요 없어서 바로 만들게요.'); return
+    js['status'] = 'waiting'
+    n = len(have(jid, info['need']))
+    say(state, f'▶️ {label(jid, info)} 시작!\n사진 {len(info["need"]) - n}장을 순서대로 보내주세요. (설명에 {jid} 라고 적으면 확실해요)')
+    pf = glob.glob(f'jobs/{jid}_프롬프트*.txt') + glob.glob(f'jobs/{jid}_prompt*.txt')
+    if pf: say(state, open(pf[0], encoding='utf-8').read())
 
 
 def target_job(state, jobs, text):
@@ -138,8 +163,10 @@ def target_job(state, jobs, text):
 
 def on_photo(state, jobs, m, text):
     jid = target_job(state, jobs, text)
+    if jid and state['jobs'].get(jid, {}).get('status') in (None, 'saved'):
+        state['jobs'].setdefault(jid, {})['status'] = 'waiting'
     if not jid:
-        say(state, '사진을 기다리는 대본이 없어요. 설명에 번호(예: 07)를 적어서 다시 보내주세요.'); return
+        say(state, '시작한 대본이 없어요. 먼저 "7번 할래"처럼 보내거나, 사진 설명에 번호(예: 07)를 적어주세요.'); return
     info = jobs[jid]; got = have(jid, info['need'])
     missing = [n for n in info['need'] if n not in got]
     if not missing:
@@ -160,13 +187,17 @@ def on_command(state, jobs, text):
         say(state, HELP)
     elif cmd in ('/상태', '/status', '/목록', '/list'):
         lines = []
-        names = {'waiting': '사진 기다리는 중', 'ready': '만들 차례', 'done': '완성', 'failed': '실패'}
+        names = {'saved': '저장됨 (시작 전)', 'waiting': '사진 기다리는 중', 'ready': '만들 차례', 'done': '완성', 'failed': '실패'}
         for jid, info in jobs.items():
             if 'need' not in info: lines.append(f'⚠️ {jid}: 대본 오류'); continue
             st = state['jobs'].get(jid, {}).get('status', 'new')
             extra = f' (사진 {len(have(jid, info["need"]))}/{len(info["need"])})' if st == 'waiting' else ''
             lines.append(f'• {label(jid, info)}: {names.get(st, "새 대본")}{extra}')
         say(state, '\n'.join(lines) or '아직 대본이 없어요.')
+    elif cmd in ('/시작', '/start_job', '/go'):
+        jid = num_job(jobs, arg)
+        if not jid: say(state, '예: /시작 07'); return
+        start_job(state, jobs, jid)
     elif cmd in ('/다시', '/redo'):
         jid = (re.search(r'\d+', arg) or [None])[0]
         jid = jid.zfill(2) if jid else None
@@ -195,13 +226,8 @@ def announce(state, jobs):
         js = state['jobs'].setdefault(jid, {})
         if js.get('announced'): continue
         js['announced'] = True
-        if len(have(jid, info['need'])) == len(info['need']):
-            js['status'] = 'ready'; say(state, f'🆕 {label(jid, info)} 대본이 올라왔어요. 사진이 필요 없어서 바로 만들게요.'); continue
-        js['status'] = 'waiting'
-        msg = f'🆕 {label(jid, info)} 대본이 올라왔어요!\n사진 {len(info["need"])}장을 순서대로 보내주세요. (설명에 {jid} 라고 적으면 확실해요)'
-        say(state, msg)
-        pf = glob.glob(f'jobs/{jid}_프롬프트*.txt') + glob.glob(f'jobs/{jid}_prompt*.txt')
-        if pf: say(state, open(pf[0], encoding='utf-8').read())
+        js['status'] = 'saved'
+        say(state, f'📥 {label(jid, info)} 대본 저장됨. 만들 때 "{jid.lstrip("0") or jid}번 할래"라고 보내주세요.')
 
 
 def render_ready(state, jobs):
