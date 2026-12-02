@@ -22,8 +22,11 @@ os.chdir(HERE)
 TOKEN = os.environ['TELEGRAM_BOT_TOKEN'].strip()
 API = f'https://api.telegram.org/bot{TOKEN}'
 STATE_PATH = 'state.json'
-TIME_BUDGET = 45 * 60  # 한 번 실행에 쓰는 최대 시간(초)
-LISTEN = 20 * 60       # 사진을 기다리는 대본이 있으면 이 시간 동안 계속 귀 기울임 (사진 오면 바로 처리)
+TIME_BUDGET = 340 * 60  # 한 번 실행에 쓰는 최대 시간(초) — 워크플로 제한 350분 안
+LISTEN = 320 * 60       # 깨어 있는 최대 시간. 다 쓰면 스스로 다음 실행을 불러 이어서 깨어 있음
+IDLE_KEEP = 3 * 3600    # 할 일이 없어도 마지막 메시지 뒤 3시간은 깨어 있음 (/다시 등 바로 응답)
+# GitHub 예약 실행(cron)은 몇 시간씩 밀리기 때문에, 할 일이 있는 동안은 봇이 계속 깨어서
+# 텔레그램을 실시간으로 듣는다. 사진이 오면 바로 받고, 다 모이면 바로 렌더링한다.
 START = time.time()
 
 HELP = ('📌 사용법\n'
@@ -116,6 +119,7 @@ def handle_updates(state, jobs, poll=0):
         print(f"bot=@{me.get('username')} updates={len(ups)} webhook={'yes' if wh.get('url') else 'no'} pending={wh.get('pending_update_count')}")
     for u in ups:
         state['offset'] = u['update_id'] + 1
+        state['last_msg'] = time.time()
         m = u.get('message') or {}
         chat = m.get('chat', {}).get('id'); text = (m.get('text') or m.get('caption') or '').strip()
         if not state.get('owner'):
@@ -148,7 +152,7 @@ def start_job(state, jobs, jid, new=False):
         say(state, f'{label(jid, info)}: 이미 {"완성됐어요" if js["status"] == "done" else "만드는 중이에요"}. 다시 만들려면 /다시 {jid}'); return
     if len(have(jid, info['need'])) == len(info['need']):
         js['status'] = 'ready'; say(state, f'{"🆕" if new else "▶️"} {label(jid, info)}: 사진이 필요 없어서 바로 만들게요.'); return
-    js['status'] = 'waiting'
+    js['status'] = 'waiting'; js['since'] = time.time()
     n = len(have(jid, info['need']))
     head = f'🆕 {label(jid, info)} 대본이 올라왔어요!' if new else f'▶️ {label(jid, info)}'
     say(state, f'{head}\n사진 {len(info["need"]) - n}장을 순서대로 보내주세요. (설명에 {jid} 라고 적으면 확실해요)')
@@ -259,21 +263,66 @@ def render_ready(state, jobs):
         state['jobs'][jid] = js
 
 
+def busy(state):
+    now = time.time()
+    if any(v.get('status') == 'ready' for v in state['jobs'].values()): return True
+    # 사진을 기다리는 대본: 알린 뒤 18시간까지만 깨어서 기다림 (그 뒤엔 메시지가 오면 다시 깸)
+    if any(v.get('status') == 'waiting' and now - v.get('since', now) < 18 * 3600 for v in state['jobs'].values()): return True
+    return now - state.get('last_msg', 0) < IDLE_KEEP
+
+
+def git(*a):
+    return subprocess.run(['git', *a], capture_output=True, text=True)
+
+
+def persist(state):
+    """깨어 있는 동안 받은 사진·상태를 바로 저장소에 올리고, Claude가 새로 올린 대본을 받아온다."""
+    save(state)
+    if not os.environ.get('GITHUB_ACTIONS'): return
+    git('add', '-A')
+    if git('diff', '--cached', '--quiet').returncode:
+        git('commit', '-q', '-m', 'bot: update [skip ci]')
+    if git('pull', '-q', '--rebase').returncode:
+        git('rebase', '--abort')
+    git('push', '-q')
+
+
+def wake_again():
+    """이번 실행 시간이 다 됐는데 할 일이 남았으면 다음 실행을 바로 예약한다."""
+    tok = os.environ.get('GITHUB_TOKEN'); repo = os.environ.get('GITHUB_REPOSITORY')
+    if not (tok and repo): return
+    req = urllib.request.Request(f'https://api.github.com/repos/{repo}/actions/workflows/bot.yml/dispatches',
+                                 json.dumps({'ref': 'main'}).encode(),
+                                 {'Authorization': f'Bearer {tok}', 'Accept': 'application/vnd.github+json'})
+    try:
+        urllib.request.urlopen(req, timeout=30); print('next run requested')
+    except Exception as e:
+        print('wake_again failed', e)
+
+
 def main():
     state = json.load(open(STATE_PATH, encoding='utf-8')) if os.path.exists(STATE_PATH) else {}
     state.setdefault('offset', 0); state.setdefault('jobs', {})
     jobs = load_jobs()
+    for v in state['jobs'].values():
+        if v.get('status') == 'waiting': v.setdefault('since', time.time())
     try:
         if state.get('owner'): announce(state, jobs)   # 새 대본 먼저 알려야 사진이 그 대본으로 들어감
         handle_updates(state, jobs)
         if state.get('owner'):
             announce(state, jobs)
             render_ready(state, jobs)
-            # 사진을 기다리는 대본이 있으면 잠깐 머물며 메시지를 바로바로 처리 (사진 다 오면 즉시 렌더링)
-            while time.time() - START < LISTEN and any(v.get('status') == 'waiting' for v in state['jobs'].values()):
+            persist(state)
+            last_sync = time.time()
+            while time.time() - START < LISTEN and busy(state):
+                before = json.dumps(state['jobs'], sort_keys=True)
                 handle_updates(state, jobs, poll=25)
                 render_ready(state, jobs)
-                save(state)
+                if json.dumps(state['jobs'], sort_keys=True) != before or time.time() - last_sync > 120:
+                    persist(state); last_sync = time.time()
+                    jobs = load_jobs(); announce(state, jobs)
+            if busy(state) and time.time() - START >= LISTEN:
+                wake_again()
     finally:
         save(state)
 

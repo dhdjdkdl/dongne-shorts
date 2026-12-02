@@ -2,7 +2,7 @@ name: dongne-bot
 
 on:
   schedule:
-    - cron: "*/10 * * * *"     # 10분마다 텔레그램 확인 (GitHub 사정으로 조금 늦을 수 있음)
+    - cron: "*/10 * * * *"     # 예비용 (GitHub 예약 실행은 몇 시간씩 밀리기도 함 — 봇은 할 일이 있으면 스스로 계속 깨어 있음)
   push:
     branches: [main]
     paths: ["jobs/**"]         # Claude가 대본을 올리면 바로 실행
@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: write
+  actions: write               # 실행 시간이 다 되면 다음 실행을 스스로 부르기 위해
 
 concurrency:
   group: dongne-bot
@@ -18,7 +19,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
 
@@ -31,8 +32,14 @@ jobs:
           which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           pip install -q pillow
 
+      - name: Git identity
+        run: |
+          git config user.name "dongne-bot"
+          git config user.email "dongne-bot@users.noreply.github.com"
+
       - name: Run bot
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python bot.py
@@ -40,8 +47,6 @@ jobs:
       - name: Save state, photos, voice cache
         if: always()
         run: |
-          git config user.name "dongne-bot"
-          git config user.email "dongne-bot@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
           git commit -q -m "bot: update [skip ci]"
