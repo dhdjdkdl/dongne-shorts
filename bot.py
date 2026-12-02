@@ -23,6 +23,7 @@ TOKEN = os.environ['TELEGRAM_BOT_TOKEN'].strip()
 API = f'https://api.telegram.org/bot{TOKEN}'
 STATE_PATH = 'state.json'
 TIME_BUDGET = 45 * 60  # 한 번 실행에 쓰는 최대 시간(초)
+LISTEN = 20 * 60       # 사진을 기다리는 대본이 있으면 이 시간 동안 계속 귀 기울임 (사진 오면 바로 처리)
 START = time.time()
 
 HELP = ('📌 사용법\n'
@@ -104,9 +105,13 @@ def label(jid, info):
 
 
 # ---------------------------------------------------------------- 메시지 처리
-def handle_updates(state, jobs):
-    ups = tg('getUpdates', offset=state.get('offset', 0), timeout=0, allowed_updates=['message'])
-    if not state.get('_me'):
+_SEEN_ME = []
+
+
+def handle_updates(state, jobs, poll=0):
+    ups = tg('getUpdates', http_timeout=poll + 20, offset=state.get('offset', 0), timeout=poll, allowed_updates=['message'])
+    if not _SEEN_ME:
+        _SEEN_ME.append(1)
         me = tg('getMe'); wh = tg('getWebhookInfo')
         print(f"bot=@{me.get('username')} updates={len(ups)} webhook={'yes' if wh.get('url') else 'no'} pending={wh.get('pending_update_count')}")
     for u in ups:
@@ -264,8 +269,17 @@ def main():
         if state.get('owner'):
             announce(state, jobs)
             render_ready(state, jobs)
+            # 사진을 기다리는 대본이 있으면 잠깐 머물며 메시지를 바로바로 처리 (사진 다 오면 즉시 렌더링)
+            while time.time() - START < LISTEN and any(v.get('status') == 'waiting' for v in state['jobs'].values()):
+                handle_updates(state, jobs, poll=25)
+                render_ready(state, jobs)
+                save(state)
     finally:
-        json.dump(state, open(STATE_PATH, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        save(state)
+
+
+def save(state):
+    json.dump(state, open(STATE_PATH, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 
 if __name__ == '__main__':
