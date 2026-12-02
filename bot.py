@@ -2,8 +2,8 @@
 
 하는 일:
   1) 텔레그램 새 메시지 처리: 사진 저장, 명령어(/상태 /다시 /사진초기화 /도움말)
-  2) 새 대본(jobs/*.json)이 올라오면 '저장됨'으로만 알리고, 사용자가 "7번 할래"처럼
-     시작을 말하면 그때 ChatGPT 사진 프롬프트를 보냄
+  2) 새 대본(jobs/*.json)이 올라오면 바로 알리면서 ChatGPT 사진 프롬프트를 보냄
+     ("7번 할래" / /시작 07 은 프롬프트 다시 받기)
   3) 사진이 다 모인 대본을 렌더링해서 영상과 캡션을 텔레그램으로 보냄
 상태는 state.json 에 저장되고, 워크플로가 저장소에 커밋한다.
 
@@ -26,13 +26,13 @@ TIME_BUDGET = 45 * 60  # 한 번 실행에 쓰는 최대 시간(초)
 START = time.time()
 
 HELP = ('📌 사용법\n'
-        '1) Claude가 대본을 올리면 저장만 해둬요. "7번 할래" 또는 /시작 07 이라고 보내면 사진 프롬프트를 보내드려요.\n'
+        '1) Claude가 대본을 올리면 사진 프롬프트를 바로 보내드려요. 다시 받으려면 "7번 할래" 또는 /시작 07\n'
         '2) ChatGPT로 뽑은 사진을 여기로 보내주세요. 설명에 번호(예: 07)를 적으면 확실해요.\n'
         '   번호가 없으면 사진을 기다리는 가장 오래된 대본에 들어가요. 순서대로 1번, 2번 사진이 돼요.\n'
         '3) 사진이 다 모이면 10~20분 안에 영상과 캡션을 보내드려요.\n\n'
         '명령어\n'
         '/상태 - 대본별 진행 상황\n'
-        '/시작 07 - 07번 시작 (사진 프롬프트 받기)\n'
+        '/시작 07 - 07번 사진 프롬프트 다시 받기\n'
         '/다시 07 - 07번 다시 만들기 (목소리는 재사용)\n'
         '/사진초기화 07 - 07번 사진 지우고 다시 받기\n'
         '/도움말 - 이 안내')
@@ -137,15 +137,16 @@ def num_job(jobs, text):
     return None
 
 
-def start_job(state, jobs, jid):
+def start_job(state, jobs, jid, new=False):
     info = jobs[jid]; js = state['jobs'].setdefault(jid, {})
     if js.get('status') in ('ready', 'done'):
         say(state, f'{label(jid, info)}: 이미 {"완성됐어요" if js["status"] == "done" else "만드는 중이에요"}. 다시 만들려면 /다시 {jid}'); return
     if len(have(jid, info['need'])) == len(info['need']):
-        js['status'] = 'ready'; say(state, f'▶️ {label(jid, info)}: 사진이 필요 없어서 바로 만들게요.'); return
+        js['status'] = 'ready'; say(state, f'{"🆕" if new else "▶️"} {label(jid, info)}: 사진이 필요 없어서 바로 만들게요.'); return
     js['status'] = 'waiting'
     n = len(have(jid, info['need']))
-    say(state, f'▶️ {label(jid, info)} 시작!\n사진 {len(info["need"]) - n}장을 순서대로 보내주세요. (설명에 {jid} 라고 적으면 확실해요)')
+    head = f'🆕 {label(jid, info)} 대본이 올라왔어요!' if new else f'▶️ {label(jid, info)}'
+    say(state, f'{head}\n사진 {len(info["need"]) - n}장을 순서대로 보내주세요. (설명에 {jid} 라고 적으면 확실해요)')
     pf = glob.glob(f'jobs/{jid}_프롬프트*.txt') + glob.glob(f'jobs/{jid}_prompt*.txt')
     if pf: say(state, open(pf[0], encoding='utf-8').read())
 
@@ -224,10 +225,9 @@ def announce(state, jobs):
                 say(state, f'⚠️ 대본 파일을 읽지 못했어요: {jid}\n{info["error"]}')
             continue
         js = state['jobs'].setdefault(jid, {})
-        if js.get('announced'): continue
+        if js.get('announced') and js.get('status') != 'saved': continue   # saved = 예전 '저장만' 방식에서 남은 대본
         js['announced'] = True
-        js['status'] = 'saved'
-        say(state, f'📥 {label(jid, info)} 대본 저장됨. 만들 때 "{jid.lstrip("0") or jid}번 할래"라고 보내주세요.')
+        start_job(state, jobs, jid, new=True)
 
 
 def render_ready(state, jobs):
