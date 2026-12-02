@@ -282,7 +282,7 @@ def persist(state):
     git('add', '-A')
     if git('diff', '--cached', '--quiet').returncode:
         git('commit', '-q', '-m', 'bot: update [skip ci]')
-    if git('pull', '-q', '--rebase').returncode:
+    if git('pull', '-q', '--rebase', '-X', 'theirs').returncode:   # 상태 파일은 봇만 쓰므로 충돌 나면 봇 쪽을 따름
         git('rebase', '--abort')
     git('push', '-q')
 
@@ -304,8 +304,13 @@ def main():
     state = json.load(open(STATE_PATH, encoding='utf-8')) if os.path.exists(STATE_PATH) else {}
     state.setdefault('offset', 0); state.setdefault('jobs', {})
     jobs = load_jobs()
-    for v in state['jobs'].values():
-        if v.get('status') == 'waiting': v.setdefault('since', time.time())
+    for jid, v in state['jobs'].items():
+        if v.get('status') != 'waiting': continue
+        v.setdefault('since', time.time())
+        info = jobs.get(jid, {})
+        # 사진이 다 있는데 '기다리는 중'이면 어긋난 상태: 목소리 캐시가 있으면 이미 만든 것, 없으면 만들 차례
+        if 'need' in info and len(have(jid, info['need'])) == len(info['need']):
+            v['status'] = 'done' if os.path.exists(os.path.join('work', jid, 'full_raw.wav')) else 'ready'
     try:
         if state.get('owner'): announce(state, jobs)   # 새 대본 먼저 알려야 사진이 그 대본으로 들어감
         handle_updates(state, jobs)

@@ -36,6 +36,7 @@ jobs:
         run: |
           git config user.name "dongne-bot"
           git config user.email "dongne-bot@users.noreply.github.com"
+          git fetch -q origin main && git reset -q --hard origin/main   # 기다리는 동안 쌓인 최신 상태에서 시작
 
       - name: Run bot
         env:
@@ -50,4 +51,4 @@ jobs:
           git add -A
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
           git commit -q -m "bot: update [skip ci]"
-          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+          for i in 1 2 3; do git pull -q --rebase -X theirs && git push -q && break; sleep 5; done
