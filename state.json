@@ -21,6 +21,16 @@
    "status": "done",
    "since": 1796177574.9510794,
    "done_at": "2026-12-02 02:36"
+  },
+  "09": {
+   "announced": true,
+   "status": "waiting",
+   "since": 1796241295.5235724
+  },
+  "10": {
+   "announced": true,
+   "status": "waiting",
+   "since": 1796241296.783524
   }
  },
  "owner": 5843377507,
