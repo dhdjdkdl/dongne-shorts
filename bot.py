@@ -319,15 +319,25 @@ def main():
             render_ready(state, jobs)
             persist(state)
             last_sync = time.time()
+            errors = 0
             while time.time() - START < LISTEN and busy(state):
-                before = json.dumps(state['jobs'], sort_keys=True)
-                handle_updates(state, jobs, poll=25)
-                render_ready(state, jobs)
-                if json.dumps(state['jobs'], sort_keys=True) != before or time.time() - last_sync > 120:
-                    persist(state); last_sync = time.time()
-                    jobs = load_jobs(); announce(state, jobs)
+                try:
+                    before = json.dumps(state['jobs'], sort_keys=True)
+                    handle_updates(state, jobs, poll=25)
+                    render_ready(state, jobs)
+                    if json.dumps(state['jobs'], sort_keys=True) != before or time.time() - last_sync > 120:
+                        persist(state); last_sync = time.time()
+                        jobs = load_jobs(); announce(state, jobs)
+                    errors = 0
+                except Exception as e:   # 텔레그램 502 같은 일시적 오류로 봇이 죽지 않게
+                    errors += 1
+                    print('loop error', repr(e)[:300])
+                    time.sleep(min(60, 5 * errors))
             if busy(state) and time.time() - START >= LISTEN:
                 wake_again()
+    except Exception:
+        if state.get('owner') and busy(state): wake_again()   # 예상 못한 오류로 끝나도 다음 실행을 불러둠
+        raise
     finally:
         save(state)
 
