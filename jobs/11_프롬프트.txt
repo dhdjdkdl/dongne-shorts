@@ -1,0 +1,9 @@
+[11 3천 원 쿠폰엔 숙제가 붙어 있다?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 11 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 배달앱 장바구니를 보는 손) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Close-up of a person's hand holding a smartphone at home in the evening, the screen showing a generic food delivery app cart with a few menu item thumbnails and a highlighted coupon banner, all text on the screen blurred and unreadable. Cozy living room softly out of focus in the background, warm indoor lighting, realistic smartphone photo look. Face not visible. No readable text, no app names, no brand logos, no watermarks.
+
+──────────────── 2번 (배달 음식 + 사이드 메뉴 하나 더) ────────────────
+Photorealistic vertical photo, 4:5 ratio. A delivered Korean meal on a small home table: a main dish in a plastic delivery container, plus one extra side dish container (such as fried dumplings or french fries) placed slightly forward to stand out, a plastic bag and chopsticks beside them. Warm indoor evening light, top-down angle slightly tilted, realistic smartphone photo look. No people, no readable text, no brand logos, no receipts, no watermarks.

@@ -1,0 +1,9 @@
+[12 헬스장은 회원이 다 안 올 걸 안다?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 12 라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 한산한 헬스장) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Interior of a neighborhood gym in Korea during a quiet weekday afternoon: rows of treadmills and weight machines, most of them empty, only two or three people exercising far in the background, small and blurred so no faces are recognizable. Bright natural light from large windows, clean modern interior, realistic smartphone photo look. No readable text, no brand logos, no watermarks.
+
+──────────────── 2번 (붐비는 헬스장 · 기구 앞 대기) ────────────────
+Photorealistic vertical photo, 4:5 ratio. The same kind of neighborhood gym in the evening right after work hours, crowded: every treadmill in use, and a few people standing and waiting next to a weight machine for their turn, seen from behind or blurred so no faces are recognizable. Indoor ceiling lights, busy atmosphere, realistic smartphone photo look. No readable text, no brand logos, no watermarks.
