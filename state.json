@@ -1,5 +1,5 @@
 {
- "offset": 205937232,
+ "offset": 205937237,
  "jobs": {
   "06": {
    "announced": true,
@@ -24,8 +24,9 @@
   },
   "09": {
    "announced": true,
-   "status": "waiting",
-   "since": 1796241295.5235724
+   "status": "done",
+   "since": 1796241295.5235724,
+   "done_at": "2026-12-03 06:14"
   },
   "10": {
    "announced": true,
@@ -34,5 +35,5 @@
   }
  },
  "owner": 5843377507,
- "last_msg": 1796178903.9555798
+ "last_msg": 1796278419.489782
 }
