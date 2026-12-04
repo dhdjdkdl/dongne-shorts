@@ -1,0 +1,9 @@
+[13 빵집은 일부러 조금 남게 굽는다?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 13 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 저녁 빵집 진열대) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Inside a small neighborhood bakery in Korea in the evening, shortly before closing: wooden display shelves and trays with some breads still left — a few cream buns, croissants and loaves scattered on half-empty trays. Warm indoor lighting, glass display case in the foreground, dark street visible through the window in the background. No people, realistic smartphone photo look. No readable text, no brand logos, no watermarks.
+
+──────────────── 2번 (마감 할인 · 손님이 고르는 모습) ────────────────
+Photorealistic vertical photo, 4:5 ratio. The same kind of neighborhood bakery at closing time: a few leftover breads in clear plastic bags on a tray, each with a small plain yellow discount sticker (no readable text on the stickers), and a customer's hand with a tray and tongs picking one up. Only hands and partial body visible, no faces. Warm evening indoor light, realistic smartphone photo look. No readable text, no brand logos, no watermarks.

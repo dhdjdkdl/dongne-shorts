@@ -1,0 +1,9 @@
+[14 같은 가게끼리 일부러 붙어 있다?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 14 라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 같은 가게가 늘어선 골목) ────────────────
+Photorealistic vertical photo, 4:5 ratio. A narrow street in Korea in the early evening lined on both sides with many small seafood restaurants side by side, each with glowing water tanks of fish at the entrance and warm lights inside. Several pedestrians walking and looking around, seen from behind or far away so no faces are recognizable. Lively atmosphere, realistic smartphone photo look. Signboards blurred or blank — no readable text, no brand logos, no watermarks.
+
+──────────────── 2번 (가게 앞에서 비교하며 고르는 손님) ────────────────
+Photorealistic vertical photo, 4:5 ratio. In the same kind of seafood restaurant street, a couple standing between two neighboring restaurants, comparing the fish tanks and looking from one shop to the other, seen from behind. A shop worker in an apron near the tank, face turned away or blurred. Evening street lights, realistic smartphone photo look. No readable text, no brand logos, no watermarks.
