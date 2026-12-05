@@ -1,0 +1,9 @@
+[16 커피 도장 쿠폰은 다음 방문을 묶어둔다?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 16 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 카페 계산대의 도장 쿠폰) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Close-up at a small neighborhood cafe counter: a customer's hand holding a paper stamp card with ten circles, five of them stamped, while a barista's hand in an apron presses a rubber stamp on the next circle. A takeaway coffee cup beside them, cafe interior softly blurred in the background. Warm morning light, realistic smartphone photo look. The card has only circles and stamps — no readable text, no brand logos, no watermarks.
+
+──────────────── 2번 (단골 손님이 다시 들르는 카페 입구) ────────────────
+Photorealistic vertical photo, 4:5 ratio. A person in a coat walking into a small cozy neighborhood cafe on a Korean street in the morning, seen from behind as they open the glass door, warm light and a coffee counter visible inside. Another cafe is faintly visible further down the street, out of focus. Realistic smartphone photo look. Signboards blurred or blank — no readable text, no brand logos, no watermarks.
