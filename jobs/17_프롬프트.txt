@@ -1,0 +1,9 @@
+[17 무료체험이 끝나면 왜 자동결제일까?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 17 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 무료체험 시작 화면을 보는 손) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Close-up of a person's hand holding a smartphone on a sofa at night, the screen showing a generic subscription sign-up page with a large highlighted "start" style button and a small payment card form below, all text on the screen blurred and unreadable. A physical credit card (plain, no logos or numbers) lies on the cushion beside the phone. Dim living room lit by a warm lamp, softly out of focus. Realistic smartphone photo look. Face not visible. No readable text, no app names, no brand logos, no watermarks.
+
+──────────────── 2번 (달력에 해지 알림을 맞추는 장면) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Over-the-shoulder close-up of a person at a kitchen table in the morning, holding a smartphone that shows a generic calendar app month view with one date circled and a small bell reminder icon, all text blurred and unreadable. A paper wall calendar with one day marked by a red pen circle and a mug of coffee are softly visible nearby. Bright natural window light, realistic smartphone photo look. Face not visible. No readable text, no app names, no brand logos, no watermarks.

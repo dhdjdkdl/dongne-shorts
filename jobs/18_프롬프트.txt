@@ -1,0 +1,9 @@
+[18 비 오는 날 배달비는 라이더를 부르는 신호?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 18 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 빗속을 달리는 배달 라이더) ────────────────
+Photorealistic vertical photo, 4:5 ratio. A delivery rider in a rain poncho and helmet riding a scooter with a plain insulated delivery box on the back, along a wet Korean neighborhood street on a rainy evening. Raindrops visible, glowing reflections of shop lights on the wet asphalt, slight motion blur. Seen from a three-quarter back angle so the face is not visible. Realistic smartphone photo look. Signboards blurred or blank — no readable text, no company names, no brand logos, no watermarks.
+
+──────────────── 2번 (가게 앞에서 음식을 받는 라이더) ────────────────
+Photorealistic vertical photo, 4:5 ratio. At the entrance of a small neighborhood restaurant on a rainy night, a restaurant worker hands a sealed takeout bag to a delivery rider in a wet rain jacket and helmet. Rain falling outside under the awning light, warm light from inside the shop. Faces not visible or turned away. Realistic smartphone photo look. Signboards blurred or blank — no readable text, no company names, no brand logos, no watermarks.
