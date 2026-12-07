@@ -254,6 +254,7 @@ def render_ready(state, jobs):
             if not r.get('ok'):
                 tg_file('sendDocument', 'document', out, chat_id=state['owner'], caption=f'✅ {label(jid, info)} 완성')
             if info['caption']: say(state, info['caption'])
+            send_cover(state, jid, info, out.replace('.mp4', '_cover.png'))
             js['status'] = 'done'; js['done_at'] = time.strftime('%Y-%m-%d %H:%M')
         else:
             js['status'] = 'failed'
@@ -261,6 +262,42 @@ def render_ready(state, jobs):
             say(state, f'❌ {label(jid, info)} 만들기 실패. 이 메시지를 Claude에게 보여주세요.\n\n{tail}')
             print(tail)
         state['jobs'][jid] = js
+
+
+COVER_NOTE = "릴스 올릴 때 '커버 편집'에서 이 사진을 고르세요"
+
+
+def send_cover(state, jid, info, path):
+    """커버 이미지를 원본 화질 그대로(파일로) 보낸다. 실패해도 영상 작업은 그대로."""
+    try:
+        if os.path.exists(path):
+            tg_file('sendDocument', 'document', path, chat_id=state['owner'],
+                    caption=f'🖼️ {label(jid, info)} 커버\n{COVER_NOTE}')
+    except Exception as e:
+        print('cover send failed', repr(e)[:300])
+
+
+COVER_REQ = 'jobs/covers_request.txt'
+
+def covers_request(state, jobs):
+    """Claude가 jobs/covers_request.txt 를 올리면 (번호 한 줄씩, 또는 all = 완성된 전부) 커버만 만들어 보내고 파일을 지운다."""
+    if not os.path.exists(COVER_REQ) or not state.get('owner'): return
+    want = [l.strip() for l in open(COVER_REQ, encoding='utf-8') if l.strip() and not l.startswith('#')]
+    if 'all' in want: want = [j for j, v in state['jobs'].items() if v.get('status') == 'done']
+    import cover
+    sent = 0
+    for jid in sorted(want, key=lambda x: (len(x), x)):
+        info = jobs.get(jid)
+        if not info or 'need' not in info: continue
+        try:
+            path = os.path.join('out', f'cover_{jid}.png')
+            os.makedirs('out', exist_ok=True)
+            cover.make_cover(json.load(open(info['file'], encoding='utf-8-sig')), path)
+            send_cover(state, jid, info, path); sent += 1
+        except Exception as e:
+            print('cover failed', jid, repr(e)[:300])
+    os.remove(COVER_REQ)
+    say(state, f'🖼️ 커버 이미지 {sent}개를 보냈어요. {COVER_NOTE}.')
 
 
 def busy(state):
@@ -313,6 +350,7 @@ def main():
             v['status'] = 'done' if os.path.exists(os.path.join('work', jid, 'full_raw.wav')) else 'ready'
     try:
         if state.get('owner'): announce(state, jobs)   # 새 대본 먼저 알려야 사진이 그 대본으로 들어감
+        covers_request(state, jobs)
         handle_updates(state, jobs)
         if state.get('owner'):
             announce(state, jobs)
@@ -327,7 +365,7 @@ def main():
                     render_ready(state, jobs)
                     if json.dumps(state['jobs'], sort_keys=True) != before or time.time() - last_sync > 120:
                         persist(state); last_sync = time.time()
-                        jobs = load_jobs(); announce(state, jobs)
+                        jobs = load_jobs(); announce(state, jobs); covers_request(state, jobs)
                     errors = 0
                 except Exception as e:   # 텔레그램 502 같은 일시적 오류로 봇이 죽지 않게
                     errors += 1

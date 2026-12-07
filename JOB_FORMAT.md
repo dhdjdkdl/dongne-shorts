@@ -35,7 +35,10 @@
 | big | label, value(큰 글자), color, sub | 숫자 하나 강조 (1/3 등) |
 | steps | heading, items: [2~4개] | 번호 매긴 요약 |
 
-공통: 모든 scene에 `"chip": "운영 #04"`, `"dark": true/false`를 붙일 수 있다.
+공통: 모든 scene에 `"dark": true/false`를 붙일 수 있다. (`"chip"`은 2026-12-07부터 화면에 나오지 않음 — 적어도 무시됨)
+
+화면 배치 (2026-12-07): 제목은 y 262~ (릴스 탭 3:4 잘림 피함), 그림 영역은 91% 크기로 y 492부터. draw 좌표(0~1080, 0~1350)와 "중요한 건 y 960 위" 규칙은 그대로.
+커버: 렌더할 때 `out/..._cover.png` (위 사진 + 아래 큰 질문)를 같이 만들고 봇이 영상과 함께 파일로 보낸다. 커버만 다시 받으려면 `jobs/covers_request.txt` 에 번호(한 줄씩) 또는 `all` 을 적어 push.
 색 이름: red, green, navy, yellow, orange, gray
 
 

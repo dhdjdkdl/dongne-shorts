@@ -274,6 +274,10 @@ def main():
                         '-vf', 'fps=30'] + aud, check=True)
     if job.get('caption'):
         open(out.replace('.mp4', '_caption.txt'), 'w', encoding='utf-8').write(job['caption'])
+    try:   # 릴스 커버 이미지 (봇이 영상과 함께 보냄)
+        import cover; cover.make_cover(job, out.replace('.mp4', '_cover.png'), CFG['channel'])
+    except Exception as e:
+        log('커버 만들기 실패:', e)
     log('완료:', out)
     print(json.dumps({'ok': True, 'file': out, 'seconds': round(total, 1)}, ensure_ascii=False))
 
