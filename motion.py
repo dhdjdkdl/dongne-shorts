@@ -92,14 +92,31 @@ def ctext(d, y, t, f, fill, x=W // 2):
 
 # ---------------------------------------------------------------- 공통 바탕·자막·칩
 def base_frame(title, channel, dark):
+    """안쪽 캔버스(옛 좌표계 그대로). 제목은 finalize 에서 새 자리에 그린다."""
     im = Image.new('RGB', (W, H), NAVY); d = ImageDraw.Draw(im)
-    cw = d.textlength(channel, font=F('Bold', 36)); x0 = (W - cw - 32) / 2
-    d.ellipse((x0, 62, x0 + 18, 80), fill=YEL)
-    d.text((x0 + 32, 46), channel, font=F('Bold', 36), fill=GRAY)
-    ctext(d, 112, title[0], fit(d, title[0], 'Black', 84, 1000), WHITE)
-    ctext(d, 222, title[1], fit(d, title[1], 'Black', 84, 1000), YEL)
     d.rectangle((0, MT, W, MB), fill=PANEL if dark else CREAM)
     return im
+
+
+# 화면 배치 (2026-12 수정): 인스타 프로필 3:4 잘림(위아래 240px)·릴스 위쪽 UI를 피해
+# 제목을 아래로 내리고, 그림 영역(1080x1350 좌표 그대로)을 조금 줄여서 그 아래에 붙인다.
+TITLE_Y, TITLE_SIZE, PANEL_TOP, PANEL_SCALE = (262, 356), 76, 492, 0.91
+PW, PH = round(W * PANEL_SCALE), round(MH * PANEL_SCALE)
+
+
+def header_frame(title, channel):
+    im = Image.new('RGB', (W, H), NAVY); d = ImageDraw.Draw(im)
+    cw = d.textlength(channel, font=F('Bold', 34)); x0 = (W - cw - 30) / 2  # 채널명: 썸네일에선 잘려도 되는 자리
+    d.ellipse((x0, 196, x0 + 16, 212), fill=YEL); d.text((x0 + 30, 182), channel, font=F('Bold', 34), fill=GRAY)
+    ctext(d, TITLE_Y[0], title[0], fit(d, title[0], 'Black', TITLE_SIZE, 1000), WHITE)
+    ctext(d, TITLE_Y[1], title[1], fit(d, title[1], 'Black', TITLE_SIZE, 1000), YEL)
+    return im
+
+
+def finalize(header, img):
+    out = header.copy()
+    out.paste(img.crop((0, MT, W, MB)).resize((PW, PH), Image.BILINEAR), ((W - PW) // 2, PANEL_TOP))
+    return out
 
 
 def subtitle_layer(text, at, y=1380):
@@ -411,12 +428,11 @@ def build_blocks(segs, durs):
 def frames(segs, durs, ctx, log=print):
     """프레임(RGB bytes)을 차례로 내보내는 제너레이터."""
     blocks = build_blocks(segs, durs); total = sum(durs); n = int(round(total * FPS))
-    bases = {}; prepared = []
+    bases = {}; prepared = []; header = header_frame(ctx['title'], ctx['channel'])
     for bi, b in enumerate(blocks):
         sc = b['scene']; fn, dark = BUILDERS[sc['type']]; dark = sc.get('dark', dark)
         if dark not in bases: bases[dark] = base_frame(ctx['title'], ctx['channel'], dark)
         layers = [l for l in fn(sc, ctx, b) if l]
-        if sc.get('chip'): layers.append(chip_layer(sc['chip']))
         subs = b['subs']
         for k, (st, sub) in enumerate(subs):
             lay = subtitle_layer(sub, st)
@@ -439,5 +455,5 @@ def frames(segs, durs, ctx, log=print):
         img = base.copy()
         for l in layers: l.draw(img, lt)
         if trans: img = Image.blend(prev_last_frame, img, (k + 1) / (XF + 1))
-        last_img = img; last = img.tobytes(); last_key = key if not active else None
+        last_img = img; last = finalize(header, img).tobytes(); last_key = key if not active else None
         yield last
