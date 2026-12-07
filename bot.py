@@ -351,7 +351,10 @@ def main():
     try:
         if state.get('owner'): announce(state, jobs)   # 새 대본 먼저 알려야 사진이 그 대본으로 들어감
         covers_request(state, jobs)
-        handle_updates(state, jobs)
+        try:
+            handle_updates(state, jobs)
+        except Exception as e:   # 시작하자마자 텔레그램 연결이 끊겨도(502·reset) 죽지 않고 반복에서 다시 받음
+            print('first getUpdates failed', repr(e)[:300])
         if state.get('owner'):
             announce(state, jobs)
             render_ready(state, jobs)
