@@ -1,0 +1,9 @@
+[19 식당 테이블은 왜 2인석이 많을까?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 19 라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 4인석에 둘만 앉은 점심 식당) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Inside a busy small Korean neighborhood restaurant at lunchtime. In the foreground, a four-person table where only two customers sit eating, leaving two empty chairs clearly visible. In the background, other tables are full and a few people wait near the entrance door. Warm natural light, simple wooden tables, Korean side dishes on the table. Faces not visible or turned away. Realistic smartphone photo look. Signboards and menus blurred or blank — no readable text, no company names, no brand logos, no watermarks.
+
+──────────────── 2번 (직원이 2인석 두 개를 붙이는 모습) ────────────────
+Photorealistic vertical photo, 4:5 ratio. In a small Korean neighborhood restaurant, a staff member in an apron pushes two small two-person tables together to make one table for four, chairs being rearranged around it. A row of neat two-person tables along the wall in the background. Bright daytime interior. Face not visible, shown from the side or back. Realistic smartphone photo look. Menus and signs blurred or blank — no readable text, no company names, no brand logos, no watermarks.
