@@ -86,42 +86,109 @@ def tts_any(text, out, key, voice, style=None):
     return False
 
 
-def strip_blips(path, thr=400, gap=0.05, maxlen=0.45, clip=28000):
-    """TTS 끝(과 시작)에 붙는 짧은 잡음 덩어리를 잘라낸다.
-    조용한 구간(gap초 이상) 뒤에 maxlen초보다 짧고, 소리가 꽉 찬(clip 이상, 말소리엔 없는 크기) 덩어리만 잡음으로 보고 제거."""
+def _fade(out, rate, head=False, tail=True, sec=0.015):
+    f = int(rate * sec); n = len(out)
+    for i in range(min(f, n)):
+        if tail: out[n - 1 - i] = int(out[n - 1 - i] * i / f)
+        if head: out[i] = int(out[i] * i / f)
+
+
+def strip_blips(path, clip=28000, maxlen=0.45, pre=0.03):
+    """TTS 끝(과 시작)에 붙는 '치직' 잡음 덩어리를 잘라낸다.
+    Gemini TTS는 음성 끝에 0.17초쯤 꽉 찬(클리핑, 32767 근처) 잡음을 붙인다. 말소리는 이 크기에 닿지 않는다(06~17 전부 확인).
+    맨 앞 첫 샘플에도 28006짜리 '틱'이 있다.
+    그래서 끝 maxlen초 안에서 처음 클리핑되는 지점 → 그 직전 올라오는 부분(pre초)까지 거슬러 가서 거기서 자른다.
+    (예전 방식은 잡음 앞에 0.05초 조용한 틈이 있어야만 잘랐는데, 17번처럼 말끝 숨소리와 잡음이 붙어 있으면 못 잘랐다.)"""
     import array
     with wave.open(path) as w:
         rate = w.getframerate(); a = array.array('h', w.readframes(w.getnframes()))
-    n = len(a); g = int(rate * gap); m = int(rate * maxlen)
-    def loud(i): return abs(a[i]) > thr
-    end = n
-    for _ in range(3):  # 끝쪽 잡음 덩어리 최대 3개까지
-        j = end - 1
-        while j > 0 and not loud(j): j -= 1
-        k = j; quiet = 0
-        while k > 0 and end - k < m:
-            quiet = quiet + 1 if not loud(k) else 0
-            if quiet >= g: break
-            k -= 1
-        if quiet >= g and end - k < m and max(abs(x) for x in a[k:end]) >= clip: end = k + g // 2
-        else: break
-    start = 0
-    for _ in range(2):  # 앞쪽도 같은 방식
-        j = start
-        while j < end - 1 and not loud(j): j += 1
-        k = j; quiet = 0
-        while k < end - 1 and k - start < m:
-            quiet = quiet + 1 if not loud(k) else 0
-            if quiet >= g: break
-            k += 1
-        if quiet >= g and k - start < m and max(abs(x) for x in a[start:k]) >= clip: start = k - g // 2
-        else: break
+    n = len(a); m = min(int(rate * maxlen), n // 2); p = int(rate * pre)
+    end, start = n, 0
+    hits = [i for i in range(n - m, n) if abs(a[i]) >= clip]
+    if hits:
+        k = hits[0]
+        lo = max(0, k - p)   # 잡음이 올라오기 시작하는 곳: 직전 pre초 안에서 말끝 수준(3000)을 넘는 첫 지점
+        while lo < k and abs(a[lo]) < 3000: lo += 1
+        end = max(0, min(k, lo) - int(rate * 0.005))
+    hits = [i for i in range(0, m) if abs(a[i]) >= clip]
+    if hits:
+        start = min(end, hits[-1] + int(rate * 0.005))   # 맨 앞은 보통 샘플 1개짜리 '틱'이라 바로 뒤에서 자름
     if start or end < n:
         out = a[start:end]
-        f = int(rate * 0.015)  # 끝을 살짝 페이드아웃해서 뚝 끊기는 소리 방지
-        for i in range(min(f, len(out))): out[len(out) - 1 - i] = int(out[len(out) - 1 - i] * i / f)
+        _fade(out, rate, head=start > 0, tail=True)  # 뚝 끊기는 소리 방지
         write_wav(path, out.tobytes(), rate)
     return start / rate, (n - end) / rate
+
+
+# ---------- 소리 점검 (2026-12-09 추가: 17번 영상 끝 '치직' 이후) ----------
+
+def fix_clip_noise(path, clip=30000, win=0.05, need=20):
+    """[자동 수정] 문장 음성 안에 남은 클리핑 잡음 덩어리(win초 안에 clip 이상 샘플이 need개 이상)를 찾아 조용히 지운다.
+    말소리는 이 크기에 닿지 않으므로 걸리면 잡음이다. 지운 곳 수를 돌려준다."""
+    import array
+    with wave.open(path) as w:
+        rate = w.getframerate(); a = array.array('h', w.readframes(w.getnframes()))
+    hot = [i for i, x in enumerate(a) if abs(x) >= clip]
+    if len(hot) < need: return 0
+    W = int(rate * win); spans = []; j = 0
+    for i in range(len(hot)):
+        while hot[i] - hot[j] > W: j += 1
+        if i - j + 1 >= need:
+            s, e = hot[j] - int(rate * 0.03), hot[i] + int(rate * 0.03)
+            if spans and s <= spans[-1][1]: spans[-1][1] = max(spans[-1][1], e)
+            else: spans.append([s, e])
+    f = int(rate * 0.01)
+    for s, e in spans:
+        s, e = max(0, s), min(len(a), e)
+        for i in range(s, e):   # 지운 구간 가장자리만 살짝 페이드 (파일 끝/처음 쪽은 그냥 0)
+            d = min(i - s if s > 0 else f, e - 1 - i if e < len(a) else f)
+            a[i] = int(a[i] * (1 - d / f)) if d < f else 0
+    if spans: write_wav(path, a.tobytes(), rate)
+    return len(spans)
+
+
+def mute_spans(path, spans):
+    """voice.wav 에서 (시작초, 끝초) 구간들을 조용히 만든다 (가장자리 10ms 페이드)."""
+    import array
+    with wave.open(path) as w:
+        rate = w.getframerate(); a = array.array('h', w.readframes(w.getnframes()))
+    f = int(rate * 0.01)
+    for t0, t1 in spans:
+        s, e = max(0, int(t0 * rate)), min(len(a), int(t1 * rate))
+        for i in range(s, e):
+            d = min(i - s, e - 1 - i)
+            a[i] = int(a[i] * (1 - d / f)) if d < f else 0
+    write_wav(path, a.tobytes(), rate)
+
+
+def check_video_audio(mp4, total, tail):
+    """[완성 후 점검] 완성 영상의 소리를 다시 풀어서 확인. 문제 목록(빈 목록 = 통과)을 돌려준다.
+    1) 마지막 말 끝에 갑자기 튀는 큰 소리(치직) 2) 끝 무음 구간에 소리 3) 아무 데나 꽉 찬 클리핑 4) 소리·영상 길이 차이
+    각 문제는 (설명, 지울 구간(초) 또는 None)."""
+    import array
+    r = subprocess.run([FFMPEG, '-v', 'error', '-i', mp4, '-map', '0:a:0', '-ac', '1', '-ar', '24000', '-f', 's16le', '-'],
+                       capture_output=True)
+    a = array.array('h', r.stdout); rate = 24000; F = 240
+    if not a: return [('소리 트랙이 없어요', None)]
+    n = len(a) // F
+    rms = [(sum(x * x for x in a[i * F:(i + 1) * F]) / F) ** 0.5 for i in range(n)]
+    pk = [max(abs(x) for x in a[i * F:(i + 1) * F]) for i in range(n)]
+    probs = []
+    sound = [i for i in range(n) if rms[i] > 100]
+    if not sound: return [('소리가 전혀 없어요', None)]
+    L = sound[-1]
+    for i in range(max(5, L - 30), L + 1):   # 마지막 0.3초 안에서 '갑자기 큰 소리'
+        before = sum(rms[i - 5:i]) / 5
+        if rms[i] >= 3000 and rms[i] > 8 * max(before, 50):
+            probs.append((f'마지막 말 끝({i / 100:.2f}초)에 갑자기 튀는 큰 소리', (i / 100 - 0.01, (L + 2) / 100))); break
+    q = int(min(tail - 0.3, 0.7) * 100)          # 끝 무음 구간(마지막 q×10ms)은 조용해야 함
+    if q > 0 and max(pk[n - q:]) > 1500:
+        probs.append((f'끝 무음 구간에 소리 (최대 {max(pk[n - q:])})', ((n - q) / 100, n / 100 + 1)))
+    hot = sum(1 for p in pk if p >= 32000)        # loudnorm(TP -1.5dB) 뒤엔 정상이라면 거의 0
+    if hot >= 3: probs.append((f'꽉 찬(클리핑) 소리 {hot}곳', None))
+    alen = len(a) / rate
+    if abs(alen - total) > 0.15: probs.append((f'소리 길이 {alen:.2f}초 ≠ 영상 {total:.2f}초', None))
+    return probs
 
 
 def silences(path, noise='-38dB', d=0.12):
@@ -203,7 +270,7 @@ def main():
     clips = [os.path.join(work, f'line_{i:02d}.wav') for i in range(len(segs))]
     sig = hashlib.md5(json.dumps([texts, voice, CFG['tts_style']], ensure_ascii=False).encode()).hexdigest()[:12]
     sig_file = os.path.join(work, 'line_sig.txt')
-    line_sig = sig + '-v2'  # 분할 방식이 바뀌면 숫자를 올림 (음성은 다시 안 만듦)
+    line_sig = sig + '-v3'  # 분할 방식이 바뀌면 숫자를 올림 (음성은 다시 안 만듦)
     cached = os.path.exists(sig_file) and open(sig_file).read() == line_sig and all(os.path.exists(c) for c in clips)
     if mode == 'batch' and not cached:
         full = os.path.join(work, 'full_raw.wav')
@@ -227,6 +294,9 @@ def main():
                 time.sleep(CFG.get('tts_delay_sec', 2))
             (strip_blips(raw), trim_silence(raw, clips[i])) if not dummy else shutil.copy(raw, clips[i])
         if not dummy: open(sig_file, 'w').write(line_sig)
+    if not dummy:   # [점검 1] 문장 음성에 남은 클리핑 잡음 자동 제거
+        nfix = sum(fix_clip_noise(c) for c in clips)
+        if nfix: log(f'소리 점검: 문장 음성 속 잡음 {nfix}곳 지움')
     lens = [wav_len(c) for c in clips]
 
     # 2) 오디오 이어 붙이기 (문장 사이 쉼)
@@ -272,6 +342,22 @@ def main():
             f.write(f"file '{fs(p)}'\n")
         subprocess.run([FFMPEG, '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', vlist, '-i', voice_wav,
                         '-vf', 'fps=30'] + aud, check=True)
+    # [점검 2] 완성 영상 소리 점검 → 고칠 수 있는 건 voice.wav 에서 지우고 소리만 다시 입힘 → 다시 점검
+    check = {'fixed': [], 'problems': []}
+    if not dummy:
+        probs = check_video_audio(out, total, tail)
+        spans = [s for _, s in probs if s]
+        if spans:
+            check['fixed'] = [m for m, s in probs if s]
+            log('소리 점검 문제 → 자동 수정:', '; '.join(check['fixed']))
+            mute_spans(voice_wav, spans)
+            tmp = out.replace('.mp4', '_fix.mp4')
+            subprocess.run([FFMPEG, '-y', '-v', 'error', '-i', out, '-i', voice_wav, '-map', '0:v:0', '-map', '1:a:0',
+                            '-c:v', 'copy'] + aud[:aud.index('-c:v')] + ['-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', tmp], check=True)
+            os.replace(tmp, out)
+            probs = check_video_audio(out, total, tail)
+        check['problems'] = [m for m, _ in probs]
+        log('소리 점검:', '통과' if not probs else '문제 남음 → ' + '; '.join(check['problems']))
     if job.get('caption'):
         open(out.replace('.mp4', '_caption.txt'), 'w', encoding='utf-8').write(job['caption'])
     try:   # 릴스 커버 이미지 (봇이 영상과 함께 보냄)
@@ -279,7 +365,7 @@ def main():
     except Exception as e:
         log('커버 만들기 실패:', e)
     log('완료:', out)
-    print(json.dumps({'ok': True, 'file': out, 'seconds': round(total, 1)}, ensure_ascii=False))
+    print(json.dumps({'ok': True, 'file': out, 'seconds': round(total, 1), 'check': check}, ensure_ascii=False))
 
 if __name__ == '__main__':
     main()

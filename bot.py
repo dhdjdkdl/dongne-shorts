@@ -250,7 +250,7 @@ def render_ready(state, jobs):
         if p.returncode == 0 and os.path.exists(out):
             mb = os.path.getsize(out) / 1e6
             r = tg_file('sendVideo', 'video', out, chat_id=state['owner'], supports_streaming='true',
-                        caption=f'✅ {label(jid, info)} 완성 ({mb:.1f}MB)')
+                        caption=f'✅ {label(jid, info)} 완성 ({mb:.1f}MB)\n{check_note(p.stdout)}')
             if not r.get('ok'):
                 tg_file('sendDocument', 'document', out, chat_id=state['owner'], caption=f'✅ {label(jid, info)} 완성')
             if info['caption']: say(state, info['caption'])
@@ -262,6 +262,19 @@ def render_ready(state, jobs):
             say(state, f'❌ {label(jid, info)} 만들기 실패. 이 메시지를 Claude에게 보여주세요.\n\n{tail}')
             print(tail)
         state['jobs'][jid] = js
+
+
+def check_note(stdout):
+    """render.py 마지막 줄 JSON의 소리 점검 결과를 한 줄로."""
+    try:
+        c = json.loads(stdout.strip().splitlines()[-1]).get('check') or {}
+    except Exception:
+        return '🔎 소리 점검 결과를 못 읽었어요'
+    if c.get('problems'):
+        return '⚠️ 소리 점검: ' + '; '.join(c['problems']) + ' — 끝부분 한 번 들어보고 이상하면 Claude에게 알려주세요'
+    if c.get('fixed'):
+        return '🔎 소리 점검: 잡음을 찾아 자동으로 지웠어요 (' + '; '.join(c['fixed']) + ')'
+    return '🔎 소리 점검 통과 (끝 잡음 없음)'
 
 
 COVER_NOTE = "릴스 올릴 때 '커버 편집'에서 이 사진을 고르세요"
