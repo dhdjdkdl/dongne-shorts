@@ -1,0 +1,9 @@
+[21 편의점 우유는 왜 더 비쌀까?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 21 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 밤늦게 집 앞 편의점에서 우유 사기) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Late at night, a person in comfortable home clothes and slippers holds a single carton of milk at the counter of a small, brightly lit Korean neighborhood convenience store. Dark quiet residential street visible through the glass door behind. Face not visible, shown from behind or the side. Realistic smartphone photo look. Packaging, signs and price tags blurred or blank — no readable text, no company names, no brand logos, no watermarks.
+
+──────────────── 2번 (작은 매장에 촘촘히 채운 진열대) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Narrow aisle of a small Korean convenience store, shelves densely stocked with everyday essentials: drinks in a glass fridge, instant noodles, snacks, toiletries. Bright fluorescent lighting, no people. Realistic smartphone photo look. All packaging and labels blurred or blank — no readable text, no company names, no brand logos, no watermarks.

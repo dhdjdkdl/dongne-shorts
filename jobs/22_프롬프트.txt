@@ -1,0 +1,9 @@
+[22 카페 음료는 왜 순서대로 안 나올까?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 22 라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 바쁜 카페 바리스타와 줄지은 주문) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Behind the counter of a busy small Korean neighborhood cafe, a barista in an apron works at an espresso machine while a row of blank paper order slips hangs above and several cups wait in a line on the counter. Customers blurred in the background. Barista's face not visible, shown from the side or back. Warm cafe lighting. Realistic smartphone photo look. Menus, cups and signs blurred or blank — no readable text, no company names, no brand logos, no watermarks.
+
+──────────────── 2번 (같은 음료를 한꺼번에 만드는 모습) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Close-up of a cafe counter where a barista pours espresso into two identical iced americano cups side by side, with two latte cups lined up next to a milk steaming pitcher. Hands only, no faces. Warm light, shallow depth of field. Realistic smartphone photo look. Cups plain, no readable text, no company names, no brand logos, no watermarks.
