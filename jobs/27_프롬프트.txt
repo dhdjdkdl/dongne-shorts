@@ -1,0 +1,9 @@
+[27 한 사람이 다 만들면 왜 더 느릴까? (맥도날드의 비밀 2)] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 27 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 세 사람이 나눠 만드는 토스트 가게) ────────────────
+Photorealistic vertical photo, 4:5 ratio. A small Korean street toast stall in the morning: three workers in aprons standing side by side along one counter, the first grilling bread on a flat griddle, the second adding egg and cabbage filling, the third wrapping toasts in paper. Steam rising, customers' hands reaching in at the edge. Faces not visible or turned away. Realistic smartphone photo look. No readable text, no company names, no brand logos, no watermarks.
+
+──────────────── 2번 (줄지어 흘러가는 주방 작업대) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Close-up of a long stainless steel kitchen work line in a fast food style kitchen, several identical sandwiches at different stages lined up from left to right: bread on the grill, filling being added, wrapped and ready. Only workers' gloved hands visible. Bright kitchen light. Realistic smartphone photo look. No readable text, no company names, no brand logos, no watermarks.
