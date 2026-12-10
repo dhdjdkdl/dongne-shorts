@@ -1,0 +1,9 @@
+[25 노래방 서비스 시간, 가게는 손해일까?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 25 라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 노래방 방 안 화면과 마이크) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Inside a Korean karaoke room (noraebang) at night: colorful mood lights, a large screen glowing on the wall, two wireless microphones and a tambourine on the table, friends singing seen from behind, faces not visible. Realistic smartphone photo look. Screen content blurred — no readable text, no lyrics, no company names, no brand logos, no watermarks.
+
+──────────────── 2번 (한가한 평일 밤, 빈 방이 늘어선 복도) ────────────────
+Photorealistic vertical photo, 4:5 ratio. The corridor of a Korean karaoke venue on a quiet weekday night: a row of room doors with small glass windows, most rooms dark and empty, only one room glowing with colorful light. Neon-tinted hallway lighting, no people. Realistic smartphone photo look. Door numbers and signs blurred or blank — no readable text, no company names, no brand logos, no watermarks.

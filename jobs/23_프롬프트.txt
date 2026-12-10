@@ -1,0 +1,9 @@
+[23 엘리베이터는 왜 1층에서 기다릴까?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 23 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 1층에서 문 열고 기다리는 빈 엘리베이터) ────────────────
+Photorealistic vertical photo, 4:5 ratio. The ground floor lobby of a Korean apartment building at evening. An empty elevator stands with its doors open, warm light inside, nobody in it. Clean tiled lobby floor, mailboxes blurred in the background. Realistic smartphone photo look. Floor displays and signs blurred or blank — no readable text, no company names, no brand logos, no watermarks.
+
+──────────────── 2번 (엘리베이터 두 대가 나란히 있는 로비) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Two elevator doors side by side in a Korean apartment building lobby, one open and empty, the other closed. A resident with a shopping bag walks toward the open one, seen from behind. Soft indoor lighting. Realistic smartphone photo look. Floor indicators and signs blurred or blank — no readable text, no company names, no brand logos, no watermarks.

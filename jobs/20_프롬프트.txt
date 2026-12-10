@@ -1,9 +1,0 @@
-[20 마트 주차는 왜 공짜일까?] ChatGPT 사진 프롬프트
-사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
-(사진 설명에 20 이라고 적으면 확실해요)
-
-──────────────── 1번 (첫 장면 · 트렁크에 장본 짐을 싣는 모습) ────────────────
-Photorealistic vertical photo, 4:5 ratio. In an indoor parking lot of a large Korean supermarket, a shopper loads full shopping bags and boxes from a shopping cart into the open trunk of a car. Rows of parked cars and bright fluorescent ceiling lights in the background. Face not visible, shown from behind. Realistic smartphone photo look. Signs and packaging blurred or blank — no readable text, no license plates, no company names, no brand logos, no watermarks.
-
-──────────────── 2번 (꽉 찬 도심 마트 주차장 입구) ────────────────
-Photorealistic vertical photo, 4:5 ratio. The entrance ramp of a crowded underground supermarket parking garage in a dense Korean city, several cars queued waiting to enter, a parking gate barrier and a small ticket machine at the side. Evening, headlights on. Drivers not visible. Realistic smartphone photo look. Signs blurred or blank — no readable text, no license plates, no company names, no brand logos, no watermarks.
