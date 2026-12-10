@@ -107,25 +107,24 @@ PW, PH = round(W * PANEL_SCALE), round(MH * PANEL_SCALE)
 SERIES_RED = (224, 36, 46)
 
 
-def series_badge(d, cx, y, h, series, sizes=(58, 40, 56)):
-    """기업 시리즈 배지: 빨간 알약 안에 "토요타(크게) 편(작게) 1(노랑)". cx 가운데, y 위쪽. 너비를 돌려준다."""
-    fn, fs, fe = F('Black', sizes[0]), F('Bold', sizes[1]), F('Black', sizes[2])
-    parts = [(str(series['name']), fn, WHITE), (' 편 ', fs, WHITE), (str(series['ep']), fe, YEL)]
-    pad = h * 0.45; tw = sum(d.textlength(t, font=f) for t, f, _ in parts) + 6
+def series_badge(d, cx, y, h, series, size):
+    """기업 시리즈 배지: 빨간 알약 안에 "토요타의 비밀 1" (숫자만 노랑, 글자 크기 모두 같음). cx 가운데, y 위쪽. 너비를 돌려준다."""
+    f = F('Black', size); parts = [(f"{series['name']}의 비밀 ", WHITE), (str(series['ep']), YEL)]
+    pad = h * 0.5; tw = sum(d.textlength(t, font=f) for t, _ in parts)
     x = cx - (tw + pad * 2) / 2
     d.rounded_rectangle((x, y, x + tw + pad * 2, y + h), radius=h // 2, fill=C(series.get('color'), SERIES_RED))
-    x += pad; base = y + h / 2 + sizes[0] * 0.36
-    for i, (t, f, c) in enumerate(parts):
-        d.text((x, base), t, font=f, fill=c, anchor='ls'); x += d.textlength(t, font=f) + (6 if i == 0 else 0)
+    x += pad
+    for t, c in parts:
+        d.text((x, y + h / 2), t, font=f, fill=c, anchor='lm'); x += d.textlength(t, font=f)
     return tw + pad * 2
 
 
 def header_frame(title, channel, series=None):
     im = Image.new('RGB', (W, H), NAVY); d = ImageDraw.Draw(im)
-    if series:  # 기업 시리즈: 채널명 옆에 큰 배지 (대본 JSON의 "series")
-        fc = F('Bold', 30); cw = d.textlength(channel, font=fc)
-        bw = series_badge(ImageDraw.Draw(Image.new('RGB', (1, 1))), -5000, 0, 84, series); x0 = (W - (cw + 22 + bw)) / 2
-        d.text((x0, 182), channel, font=fc, fill=GRAY); series_badge(d, x0 + cw + 22 + bw / 2, 150, 84, series)
+    if series:  # 기업 시리즈: 채널명 옆에 같은 크기의 배지 (대본 JSON의 "series")
+        fc = F('Bold', 34); cw = d.textlength(channel, font=fc)
+        bw = series_badge(ImageDraw.Draw(Image.new('RGB', (1, 1))), -5000, 0, 56, series, 34); x0 = (W - (cw + 20 + bw)) / 2
+        d.text((x0, 202), channel, font=fc, fill=GRAY, anchor='lm'); series_badge(d, x0 + cw + 20 + bw / 2, 174, 56, series, 34)
     else:
         cw = d.textlength(channel, font=F('Bold', 34)); x0 = (W - cw - 30) / 2  # 채널명: 썸네일에선 잘려도 되는 자리
         d.ellipse((x0, 196, x0 + 16, 212), fill=YEL); d.text((x0 + 30, 182), channel, font=F('Bold', 34), fill=GRAY)

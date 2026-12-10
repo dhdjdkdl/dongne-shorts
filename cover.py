@@ -55,7 +55,7 @@ def make_cover(job, out, channel='동네경제학'):
     ct(d, 1300, title[0], fit(d, title[0], 'Black', 88, 980), WHITE)
     ct(d, 1420, title[1], fit(d, title[1], 'Black', 128, 1000), YEL)
     if job.get('series'):  # 기업 시리즈 배지 (사진 위쪽, 릴스 탭에서도 보이는 자리)
-        import motion; motion.series_badge(d, W / 2, 272, 120, job['series'], (84, 56, 80))
+        import motion; motion.series_badge(d, W / 2, 272, 120, job['series'], 72)
     im.save(out)
     return out
 
