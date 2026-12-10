@@ -258,7 +258,7 @@ def main():
     jid = str(job['id'])
     work = os.path.join(HERE, 'work', jid); os.makedirs(work, exist_ok=True)
     out_dir = os.path.join(HERE, CFG['out_dir']); os.makedirs(out_dir, exist_ok=True)
-    ctx = {'title': job['title'], 'channel': CFG['channel'],
+    ctx = {'title': job['title'], 'channel': CFG['channel'], 'series': job.get('series'),
            'img_dir': os.path.join(HERE, CFG['img_dir'], jid) if os.path.isdir(os.path.join(HERE, CFG['img_dir'], jid)) else os.path.join(HERE, CFG['img_dir'])}
     segs = job['segments']
     voice = job.get('voice', CFG['voice'])

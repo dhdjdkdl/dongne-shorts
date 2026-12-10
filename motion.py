@@ -104,10 +104,31 @@ TITLE_Y, TITLE_SIZE, PANEL_TOP, PANEL_SCALE = (262, 356), 76, 492, 0.91
 PW, PH = round(W * PANEL_SCALE), round(MH * PANEL_SCALE)
 
 
-def header_frame(title, channel):
+SERIES_RED = (224, 36, 46)
+
+
+def series_badge(d, cx, y, h, series, sizes=(58, 40, 56)):
+    """기업 시리즈 배지: 빨간 알약 안에 "토요타(크게) 편(작게) 1(노랑)". cx 가운데, y 위쪽. 너비를 돌려준다."""
+    fn, fs, fe = F('Black', sizes[0]), F('Bold', sizes[1]), F('Black', sizes[2])
+    parts = [(str(series['name']), fn, WHITE), (' 편 ', fs, WHITE), (str(series['ep']), fe, YEL)]
+    pad = h * 0.45; tw = sum(d.textlength(t, font=f) for t, f, _ in parts) + 6
+    x = cx - (tw + pad * 2) / 2
+    d.rounded_rectangle((x, y, x + tw + pad * 2, y + h), radius=h // 2, fill=C(series.get('color'), SERIES_RED))
+    x += pad; base = y + h / 2 + sizes[0] * 0.36
+    for i, (t, f, c) in enumerate(parts):
+        d.text((x, base), t, font=f, fill=c, anchor='ls'); x += d.textlength(t, font=f) + (6 if i == 0 else 0)
+    return tw + pad * 2
+
+
+def header_frame(title, channel, series=None):
     im = Image.new('RGB', (W, H), NAVY); d = ImageDraw.Draw(im)
-    cw = d.textlength(channel, font=F('Bold', 34)); x0 = (W - cw - 30) / 2  # 채널명: 썸네일에선 잘려도 되는 자리
-    d.ellipse((x0, 196, x0 + 16, 212), fill=YEL); d.text((x0 + 30, 182), channel, font=F('Bold', 34), fill=GRAY)
+    if series:  # 기업 시리즈: 채널명 옆에 큰 배지 (대본 JSON의 "series")
+        fc = F('Bold', 30); cw = d.textlength(channel, font=fc)
+        bw = series_badge(ImageDraw.Draw(Image.new('RGB', (1, 1))), -5000, 0, 84, series); x0 = (W - (cw + 22 + bw)) / 2
+        d.text((x0, 182), channel, font=fc, fill=GRAY); series_badge(d, x0 + cw + 22 + bw / 2, 150, 84, series)
+    else:
+        cw = d.textlength(channel, font=F('Bold', 34)); x0 = (W - cw - 30) / 2  # 채널명: 썸네일에선 잘려도 되는 자리
+        d.ellipse((x0, 196, x0 + 16, 212), fill=YEL); d.text((x0 + 30, 182), channel, font=F('Bold', 34), fill=GRAY)
     ctext(d, TITLE_Y[0], title[0], fit(d, title[0], 'Black', TITLE_SIZE, 1000), WHITE)
     ctext(d, TITLE_Y[1], title[1], fit(d, title[1], 'Black', TITLE_SIZE, 1000), YEL)
     return im
@@ -149,7 +170,7 @@ def L_photo(s, ctx, blk):
     src = Image.open(path).convert('RGB'); tw, th = W, MH
     z = 1.14; r = max(tw / src.width, th / src.height) * z
     big = src.resize((int(src.width * r) + 2, int(src.height * r) + 2), Image.LANCZOS)
-    mode = s.get('move') or ['in', 'out', 'left', 'right'][ctx.setdefault('_kb', 0) % 4]; ctx['_kb'] += 1
+    kb = ctx.setdefault('_kb', 0); mode = s.get('move') or ['in', 'out', 'left', 'right'][kb % 4]; ctx['_kb'] = kb + 1
     D = max(0.5, blk['dur'])
 
     def dyn(t, q):
@@ -428,7 +449,7 @@ def build_blocks(segs, durs):
 def frames(segs, durs, ctx, log=print):
     """프레임(RGB bytes)을 차례로 내보내는 제너레이터."""
     blocks = build_blocks(segs, durs); total = sum(durs); n = int(round(total * FPS))
-    bases = {}; prepared = []; header = header_frame(ctx['title'], ctx['channel'])
+    bases = {}; prepared = []; header = header_frame(ctx['title'], ctx['channel'], ctx.get('series'))
     for bi, b in enumerate(blocks):
         sc = b['scene']; fn, dark = BUILDERS[sc['type']]; dark = sc.get('dark', dark)
         if dark not in bases: bases[dark] = base_frame(ctx['title'], ctx['channel'], dark)
