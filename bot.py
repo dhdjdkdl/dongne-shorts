@@ -292,6 +292,45 @@ def yt_upload(state, jid, info, out, js):
         say(state, f'⚠️ {label(jid, info)} 유튜브 업로드 실패: {repr(e)[:200]}')
 
 
+YT_REQ = 'jobs/youtube_request.txt'
+YT_PER_RUN = 4   # 무료 할당량(하루 약 6편) 중 새 영상 2편 몫을 남기고 밀린 영상은 하루 4편까지
+
+
+def yt_backlog(state, jobs):
+    """jobs/youtube_request.txt 에 적힌 번호(한 줄에 하나)의 완성 영상을 유튜브에 올린다.
+    영상 파일이 없으면 저장된 목소리로 다시 렌더링한다. 올린 번호는 파일에서 지우고, 다 올리면 파일도 지운다.
+    할당량이 다 차면 멈추고 남은 건 다음 실행 때."""
+    if not os.path.exists(YT_REQ) or not state.get('owner'): return
+    import youtube
+    if not youtube.enabled(): return
+    want = [l.strip() for l in open(YT_REQ, encoding='utf-8') if l.strip() and not l.startswith('#')]
+    left = list(want); sent = 0
+    for jid in want:
+        js = state['jobs'].get(jid, {}); info = jobs.get(jid)
+        if js.get('youtube') or not info or 'slug' not in info or js.get('status') != 'done':
+            left.remove(jid); continue
+        if sent >= YT_PER_RUN or time.time() - START > TIME_BUDGET - 20 * 60: break
+        out = os.path.join('out', f"동네경제학_{jid}_{info['slug']}.mp4")
+        if not os.path.exists(out):
+            p = subprocess.run([sys.executable, 'render.py', info['file']], capture_output=True, text=True)
+            if p.returncode != 0 or not os.path.exists(out):
+                print('backlog render failed', jid, (p.stdout + p.stderr)[-800:]); left.remove(jid); continue
+        try:
+            vid = youtube.upload(out, json.load(open(info['file'], encoding='utf-8')))
+        except Exception as e:
+            print('backlog upload failed', jid, repr(e)[:400])
+            if 'quota' in repr(e).lower() or '403' in repr(e): break
+            continue
+        js['youtube'] = vid; state['jobs'][jid] = js; left.remove(jid); sent += 1
+        say(state, f'▶️ {label(jid, info)} 유튜브에 올렸어요 (밀린 영상): https://youtube.com/shorts/{vid}')
+    if left:
+        open(YT_REQ, 'w', encoding='utf-8').write('\n'.join(left) + '\n')
+    else:
+        os.remove(YT_REQ)
+    if sent and left: say(state, f'유튜브 무료 한도 때문에 오늘은 {sent}편까지 올렸어요. 남은 {len(left)}편은 다음 실행 때 올려요.')
+    elif sent: say(state, '밀린 영상을 유튜브에 다 올렸어요.')
+
+
 COVER_NOTE = "릴스 올릴 때 '커버 편집'에서 이 사진을 고르세요"
 
 
@@ -386,6 +425,10 @@ def main():
         if state.get('owner'):
             announce(state, jobs)
             render_ready(state, jobs)
+            try:
+                yt_backlog(state, jobs)
+            except Exception as e:
+                print('yt backlog error', repr(e)[:300])
             persist(state)
             last_sync = time.time()
             errors = 0
