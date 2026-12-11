@@ -66,8 +66,18 @@ def tg_file(method, field, path, http_timeout=300, **params):
 
 def say(state, text):
     if state.get('owner'):
-        for i in range(0, len(text), 3900):
-            tg('sendMessage', chat_id=state['owner'], text=text[i:i + 3900])
+        chunks, cur = [], ''
+        for para in text.split('\n\n'):   # 긴 글은 문단 사이에서 나눠 보낸다 (프롬프트가 중간에 잘리지 않게)
+            while len(para) > 3900:
+                if cur: chunks.append(cur); cur = ''
+                chunks.append(para[:3900]); para = para[3900:]
+            if cur and len(cur) + 2 + len(para) > 3900:
+                chunks.append(cur); cur = para
+            else:
+                cur = cur + '\n\n' + para if cur else para
+        if cur: chunks.append(cur)
+        for c in chunks:
+            tg('sendMessage', chat_id=state['owner'], text=c)
 
 
 def download(file_id, dest):
