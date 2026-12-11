@@ -10,6 +10,8 @@
 import json, os, subprocess, time, urllib.parse, urllib.request, urllib.error
 
 IG = 'https://graph.instagram.com'
+FB = 'https://graph.facebook.com/v23.0'
+IG_USER_ID = os.environ.get('IG_USER_ID', '').strip() or '17841432963235875'   # town.econ (공개 id)
 TH = 'https://graph.threads.net/v1.0'
 REPO = os.environ.get('GITHUB_REPOSITORY', 'dhdjdkdl/dongne-shorts')
 TOK_FILE = 'meta_tokens.enc'
@@ -63,6 +65,7 @@ def refresh_tokens(say=print):
     ok = True
     for k, url, gt in (('ig', IG, 'ig_refresh_token'), ('th', 'https://graph.threads.net', 'th_refresh_token')):
         if not t[k]: continue
+        if k == 'ig' and not t[k].startswith('IG'): continue   # 비즈니스 시스템 사용자 토큰은 만료되지 않음
         try:
             r = _get(f'{url}/refresh_access_token', grant_type=gt, access_token=t[k])
             t[k] = r['access_token']
@@ -153,14 +156,18 @@ def _wait(url, token, field, done, bad, limit=600):
 
 def ig_post(video_url, caption, cover_url=None):
     tok = tokens()['ig']
-    me = _get(f'{IG}/me', fields='user_id,username', access_token=tok)
-    uid = me['user_id']
+    if tok.startswith('IG'):   # 인스타 로그인 토큰
+        host_ = IG
+        me = _get(f'{IG}/me', fields='user_id,username', access_token=tok); uid = me['user_id']
+    else:                      # 비즈니스(통합 로그인) 시스템 사용자 토큰
+        host_ = FB; uid = IG_USER_ID; me = {'username': 'town.econ'}
+    IGH = host_
     f = dict(media_type='REELS', video_url=video_url, caption=caption[:2200], share_to_feed='true', access_token=tok)
     if cover_url: f['cover_url'] = cover_url
-    c = _post(f'{IG}/{uid}/media', **f)['id']
-    _wait(f'{IG}/{c}', tok, 'status_code', ('FINISHED',), ('ERROR', 'EXPIRED'))
-    mid = _post(f'{IG}/{uid}/media_publish', creation_id=c, access_token=tok)['id']
-    try: return _get(f'{IG}/{mid}', fields='permalink', access_token=tok)['permalink']
+    c = _post(f'{IGH}/{uid}/media', **f)['id']
+    _wait(f'{IGH}/{c}', tok, 'status_code', ('FINISHED',), ('ERROR', 'EXPIRED'))
+    mid = _post(f'{IGH}/{uid}/media_publish', creation_id=c, access_token=tok)['id']
+    try: return _get(f'{IGH}/{mid}', fields='permalink', access_token=tok)['permalink']
     except Exception: return f'https://www.instagram.com/{me.get("username", "")}/'
 
 
