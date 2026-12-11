@@ -1,0 +1,15 @@
+[29 미리 만든 햄버거가 더 손해일 수 있다? (맥도날드의 비밀 4)] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 29 라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 보온 선반에 줄지어 놓인 햄버거) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Straight-on, eye-level view of a stainless steel heated holding shelf in a fast food kitchen. Exactly six (6) wrapped burgers in plain paper sit in a row of slanted slots under warm orange heat lamps. Kitchen behind out of focus. Shelf in standard size, normal proportions. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: exactly six wrapped burgers waiting in a warming shelf under heat lamps.
+✅ 확인: 보온 칸에 포장된 햄버거가 6개 줄지어 있나요? (포장지에 글자·로고 없음)
+↻ 틀리면: 보온 선반에 종이로 싼 햄버거를 정확히 6개만, 글자 없는 포장지로 다시 그려줘
+
+──────────────── 2번 (주문 뒤 조립하는 손) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Close-up of a fast food kitchen prep counter: gloved hands placing a lettuce leaf on a single burger being assembled, with small trays of separately prepared ingredients (sliced tomato, onion, pickles, cheese) lined up beside it. Only hands visible. Bright, clean kitchen light. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one burger being assembled by hand, ingredients kept separately in trays next to it.
+✅ 확인: 햄버거 하나를 손으로 조립하고 있고, 옆에 재료가 따로따로 담겨 있나요?
+↻ 틀리면: 장갑 낀 손이 햄버거 1개를 조립하는 모습으로, 옆에 재료 통들을 따로 놓아서 다시 그려줘
