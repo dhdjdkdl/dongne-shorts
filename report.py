@@ -212,7 +212,8 @@ def build(state, jobs, data, notes, prev=None, now=None):
         lines.append(f"지난 보고서({prev.get('date')}) 뒤로 +{wk:,}회")
     lines += ['', '🏆 많이 본 영상 TOP 5']
     for i, r in enumerate(ranked[:5], 1):
-        per = ' / '.join(f"{n[0]} {r[k]['views']:,}" for k, n in PLAT if k in r)
+        per = ' / '.join(f"{n[0]} {r[k]['views']:,}" if r[k].get('views') or '권한' not in (notes.get(k) or '') else f"{n[0]} ♥{r[k].get('likes', 0)}"
+                         for k, n in PLAT if k in r)
         lines.append(f"{i}. {r['id']} {r['title']} — {r['views']:,}회 ({per})")
     fresh = [r for r in rows.values() if r['per_day'] is not None and r['days'] >= 3]   # 올린 지 3일 안 된 건 아직 비교 안 함
     if len(fresh) >= 4:
