@@ -1,0 +1,53 @@
+"""완성 영상을 YouTube(쇼츠)에 올린다. 무료 YouTube Data API v3 (업로드 1번 = 할당량 약 1,600 / 하루 10,000).
+
+비밀(GitHub Secrets): YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN (dragmonbur2 채널로 허락받은 열쇠).
+셋 중 하나라도 없으면 아무것도 하지 않는다.
+주의: 구글 심사 전에는 API로 올린 영상이 '비공개'로 고정된다 → 유튜브 스튜디오에서 공개로 바꾸거나 심사 신청.
+"""
+import json, os, urllib.parse, urllib.request
+
+
+def enabled():
+    return all(os.environ.get(k, '').strip() for k in ('YT_CLIENT_ID', 'YT_CLIENT_SECRET', 'YT_REFRESH_TOKEN'))
+
+
+def _token():
+    data = urllib.parse.urlencode({'client_id': os.environ['YT_CLIENT_ID'].strip(), 'client_secret': os.environ['YT_CLIENT_SECRET'].strip(),
+                                   'refresh_token': os.environ['YT_REFRESH_TOKEN'].strip(), 'grant_type': 'refresh_token'}).encode()
+    with urllib.request.urlopen('https://oauth2.googleapis.com/token', data, timeout=60) as r:
+        return json.load(r)['access_token']
+
+
+def meta(job):
+    """대본 JSON → 유튜브 제목·설명·태그."""
+    title = ' '.join(t.strip() for t in job.get('title', []) if t.strip())
+    s = job.get('series')
+    if s: title = f"{title} | {s['name']}의 비밀 {s['ep']}"
+    title = (title[:90] + ' #Shorts').strip()
+    cap = job.get('caption', '')
+    tags = [t.lstrip('#') for t in cap.split() if t.startswith('#')][:15]
+    return title[:100], cap[:4900], tags
+
+
+def upload(path, job, privacy='public'):
+    """업로드하고 영상 id 를 돌려준다."""
+    title, desc, tags = meta(job)
+    body = {'snippet': {'title': title, 'description': desc, 'tags': tags, 'categoryId': '27', 'defaultLanguage': 'ko'},
+            'status': {'privacyStatus': privacy, 'selfDeclaredMadeForKids': False}}
+    tok = _token(); size = os.path.getsize(path)
+    req = urllib.request.Request('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status',
+                                 json.dumps(body).encode(), method='POST',
+                                 headers={'Authorization': f'Bearer {tok}', 'Content-Type': 'application/json; charset=UTF-8',
+                                          'X-Upload-Content-Type': 'video/mp4', 'X-Upload-Content-Length': str(size)})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        loc = r.headers['Location']
+    with open(path, 'rb') as f:
+        put = urllib.request.Request(loc, f.read(), method='PUT', headers={'Authorization': f'Bearer {tok}', 'Content-Type': 'video/mp4'})
+    with urllib.request.urlopen(put, timeout=600) as r:
+        return json.load(r)['id']
+
+
+if __name__ == '__main__':   # 손으로 시험: python youtube.py out/영상.mp4 jobs/대본.json [private]
+    import sys
+    job = json.load(open(sys.argv[2], encoding='utf-8'))
+    print(upload(sys.argv[1], job, sys.argv[3] if len(sys.argv) > 3 else 'public'))

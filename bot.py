@@ -256,6 +256,7 @@ def render_ready(state, jobs):
             if info['caption']: say(state, info['caption'])
             send_cover(state, jid, info, out.replace('.mp4', '_cover.png'))
             js['status'] = 'done'; js['done_at'] = time.strftime('%Y-%m-%d %H:%M')
+            yt_upload(state, jid, info, out, js)
         else:
             js['status'] = 'failed'
             tail = (p.stdout + '\n' + p.stderr).strip()[-1500:]
@@ -275,6 +276,20 @@ def check_note(stdout):
     if c.get('fixed'):
         return '🔎 소리 점검: 잡음을 찾아 자동으로 지웠어요 (' + '; '.join(c['fixed']) + ')'
     return '🔎 소리 점검 통과 (끝 잡음 없음)'
+
+
+def yt_upload(state, jid, info, out, js):
+    """YouTube 쇼츠로도 올린다 (비밀 YT_* 가 있을 때만). 실패해도 영상 작업은 그대로."""
+    try:
+        import youtube
+        if not youtube.enabled() or js.get('youtube'): return
+        vid = youtube.upload(out, json.load(open(info['file'], encoding='utf-8')))
+        js['youtube'] = vid
+        say(state, f'▶️ {label(jid, info)} 유튜브에 올렸어요: https://youtube.com/shorts/{vid}\n'
+                   '(구글 심사 전에는 비공개로 올라가요 → 유튜브 스튜디오에서 공개로 바꿔 주세요)')
+    except Exception as e:
+        print('youtube upload failed', repr(e)[:500])
+        say(state, f'⚠️ {label(jid, info)} 유튜브 업로드 실패: {repr(e)[:200]}')
 
 
 COVER_NOTE = "릴스 올릴 때 '커버 편집'에서 이 사진을 고르세요"
