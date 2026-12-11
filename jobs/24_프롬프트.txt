@@ -3,7 +3,13 @@
 (사진 설명에 24 라고 적으면 확실해요)
 
 ──────────────── 1번 (첫 장면 · 두 롤짜리 휴지걸이) ────────────────
-Photorealistic vertical photo, 4:5 ratio. Close-up of a clean public restroom stall wall with a stainless steel double toilet paper holder: one roll almost used up, the other roll full. Soft neutral lighting, white tiles. Realistic smartphone photo look. No people, no readable text, no company names, no brand logos, no watermarks.
+Photorealistic vertical photo, 4:5 ratio. Close-up of a clean public restroom stall side wall, camera straight on at the height of the holder. One standard-size stainless steel double toilet paper holder holds exactly two (2) toilet paper rolls side by side, both clearly visible in the center of the frame: the left roll is almost used up, thin with the cardboard core nearly showing; the right roll is new, full and thick. White tiles, soft neutral lighting. No people. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: exactly two rolls on one holder, left one nearly empty, right one full.
+✅ 확인: 휴지 롤이 2개인가요? (하나는 거의 다 씀, 하나는 새것)
+↻ 틀리면: 휴지 롤을 정확히 2개로, 왼쪽은 거의 다 쓴 것, 오른쪽은 새것으로 다시 그려줘
 
 ──────────────── 2번 (붐비는 곳의 큰 점보 휴지) ────────────────
-Photorealistic vertical photo, 4:5 ratio. A large jumbo-roll toilet paper dispenser mounted on the wall of a clean, busy highway rest area restroom in Korea, a cleaning cart with spare rolls partly visible nearby. Bright clean lighting. No people's faces. Realistic smartphone photo look. No readable text, no company names, no brand logos, no watermarks.
+Photorealistic vertical photo, 4:5 ratio. Inside a clean public restroom stall at a busy Korean highway rest area, camera straight on at the tiled side wall. One large round jumbo-roll toilet paper dispenser with a translucent cover is mounted on the wall, showing one very big roll inside, filling the center of the frame. Bright clean lighting. No people. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one big jumbo roll dispenser, clearly larger than a normal roll.
+✅ 확인: 큰 점보 휴지 하나가 벽에 제대로 붙어 있나요?
+↻ 틀리면: 벽에 붙은 큰 점보 휴지통 하나만 정면에서 다시 그려줘

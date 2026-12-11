@@ -3,7 +3,13 @@
 (사진 설명에 26 이라고 적으면 확실해요)
 
 ──────────────── 1번 (첫 장면 · 짧은 메뉴판의 작은 가게 주방) ────────────────
-Photorealistic vertical photo, 4:5 ratio. A small, busy neighborhood burger stand counter with a very short wall menu board of only a few lines, a cook in an apron quickly assembling identical burgers in a row on a steel counter. Bright, clean, slightly retro diner feel. Cook's face not visible, shown from the side. Realistic smartphone photo look. Menu board text blurred or blank — no readable text, no company names, no brand logos, no golden arches, no watermarks.
+Photorealistic vertical photo, 4:5 ratio. A small neighborhood burger stand, camera at eye level from the customer side of the counter. On the wall behind, a small menu board with only three or four short lines (blurred). Behind the steel counter, one cook in an apron assembles identical burgers lined up in a neat row of five, facing the work, face small and turned toward the burgers, not identifiable. Bright, clean, slightly retro diner feel. Menu text blurred or blank, no golden arches. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: a very short menu board and a row of identical burgers.
+✅ 확인: 메뉴판이 짧고(3~4줄), 똑같은 버거가 한 줄로 놓여 있나요?
+↻ 틀리면: 메뉴판은 3~4줄만, 똑같은 버거 5개를 한 줄로 다시 그려줘
 
 ──────────────── 2번 (긴 메뉴판 앞에서 고민하는 손님) ────────────────
-Photorealistic vertical photo, 4:5 ratio. A customer standing in front of a huge, crowded menu board with dozens of item photos at a small Korean neighborhood snack restaurant, hand on chin, hesitating. Seen from behind. Warm indoor lighting. Realistic smartphone photo look. All menu text and photos blurred — no readable text, no company names, no brand logos, no watermarks.
+Photorealistic vertical photo, 4:5 ratio. Inside a small Korean neighborhood snack restaurant, camera behind and slightly to the side of one customer standing at a normal distance in front of a huge wall menu board crowded with dozens of small item photos. The customer has a hand on their chin, hesitating; face not visible because they look up at the board. Warm indoor lighting. All menu text and photos blurred. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one customer and a huge crowded menu board.
+✅ 확인: 메뉴판이 아주 크고 빽빽한가요? 손님 자세가 자연스러운가요?
+↻ 틀리면: 메뉴판을 더 크고 빽빽하게, 손님은 한 명만 다시 그려줘

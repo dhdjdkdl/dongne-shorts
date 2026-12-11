@@ -78,3 +78,22 @@
 반복: `"repeat": {"n": 5, "dx": 90, "dy": 0, "every": 0.07}` (줄 선 사람 5명 등).
 색: navy, white, cream, yellow, orange, red, green, blue, sky, pink, gray, mute, light, black, 또는 "#RRGGBB".
 같은 자리에 나중 요소를 겹치면 바뀌는 효과(예: 담은 물건 1개 → 2개)를 낼 수 있다.
+
+## 사진 프롬프트 (ChatGPT) 작성 규칙 (2026-12-11 개정)
+이상하게 나온 사례에서 찾은 원인: ① 14 카페 "유리문을 여는 순간" → 문이 비현실적으로 크고 경첩·여닫는 방향이 어색함 (움직이는 순간 + 구조물). ② 19 식당 "4인석에 둘만 + 얼굴 안 보이게" → 두 사람이 테이블 반대편에 등을 지고 나란히 앉음 (얼굴 숨기기가 몸 방향을 비틀고, 자리 배치가 안 정해짐). ③ 24 휴지처럼 개수가 대본 핵심인데 문장 중간에 한 번만 나오면 개수가 틀리기 쉬움.
+1. **꼭 보여야 할 것 먼저.** 사진마다 그 장면 자막의 핵심 요소 1~2개(개수·빈자리·크기 차이 등)를 정하고 프롬프트 둘째 문장에 쓴다. 개수는 "exactly two (2)"처럼 숫자로, 끝의 `Must show:` 줄에서 한 번 더 반복.
+2. **카메라 위치와 배치를 구체적으로.** 어디서 찍는지(eye level from the aisle, at the short end of the table, straight on), 사람이 어느 자리에 어느 쪽을 보고 있는지(sitting across from each other, facing the table), 빈 것이 어디 있는지(two empty chairs on the near side, closest to the camera).
+3. **얼굴은 숨기지 말고 작게.** "faces not visible / turned away / seen from behind"를 앉거나 일하는 사람에게 쓰지 않는다 (몸이 비틀림). 대신 "faces small, partly hidden or softly out of focus, not identifiable". 앉아서 먹는 사람은 반드시 "facing the table and their food". 손만 나오는 클로즈업, 걸어가는 뒷모습은 괜찮음.
+4. **움직이는 순간·기계 구조 피하기.** 문 여는 중, 테이블 미는 중, 건네는 중 대신 그 앞이나 뒤의 멈춘 상태로 쓴다 (문은 닫혀 있고 사람은 문 앞에 서 있음). 문·의자·테이블·휴지걸이처럼 구조가 있는 물건에는 "standard size, normal proportions"를 붙인다.
+5. **한 장면 한 가지.** 주요 요소 4개 이하. 나머지는 "in the background, out of focus". 1번 사진은 커버에도 쓰이니 제목의 핵심 요소가 가운데 크게.
+6. **고정 꼬리문구:** "Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks." 다음 줄 `Must show: ...`.
+7. **확인 줄.** 사진마다 프롬프트 아래에 한국어 `✅ 확인:` 한 줄 (받은 사진에서 볼 것)과 틀렸을 때 ChatGPT에 바로 보낼 고침 문장 한 줄 `↻ 틀리면:` 을 둔다 (예: "휴지 롤을 정확히 2개로, 하나는 거의 다 쓴 것으로 다시 그려줘"). 같은 대화에서 고쳐 달라고 하면 추가 비용 없이 다시 뽑을 수 있다.
+
+형식 예 (jobs/24_프롬프트.txt 참고):
+```
+──────────────── 1번 (첫 장면 · 두 롤짜리 휴지걸이) ────────────────
+Photorealistic vertical photo, 4:5 ratio. <장소·카메라 위치>. <꼭 보여야 할 것, 숫자로>. <배경>. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: exactly two rolls on one holder, one nearly empty and one full.
+✅ 확인: 휴지 롤이 2개인가요? (하나는 거의 다 씀, 하나는 새것)
+↻ 틀리면: 휴지 롤을 정확히 2개로, 왼쪽은 거의 다 쓴 것으로 다시 그려줘
+```
