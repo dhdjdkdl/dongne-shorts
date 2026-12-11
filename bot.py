@@ -370,7 +370,7 @@ def yt_upload(state, jid, info, out, js):
 
 
 YT_REQ = 'jobs/youtube_request.txt'
-YT_PER_RUN = 4   # 무료 할당량(하루 약 6편) 중 새 영상 2편 몫을 남기고 밀린 영상은 하루 4편까지
+YT_PER_DAY = 4   # 밀린 영상은 하루(한국 날짜) 4편까지만 — 한꺼번에 올리지 않고 나눠 올리기 (업로드 할당량은 하루 100번이라 넉넉함)
 
 
 def yt_backlog(state, jobs):
@@ -382,11 +382,14 @@ def yt_backlog(state, jobs):
     if not youtube.enabled(): return
     want = [l.strip() for l in open(YT_REQ, encoding='utf-8') if l.strip() and not l.startswith('#')]
     left = list(want); sent = 0
+    today = time.strftime('%Y-%m-%d', time.gmtime(time.time() + 9 * 3600))
+    day = state.setdefault('yt_backlog_day', {})
+    if day.get('date') != today: day.clear(); day.update({'date': today, 'n': 0})
     for jid in want:
         js = state['jobs'].get(jid, {}); info = jobs.get(jid)
         if js.get('youtube') or not info or 'slug' not in info or js.get('status') != 'done':
             left.remove(jid); continue
-        if sent >= YT_PER_RUN or time.time() - START > TIME_BUDGET - 20 * 60: break
+        if day['n'] >= YT_PER_DAY or time.time() - START > TIME_BUDGET - 20 * 60: break
         out = os.path.join('out', f"동네경제학_{jid}_{info['slug']}.mp4")
         if not os.path.exists(out):
             p = subprocess.run([sys.executable, 'render.py', info['file']], capture_output=True, text=True)
@@ -398,14 +401,14 @@ def yt_backlog(state, jobs):
             print('backlog upload failed', jid, repr(e)[:400])
             if 'quota' in repr(e).lower() or '403' in repr(e): break
             continue
-        js['youtube'] = vid; state['jobs'][jid] = js; left.remove(jid); sent += 1
+        js['youtube'] = vid; state['jobs'][jid] = js; left.remove(jid); sent += 1; day['n'] += 1
         yt_thumb(state, jid, info, out, vid)
         post(state, f'▶️ {label(jid, info)} 유튜브에 올렸어요 (밀린 영상): https://youtube.com/shorts/{vid}')
     if left:
         open(YT_REQ, 'w', encoding='utf-8').write('\n'.join(left) + '\n')
     else:
         os.remove(YT_REQ)
-    if sent and left: post(state, f'유튜브 무료 한도 때문에 오늘은 {sent}편까지 올렸어요. 남은 {len(left)}편은 다음 실행 때 올려요.')
+    if sent and left: post(state, f'밀린 영상 {sent}편을 유튜브에 올렸어요. 하루 {YT_PER_DAY}편씩 나눠 올려서 남은 {len(left)}편은 내일 이어서 올려요.')
     elif sent: post(state, '밀린 영상을 유튜브에 다 올렸어요.')
 
 
