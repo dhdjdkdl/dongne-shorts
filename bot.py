@@ -132,10 +132,20 @@ def handle_updates(state, jobs, poll=0):
             on_photo(state, jobs, m, text)
         elif text.startswith('/'):
             on_command(state, jobs, text)
+        elif text and '빼' in text:
+            on_skip(state, text)
         elif text:
             jid = num_job(jobs, text)
             if jid: start_job(state, jobs, jid)
             else: say(state, '번호를 알려주세요. 예: "7번 할래" 또는 /시작 07\n(/상태 로 저장된 대본을 볼 수 있어요)')
+
+
+def on_skip(state, text):
+    """주제 예고(notice)에 "28 빼줘" / "빼줘" 라고 답하면 기록만 해 둔다. 새벽 대본 작업(Claude)이 state.json 의 skip_requests 를 읽고 다른 주제로 바꾼다."""
+    nums = [n.zfill(2) for n in re.findall(r'\d+', text)]
+    state.setdefault('skip_requests', []).append({'at': time.time(), 'nums': nums or ['all'], 'text': text[:200]})
+    which = ', '.join(nums) + '번은' if nums else '예고한 두 편 모두'
+    say(state, f'알겠어요. {which} 새벽에 다른 주제로 바꿔서 쓸게요.')
 
 
 def num_job(jobs, text):
@@ -390,11 +400,12 @@ def notice(state):
     if not os.path.exists(NOTICE) or not state.get('owner'): return
     txt = open(NOTICE, encoding='utf-8').read().strip()
     os.remove(NOTICE)
-    if txt: say(state, txt)
+    if txt: say(state, txt); state['notice_at'] = time.time()   # 예고 뒤 새벽 작업 때까지 깨어서 '빼줘' 답을 받는다
 
 
 def busy(state):
     now = time.time()
+    if now - state.get('notice_at', 0) < 5.5 * 3600: return True   # 주제 예고 후 새벽 대본 작업까지
     if any(v.get('status') == 'ready' for v in state['jobs'].values()): return True
     # 사진을 기다리는 대본: 알린 뒤 18시간까지만 깨어서 기다림 (그 뒤엔 메시지가 오면 다시 깸)
     if any(v.get('status') == 'waiting' and now - v.get('since', now) < 18 * 3600 for v in state['jobs'].values()): return True
