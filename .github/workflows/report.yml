@@ -1,0 +1,50 @@
+name: dongne-report
+
+# 주간 조회수 보고서. 매일 한 번 돌지만 월요일 09시(한국) 뒤 첫 실행 때만 텔레그램 결과 창으로 보낸다
+# (GitHub 예약 실행은 밀리거나 빠질 수 있어서 매일 확인). 봇(bot.yml)과 따로 돌아 사진 받기를 방해하지 않는다.
+on:
+  schedule:
+    - cron: "17 1 * * *"       # 매일 10:17 KST 쯤 (실제로는 밀릴 수 있음)
+  push:
+    branches: [main]
+    paths: ["stats/request.txt"]   # Claude가 이 파일을 올리면 바로 보냄
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dongne-report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Report
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+        run: |
+          git config user.name "dongne-bot"
+          git config user.email "dongne-bot@users.noreply.github.com"
+          git fetch -q origin main && git reset -q --hard origin/main
+          if [ -f stats/request.txt ]; then git rm -q stats/request.txt; python -u report.py --send --now; else python -u report.py --send; fi
+      - name: Save stats
+        if: always()
+        run: |
+          git add stats
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -q -m "report: weekly stats [skip ci]"
+          for i in 1 2 3; do git pull -q --rebase -X theirs && git push -q && break; sleep 5; done

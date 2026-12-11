@@ -40,6 +40,7 @@ HELP = ('📌 사용법\n'
         '/시작 07 - 07번 사진 프롬프트 다시 받기\n'
         '/다시 07 - 07번 다시 만들기 (목소리는 재사용)\n'
         '/사진초기화 07 - 07번 사진 지우고 다시 받기\n'
+        '/보고서 - 조회수 보고서 바로 받기 (매주 월요일 아침엔 저절로 와요)\n'
         '/도움말 - 이 안내')
 
 
@@ -276,6 +277,9 @@ def on_command(state, jobs, text):
         if not jid or jid not in jobs: say(state, '예: /다시 07'); return
         state['jobs'].setdefault(jid, {})['status'] = 'ready' if len(have(jid, jobs[jid]['need'])) == len(jobs[jid]['need']) else 'waiting'
         say(state, f'{label(jid, jobs[jid])}: 다시 만들게요.')
+    elif cmd in ('/보고서', '/report', '/조회수'):
+        say(state, '조회수를 모으는 중이에요. 결과 창으로 보내드릴게요. (1분쯤)')
+        weekly_report(state)
     elif cmd in ('/사진초기화', '/resetphotos'):
         jid = (re.search(r'\d+', arg) or [None])[0]
         jid = jid.zfill(2) if jid else None
@@ -491,6 +495,16 @@ def covers_request(state, jobs):
             print('cover failed', jid, repr(e)[:300])
     os.remove(COVER_REQ)
     post(state, f'🖼️ 커버 이미지 {sent}개를 보냈어요. {COVER_NOTE}.')
+
+
+def weekly_report(state):
+    """/보고서: 조회수 보고서를 바로 만들어 결과 창으로 보낸다 (report.py). 매주 자동 보고서는 report.yml 워크플로가 따로 보낸다."""
+    try:
+        import report
+        post(state, report.run(state))
+    except Exception as e:
+        print('report failed', repr(e)[:400])
+        post(state, f'⚠️ 조회수 보고서 만들기 실패: {repr(e)[:200]}')
 
 
 NOTICE = 'jobs/notice.txt'
