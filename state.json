@@ -42,25 +42,29 @@
    "announced": true,
    "status": "done",
    "since": 1796450946.9795823,
-   "done_at": "2026-12-05 06:10"
+   "done_at": "2026-12-05 06:10",
+   "youtube": "o9sLLHlhlOU"
   },
   "12": {
    "announced": true,
    "status": "done",
    "since": 1796327761.030889,
-   "done_at": "2026-12-06 04:37"
+   "done_at": "2026-12-06 04:37",
+   "youtube": "gEVKYfqI6cE"
   },
   "13": {
    "announced": true,
    "status": "done",
    "since": 1796414167.0500727,
-   "done_at": "2026-12-06 11:07"
+   "done_at": "2026-12-06 11:07",
+   "youtube": "O40xdFeNh1w"
   },
   "14": {
    "announced": true,
    "status": "done",
    "since": 1796414168.5773776,
-   "done_at": "2026-12-07 00:46"
+   "done_at": "2026-12-07 00:46",
+   "youtube": "fCP6PS2frQc"
   },
   "15": {
    "announced": true,
@@ -78,28 +82,14 @@
    "announced": true,
    "status": "done",
    "since": 1796586898.5586317,
-   "done_at": "2026-12-09 12:08"
-  },
-  "18": {
-   "announced": true,
-   "status": "waiting",
-   "since": 1796586899.6604934
+   "done_at": "2026-12-09 12:08",
+   "threads": "https://www.threads.com/@town.econ/post/DgzcNHsM_EJ"
   },
   "19": {
    "announced": true,
    "status": "done",
    "since": 1796759746.7485075,
    "done_at": "2026-12-10 12:44"
-  },
-  "20": {
-   "announced": true,
-   "status": "waiting",
-   "since": 1796759747.8924956
-  },
-  "21": {
-   "announced": true,
-   "status": "waiting",
-   "since": 1796846028.5879135
   },
   "22": {
    "announced": true,
