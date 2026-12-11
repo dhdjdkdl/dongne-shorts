@@ -267,6 +267,7 @@ def render_ready(state, jobs):
             send_cover(state, jid, info, out.replace('.mp4', '_cover.png'))
             js['status'] = 'done'; js['done_at'] = time.strftime('%Y-%m-%d %H:%M')
             yt_upload(state, jid, info, out, js)
+            meta_upload(state, jid, info, out, js)
         else:
             js['status'] = 'failed'
             tail = (p.stdout + '\n' + p.stderr).strip()[-1500:]
@@ -354,6 +355,47 @@ def yt_backlog(state, jobs):
         os.remove(YT_REQ)
     if sent and left: say(state, f'유튜브 무료 한도 때문에 오늘은 {sent}편까지 올렸어요. 남은 {len(left)}편은 다음 실행 때 올려요.')
     elif sent: say(state, '밀린 영상을 유튜브에 다 올렸어요.')
+
+
+def meta_upload(state, jid, info, out, js):
+    """인스타 릴스·스레드에도 올린다 (비밀 IG_TOKEN / THREADS_TOKEN 이 있을 때만). 실패해도 영상 작업은 그대로."""
+    try:
+        import meta
+        if not (meta.ig_enabled() or meta.th_enabled()): return
+        meta.upload_all(out, json.load(open(info['file'], encoding='utf-8')), js,
+                        say=lambda t: say(state, f'{label(jid, info)} {t}'))
+    except Exception as e:
+        print('meta upload failed', repr(e)[:500])
+        say(state, f'⚠️ {label(jid, info)} 인스타·스레드 업로드 실패: {repr(e)[:200]}')
+
+
+META_REQ = 'jobs/meta_request.txt'
+META_PER_RUN = 3
+
+
+def meta_backlog(state, jobs):
+    """jobs/meta_request.txt 에 적힌 번호의 완성 영상을 인스타·스레드에 올린다 (한 번에 3편까지). 영상이 없으면 다시 렌더."""
+    import meta
+    try: meta.refresh_tokens(say=lambda t: say(state, t))
+    except Exception as e: print('meta refresh error', repr(e)[:300])
+    if not os.path.exists(META_REQ) or not (meta.ig_enabled() or meta.th_enabled()): return
+    want = [l.strip() for l in open(META_REQ, encoding='utf-8') if l.strip() and not l.startswith('#')]
+    left = list(want); sent = 0
+    for jid in want:
+        js = state['jobs'].get(jid, {}); info = jobs.get(jid)
+        done = (js.get('instagram') or not meta.ig_enabled()) and (js.get('threads') or not meta.th_enabled())
+        if done or not info or 'slug' not in info or js.get('status') != 'done':
+            left.remove(jid); continue
+        if sent >= META_PER_RUN or time.time() - START > TIME_BUDGET - 20 * 60: break
+        out = os.path.join('out', f"동네경제학_{jid}_{info['slug']}.mp4")
+        if not os.path.exists(out):
+            p = subprocess.run([sys.executable, 'render.py', info['file']], capture_output=True, text=True)
+            if p.returncode != 0 or not os.path.exists(out):
+                print('meta backlog render failed', jid, (p.stdout + p.stderr)[-800:]); left.remove(jid); continue
+        meta_upload(state, jid, info, out, js)
+        state['jobs'][jid] = js; left.remove(jid); sent += 1
+    if left: open(META_REQ, 'w', encoding='utf-8').write('\n'.join(left) + '\n')
+    else: os.remove(META_REQ)
 
 
 COVER_NOTE = "릴스 올릴 때 '커버 편집'에서 이 사진을 고르세요"
@@ -466,6 +508,10 @@ def main():
                 yt_backlog(state, jobs)
             except Exception as e:
                 print('yt backlog error', repr(e)[:300])
+            try:
+                meta_backlog(state, jobs)
+            except Exception as e:
+                print('meta backlog error', repr(e)[:300])
             persist(state)
             last_sync = time.time()
             errors = 0

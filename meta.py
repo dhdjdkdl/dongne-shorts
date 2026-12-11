@@ -1,0 +1,211 @@
+"""완성 영상을 인스타그램 릴스와 스레드(Threads)에 올린다. 무료 공식 API (Instagram API with Instagram Login, Threads API).
+
+비밀(GitHub Secrets): IG_TOKEN (동네경제학 인스타 장기 토큰), THREADS_TOKEN (같은 계정의 스레드 장기 토큰).
+있는 것만 올린다. 개인 계정·페이스북은 쓰지 않는다.
+
+- 두 곳 모두 영상을 '공개 주소'로만 받아 가서, 이 저장소의 릴리스(media)에 잠깐 올려 두고 주소를 넘긴 뒤 지운다.
+- 토큰은 60일짜리라 7일마다 자동으로 새로 받는다. 새 토큰은 공개 저장소라서 암호화해 meta_tokens.enc 에 둔다
+  (열쇠 = TELEGRAM_BOT_TOKEN 비밀값). 파일이 없거나 못 열면 Secrets 의 처음 토큰을 쓴다.
+"""
+import json, os, subprocess, time, urllib.parse, urllib.request, urllib.error
+
+IG = 'https://graph.instagram.com'
+TH = 'https://graph.threads.net/v1.0'
+REPO = os.environ.get('GITHUB_REPOSITORY', 'dhdjdkdl/dongne-shorts')
+TOK_FILE = 'meta_tokens.enc'
+REFRESH_EVERY = 7 * 86400
+
+_tokens = None
+
+
+# ---------- 토큰 ----------
+def _key():
+    k = os.environ.get('META_KEY', '').strip() or os.environ.get('TELEGRAM_BOT_TOKEN', '').strip()
+    return (k + ':dongne-meta') if k else ''
+
+
+def _crypt(data, decrypt):
+    args = ['openssl', 'enc', '-aes-256-cbc', '-pbkdf2', '-iter', '200000', '-salt', '-pass', 'env:_MK'] + (['-d'] if decrypt else [])
+    p = subprocess.run(args, input=data, capture_output=True, env={**os.environ, '_MK': _key()})
+    if p.returncode: raise RuntimeError(p.stderr.decode()[:200])
+    return p.stdout
+
+
+def tokens():
+    global _tokens
+    if _tokens is not None: return _tokens
+    t = {'ig': os.environ.get('IG_TOKEN', '').strip(), 'th': os.environ.get('THREADS_TOKEN', '').strip(), 'at': 0}
+    if os.path.exists(TOK_FILE) and _key():
+        try:
+            saved = json.loads(_crypt(open(TOK_FILE, 'rb').read(), True))
+            for k in ('ig', 'th'):   # Secrets 에 새 토큰을 넣었으면(seed 가 바뀌면) 그걸 쓴다
+                if t[k] and saved.get(k + '_seed') == t[k][-12:] and saved.get(k): t[k] = saved[k]
+            t['at'] = saved.get('at', 0)
+        except Exception as e:
+            print('meta token file unreadable', repr(e)[:200])
+    _tokens = t
+    return t
+
+
+def _save_tokens(t):
+    if not _key(): return
+    seeds = {k + '_seed': os.environ.get(n, '').strip()[-12:] for k, n in (('ig', 'IG_TOKEN'), ('th', 'THREADS_TOKEN'))}
+    open(TOK_FILE, 'wb').write(_crypt(json.dumps({**t, **seeds}).encode(), False))
+
+
+def refresh_tokens(say=print):
+    """7일마다 토큰 수명을 60일로 되돌린다. 실패하면 텔레그램으로 알린다."""
+    t = tokens()
+    if not (t['ig'] or t['th']): return
+    if not t.get('at'):   # 처음엔 막 받은 토큰이라 바로 연장하지 않음 (24시간 지나야 연장 가능)
+        t['at'] = time.time(); _save_tokens(t); return
+    if time.time() - t['at'] < REFRESH_EVERY: return
+    ok = True
+    for k, url, gt in (('ig', IG, 'ig_refresh_token'), ('th', 'https://graph.threads.net', 'th_refresh_token')):
+        if not t[k]: continue
+        try:
+            r = _get(f'{url}/refresh_access_token', grant_type=gt, access_token=t[k])
+            t[k] = r['access_token']
+        except Exception as e:
+            ok = False
+            say(f'⚠️ {"인스타" if k == "ig" else "스레드"} 토큰 연장 실패: {repr(e)[:200]}\n토큰이 만료되면 Claude에게 새 토큰을 받아 달라고 해 주세요.')
+    if ok:
+        t['at'] = time.time()
+    _save_tokens(t)
+
+
+def ig_enabled(): return bool(tokens()['ig'])
+def th_enabled(): return bool(tokens()['th'])
+
+
+# ---------- HTTP ----------
+def _call(req, timeout=120):
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f'HTTP {e.code}: {e.read().decode(errors="replace")[:300]}') from None
+
+
+def _get(url, **q):
+    return _call(url + '?' + urllib.parse.urlencode(q))
+
+
+def _post(url, **f):
+    return _call(urllib.request.Request(url, urllib.parse.urlencode(f).encode(), method='POST'))
+
+
+# ---------- 영상 잠깐 공개해 두기 (GitHub 릴리스) ----------
+def _gh(method, url, data=None, ctype='application/json'):
+    req = urllib.request.Request(url, data, method=method, headers={
+        'Authorization': f'Bearer {os.environ["GITHUB_TOKEN"]}', 'Accept': 'application/vnd.github+json', 'Content-Type': ctype})
+    try:
+        with urllib.request.urlopen(req, timeout=600) as r:
+            body = r.read()
+            return json.loads(body) if body else {}
+    except urllib.error.HTTPError as e:
+        if e.code == 404: return None
+        raise RuntimeError(f'GitHub {e.code}: {e.read().decode(errors="replace")[:300]}') from None
+
+
+def _release():
+    r = _gh('GET', f'https://api.github.com/repos/{REPO}/releases/tags/media')
+    if r: return r
+    return _gh('POST', f'https://api.github.com/repos/{REPO}/releases', json.dumps({
+        'tag_name': 'media', 'name': 'media (자동 업로드용 임시 파일)', 'prerelease': True,
+        'body': '인스타·스레드가 영상을 가져가도록 잠깐 올려 두는 곳. 올리고 나면 지워져요.'}).encode())
+
+
+def host(path, name):
+    """파일을 릴리스에 올리고 (공개 주소, 자산 id) 를 돌려준다. 같은 이름이 있으면 지우고 다시."""
+    rel = _release()
+    for a in rel.get('assets', []):
+        if a['name'] == name: _gh('DELETE', a['url'])
+    ctype = 'video/mp4' if name.endswith('.mp4') else 'image/jpeg'
+    up = rel['upload_url'].split('{')[0] + '?' + urllib.parse.urlencode({'name': name})
+    a = _gh('POST', up, open(path, 'rb').read(), ctype)
+    return a['browser_download_url'], a['url']
+
+
+def unhost(asset_url):
+    try: _gh('DELETE', asset_url)
+    except Exception as e: print('asset delete failed', repr(e)[:200])
+
+
+def cover_jpg(png):
+    from PIL import Image
+    jpg = png.replace('.png', '.jpg')
+    Image.open(png).convert('RGB').save(jpg, 'JPEG', quality=90)
+    return jpg
+
+
+# ---------- 올리기 ----------
+def _wait(url, token, field, done, bad, limit=600):
+    t0 = time.time()
+    while time.time() - t0 < limit:
+        time.sleep(15)
+        r = _get(url, fields=field + (',error_message' if 'threads' in url else ''), access_token=token)
+        s = r.get(field)
+        if s in done: return
+        if s in bad: raise RuntimeError(f'처리 실패: {r}')
+    raise RuntimeError('처리 시간 초과')
+
+
+def ig_post(video_url, caption, cover_url=None):
+    tok = tokens()['ig']
+    me = _get(f'{IG}/me', fields='user_id,username', access_token=tok)
+    uid = me['user_id']
+    f = dict(media_type='REELS', video_url=video_url, caption=caption[:2200], share_to_feed='true', access_token=tok)
+    if cover_url: f['cover_url'] = cover_url
+    c = _post(f'{IG}/{uid}/media', **f)['id']
+    _wait(f'{IG}/{c}', tok, 'status_code', ('FINISHED',), ('ERROR', 'EXPIRED'))
+    mid = _post(f'{IG}/{uid}/media_publish', creation_id=c, access_token=tok)['id']
+    try: return _get(f'{IG}/{mid}', fields='permalink', access_token=tok)['permalink']
+    except Exception: return f'https://www.instagram.com/{me.get("username", "")}/'
+
+
+def th_post(video_url, text):
+    tok = tokens()['th']
+    c = _post(f'{TH}/me/threads', media_type='VIDEO', video_url=video_url, text=text[:500], access_token=tok)['id']
+    _wait(f'{TH}/{c}', tok, 'status', ('FINISHED',), ('ERROR', 'EXPIRED'))
+    pid = _post(f'{TH}/me/threads_publish', creation_id=c, access_token=tok)['id']
+    try: return _get(f'{TH}/{pid}', fields='permalink', access_token=tok)['permalink']
+    except Exception: return 'https://www.threads.net/'
+
+
+def threads_text(caption):
+    """스레드는 500자: 해시태그는 하나만(스레드는 글 하나에 주제 태그 1개) 남기고 본문 위주로."""
+    lines = [l for l in caption.splitlines() if l.strip() and not l.strip().startswith('#')]
+    return ('\n'.join(lines) + '\n\n#동네경제학').strip()[:500]
+
+
+def upload_all(out, job, js, say=print):
+    """완성 영상 하나를 인스타·스레드에 올린다. 이미 올린 곳은 건너뛴다. 결과 링크를 js 에 적는다."""
+    todo = [k for k, on in (('instagram', ig_enabled()), ('threads', th_enabled())) if on and not js.get(k)]
+    if not todo: return
+    cap = job.get('caption', '')
+    vurl, vasset = host(out, f'video_{int(time.time())}.mp4')
+    curl = casset = None
+    cov = out.replace('.mp4', '_cover.png')
+    if 'instagram' in todo and os.path.exists(cov):
+        try: curl, casset = host(cover_jpg(cov), vurl.rsplit('/', 1)[-1].replace('.mp4', '_cover.jpg'))
+        except Exception as e: print('cover host failed', repr(e)[:200])
+    try:
+        for k in todo:
+            try:
+                link = ig_post(vurl, cap, curl) if k == 'instagram' else th_post(vurl, threads_text(cap))
+                js[k] = link
+                say(f'{"📸 인스타 릴스" if k == "instagram" else "🧵 스레드"}에 올렸어요: {link}')
+            except Exception as e:
+                print(k, 'upload failed', repr(e)[:500])
+                say(f'⚠️ {"인스타" if k == "instagram" else "스레드"} 업로드 실패: {repr(e)[:250]}')
+    finally:
+        unhost(vasset)
+        if casset: unhost(casset)
+
+
+if __name__ == '__main__':   # 손으로 시험: python meta.py out/영상.mp4 jobs/대본.json
+    import sys
+    j = {}
+    upload_all(sys.argv[1], json.load(open(sys.argv[2], encoding='utf-8')), j)
+    print(j)
