@@ -1,0 +1,379 @@
+{
+ "date": "2026-12-11",
+ "rows": {
+  "25": {
+   "id": "25",
+   "title": "노래방 서비스 시간, 가게는 손해일까?",
+   "series": "",
+   "tags": [
+    "#소멸성",
+    "#노래방",
+    "#서비스",
+    "#단골"
+   ],
+   "kind": "운영관리",
+   "views": 3,
+   "likes": 1,
+   "yt": {
+    "views": 1,
+    "likes": 0
+   },
+   "ig": {
+    "views": 0,
+    "likes": 1,
+    "comments": 0
+   },
+   "th": {
+    "views": 2,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0
+   },
+   "week": null,
+   "per_day": 3,
+   "days": 1
+  },
+  "14": {
+   "id": "14",
+   "title": "같은 가게끼리 일부러 붙어 있다?",
+   "series": "",
+   "tags": [
+    "#집적효과",
+    "#상권",
+    "#먹자골목",
+    "#자영업"
+   ],
+   "kind": "경제학",
+   "views": 1,
+   "likes": 7,
+   "yt": {
+    "views": 1,
+    "likes": 0
+   },
+   "ig": {
+    "views": 0,
+    "likes": 7,
+    "comments": 0
+   },
+   "week": null,
+   "per_day": 0,
+   "days": 4
+  },
+  "13": {
+   "id": "13",
+   "title": "빵집은 일부러 조금 남게 굽는다?",
+   "series": "",
+   "tags": [
+    "#재고관리",
+    "#신문팔이문제",
+    "#빵집",
+    "#마감할인"
+   ],
+   "kind": "운영관리",
+   "views": 0,
+   "likes": 79,
+   "yt": {
+    "views": 0,
+    "likes": 0
+   },
+   "ig": {
+    "views": 0,
+    "likes": 79,
+    "comments": 0
+   },
+   "week": null,
+   "per_day": 0,
+   "days": 5
+  },
+  "12": {
+   "id": "12",
+   "title": "헬스장은 회원이 다 안 올 걸 안다?",
+   "series": "",
+   "tags": [
+    "#용량계획",
+    "#헬스장",
+    "#헬스장회원권"
+   ],
+   "kind": "운영관리",
+   "views": 0,
+   "likes": 7,
+   "yt": {
+    "views": 0,
+    "likes": 0
+   },
+   "ig": {
+    "views": 0,
+    "likes": 7,
+    "comments": 0
+   },
+   "week": null,
+   "per_day": 0,
+   "days": 5
+  },
+  "11": {
+   "id": "11",
+   "title": "3천 원 쿠폰엔 숙제가 붙어 있다?",
+   "series": "",
+   "tags": [
+    "#객단가",
+    "#배달쿠폰",
+    "#최소주문금액"
+   ],
+   "kind": "운영관리",
+   "views": 0,
+   "likes": 8,
+   "yt": {
+    "views": 0,
+    "likes": 0
+   },
+   "ig": {
+    "views": 0,
+    "likes": 8,
+    "comments": 0
+   },
+   "week": null,
+   "per_day": 0,
+   "days": 6
+  },
+  "10": {
+   "id": "10",
+   "title": "늦은 버스는 점점 더 늦어진다?",
+   "series": "",
+   "tags": [
+    "#버스",
+    "#버스몰림",
+    "#대중교통"
+   ],
+   "kind": "운영관리",
+   "views": 0,
+   "likes": 1,
+   "yt": {
+    "views": 0,
+    "likes": 0
+   },
+   "ig": {
+    "views": 0,
+    "likes": 1,
+    "comments": 0
+   },
+   "week": null,
+   "per_day": 0,
+   "days": 8
+  },
+  "09": {
+   "id": "09",
+   "title": "카드 할인은 공짜가 아니다?",
+   "series": "",
+   "tags": [
+    "#신용카드",
+    "#전월실적",
+    "#카드할인",
+    "#돈공부"
+   ],
+   "kind": "생활경제",
+   "views": 0,
+   "likes": 0,
+   "yt": {
+    "views": 0,
+    "likes": 0
+   },
+   "ig": {
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   "week": null,
+   "per_day": 0,
+   "days": 8
+  },
+  "08": {
+   "id": "08",
+   "title": "택배는 일부러 먼 길로 돌아간다?",
+   "series": "",
+   "tags": [
+    "#물류",
+    "#택배",
+    "#허브앤스포크"
+   ],
+   "kind": "운영관리",
+   "views": 176,
+   "likes": 2,
+   "yt": {
+    "views": 176,
+    "likes": 2
+   },
+   "ig": {
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   "week": null,
+   "per_day": 19,
+   "days": 9
+  },
+  "07": {
+   "id": "07",
+   "title": "점심 특선이 싼 건 빈자리 때문이다?",
+   "series": "",
+   "tags": [
+    "#수익관리",
+    "#점심특선"
+   ],
+   "kind": "운영관리",
+   "views": 97,
+   "likes": 3,
+   "yt": {
+    "views": 97,
+    "likes": 2
+   },
+   "ig": {
+    "views": 0,
+    "likes": 1,
+    "comments": 0
+   },
+   "week": null,
+   "per_day": 10,
+   "days": 9
+  },
+  "23": {
+   "id": "23",
+   "title": "엘리베이터는 왜 1층에서 기다릴까?",
+   "series": "",
+   "tags": [
+    "#엘리베이터",
+    "#대기시간",
+    "#아파트"
+   ],
+   "kind": "운영관리",
+   "views": 0,
+   "likes": 7,
+   "ig": {
+    "views": 0,
+    "likes": 7,
+    "comments": 0
+   },
+   "week": null,
+   "per_day": 0,
+   "days": 1
+  },
+  "19": {
+   "id": "19",
+   "title": "식당 테이블은 왜 2인석이 많을까?",
+   "series": "",
+   "tags": [
+    "#좌석가동률",
+    "#식당",
+    "#테이블",
+    "#자영업"
+   ],
+   "kind": "운영관리",
+   "views": 0,
+   "likes": 9,
+   "ig": {
+    "views": 0,
+    "likes": 9,
+    "comments": 0
+   },
+   "week": null,
+   "per_day": 0,
+   "days": 1
+  },
+  "17": {
+   "id": "17",
+   "title": "무료체험이 끝나면 왜 자동결제일까?",
+   "series": "",
+   "tags": [
+    "#무료체험",
+    "#자동결제",
+    "#구독",
+    "#기본값"
+   ],
+   "kind": "경제학",
+   "views": 1,
+   "likes": 0,
+   "ig": {
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   "th": {
+    "views": 1,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0
+   },
+   "week": null,
+   "per_day": 1,
+   "days": 2
+  },
+  "16": {
+   "id": "16",
+   "title": "커피 도장 쿠폰은 다음 방문을 묶어둔다?",
+   "series": "",
+   "tags": [
+    "#도장쿠폰",
+    "#전환비용",
+    "#단골",
+    "#카페"
+   ],
+   "kind": "경제학",
+   "views": 0,
+   "likes": 2,
+   "ig": {
+    "views": 0,
+    "likes": 2,
+    "comments": 0
+   },
+   "week": null,
+   "per_day": 0,
+   "days": 3
+  },
+  "15": {
+   "id": "15",
+   "title": "비행기는 자리보다 표를 더 판다?",
+   "series": "",
+   "tags": [
+    "#오버부킹",
+    "#초과예약",
+    "#노쇼",
+    "#항공권"
+   ],
+   "kind": "경제학",
+   "views": 0,
+   "likes": 17,
+   "ig": {
+    "views": 0,
+    "likes": 17,
+    "comments": 0
+   },
+   "week": null,
+   "per_day": 0,
+   "days": 4
+  },
+  "60": {
+   "id": "60",
+   "title": "키오스크를 누르면 나도 직원이 된다?",
+   "series": "",
+   "tags": [
+    "#셀프서비스",
+    "#키오스크"
+   ],
+   "kind": "운영관리",
+   "views": 0,
+   "likes": 1,
+   "ig": {
+    "views": 0,
+    "likes": 1,
+    "comments": 0
+   },
+   "week": null,
+   "per_day": 0,
+   "days": 10
+  }
+ },
+ "notes": {
+  "yt": "공개 RSS(최근 15편)",
+  "ig": "조회수 권한 없음(좋아요·댓글만)",
+  "th": ""
+ }
+}
