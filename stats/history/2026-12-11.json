@@ -12,16 +12,18 @@
     "#단골"
    ],
    "kind": "운영관리",
-   "views": 3,
+   "views": 49,
    "likes": 1,
    "yt": {
     "views": 1,
     "likes": 0
    },
    "ig": {
-    "views": 0,
+    "views": 46,
     "likes": 1,
-    "comments": 0
+    "comments": 0,
+    "saved": 0,
+    "shares": 3
    },
    "th": {
     "views": 2,
@@ -30,7 +32,7 @@
     "shares": 0
    },
    "week": null,
-   "per_day": 3,
+   "per_day": 49,
    "days": 1
   },
   "14": {
@@ -44,19 +46,21 @@
     "#자영업"
    ],
    "kind": "경제학",
-   "views": 1,
+   "views": 1862,
    "likes": 7,
    "yt": {
     "views": 1,
     "likes": 0
    },
    "ig": {
-    "views": 0,
+    "views": 1861,
     "likes": 7,
-    "comments": 0
+    "comments": 0,
+    "saved": 4,
+    "shares": 2
    },
    "week": null,
-   "per_day": 0,
+   "per_day": 416,
    "days": 4
   },
   "13": {
@@ -70,19 +74,21 @@
     "#마감할인"
    ],
    "kind": "운영관리",
-   "views": 0,
+   "views": 13746,
    "likes": 79,
    "yt": {
     "views": 0,
     "likes": 0
    },
    "ig": {
-    "views": 0,
+    "views": 13746,
     "likes": 79,
-    "comments": 0
+    "comments": 0,
+    "saved": 113,
+    "shares": 74
    },
    "week": null,
-   "per_day": 0,
+   "per_day": 2752,
    "days": 5
   },
   "12": {
@@ -95,19 +101,21 @@
     "#헬스장회원권"
    ],
    "kind": "운영관리",
-   "views": 0,
+   "views": 2389,
    "likes": 7,
    "yt": {
     "views": 0,
     "likes": 0
    },
    "ig": {
-    "views": 0,
+    "views": 2389,
     "likes": 7,
-    "comments": 0
+    "comments": 0,
+    "saved": 2,
+    "shares": 3
    },
    "week": null,
-   "per_day": 0,
+   "per_day": 450,
    "days": 5
   },
   "11": {
@@ -120,19 +128,21 @@
     "#최소주문금액"
    ],
    "kind": "운영관리",
-   "views": 0,
+   "views": 1724,
    "likes": 8,
    "yt": {
     "views": 0,
     "likes": 0
    },
    "ig": {
-    "views": 0,
+    "views": 1724,
     "likes": 8,
-    "comments": 0
+    "comments": 0,
+    "saved": 4,
+    "shares": 1
    },
    "week": null,
-   "per_day": 0,
+   "per_day": 276,
    "days": 6
   },
   "10": {
@@ -145,19 +155,21 @@
     "#대중교통"
    ],
    "kind": "운영관리",
-   "views": 0,
+   "views": 896,
    "likes": 1,
    "yt": {
     "views": 0,
     "likes": 0
    },
    "ig": {
-    "views": 0,
+    "views": 896,
     "likes": 1,
-    "comments": 0
+    "comments": 0,
+    "saved": 0,
+    "shares": 2
    },
    "week": null,
-   "per_day": 0,
+   "per_day": 110,
    "days": 8
   },
   "09": {
@@ -171,19 +183,21 @@
     "#돈공부"
    ],
    "kind": "생활경제",
-   "views": 0,
+   "views": 214,
    "likes": 0,
    "yt": {
     "views": 0,
     "likes": 0
    },
    "ig": {
-    "views": 0,
+    "views": 214,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "saved": 0,
+    "shares": 0
    },
    "week": null,
-   "per_day": 0,
+   "per_day": 26,
    "days": 8
   },
   "08": {
@@ -196,19 +210,21 @@
     "#허브앤스포크"
    ],
    "kind": "운영관리",
-   "views": 176,
+   "views": 328,
    "likes": 2,
    "yt": {
     "views": 176,
     "likes": 2
    },
    "ig": {
-    "views": 0,
+    "views": 152,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "saved": 0,
+    "shares": 0
    },
    "week": null,
-   "per_day": 19,
+   "per_day": 35,
    "days": 9
   },
   "07": {
@@ -220,19 +236,21 @@
     "#점심특선"
    ],
    "kind": "운영관리",
-   "views": 97,
+   "views": 2115,
    "likes": 3,
    "yt": {
     "views": 97,
     "likes": 2
    },
    "ig": {
-    "views": 0,
+    "views": 2018,
     "likes": 1,
-    "comments": 0
+    "comments": 0,
+    "saved": 3,
+    "shares": 3
    },
    "week": null,
-   "per_day": 10,
+   "per_day": 225,
    "days": 9
   },
   "23": {
@@ -245,15 +263,17 @@
     "#아파트"
    ],
    "kind": "운영관리",
-   "views": 0,
+   "views": 1542,
    "likes": 7,
    "ig": {
-    "views": 0,
+    "views": 1542,
     "likes": 7,
-    "comments": 0
+    "comments": 0,
+    "saved": 1,
+    "shares": 3
    },
    "week": null,
-   "per_day": 0,
+   "per_day": 1542,
    "days": 1
   },
   "19": {
@@ -267,15 +287,17 @@
     "#자영업"
    ],
    "kind": "운영관리",
-   "views": 0,
+   "views": 1563,
    "likes": 9,
    "ig": {
-    "views": 0,
+    "views": 1563,
     "likes": 9,
-    "comments": 0
+    "comments": 0,
+    "saved": 6,
+    "shares": 0
    },
    "week": null,
-   "per_day": 0,
+   "per_day": 1563,
    "days": 1
   },
   "17": {
@@ -289,12 +311,14 @@
     "#기본값"
    ],
    "kind": "경제학",
-   "views": 1,
+   "views": 164,
    "likes": 0,
    "ig": {
-    "views": 0,
+    "views": 163,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "saved": 0,
+    "shares": 0
    },
    "th": {
     "views": 1,
@@ -303,7 +327,7 @@
     "shares": 0
    },
    "week": null,
-   "per_day": 1,
+   "per_day": 83,
    "days": 2
   },
   "16": {
@@ -317,15 +341,17 @@
     "#카페"
    ],
    "kind": "경제학",
-   "views": 0,
+   "views": 754,
    "likes": 2,
    "ig": {
-    "views": 0,
+    "views": 754,
     "likes": 2,
-    "comments": 0
+    "comments": 0,
+    "saved": 4,
+    "shares": 1
    },
    "week": null,
-   "per_day": 0,
+   "per_day": 218,
    "days": 3
   },
   "15": {
@@ -339,15 +365,17 @@
     "#항공권"
    ],
    "kind": "경제학",
-   "views": 0,
+   "views": 3352,
    "likes": 17,
    "ig": {
-    "views": 0,
+    "views": 3352,
     "likes": 17,
-    "comments": 0
+    "comments": 0,
+    "saved": 3,
+    "shares": 1
    },
    "week": null,
-   "per_day": 0,
+   "per_day": 830,
    "days": 4
   },
   "60": {
@@ -359,21 +387,23 @@
     "#키오스크"
    ],
    "kind": "운영관리",
-   "views": 0,
+   "views": 167,
    "likes": 1,
    "ig": {
-    "views": 0,
+    "views": 167,
     "likes": 1,
-    "comments": 0
+    "comments": 0,
+    "saved": 0,
+    "shares": 0
    },
    "week": null,
-   "per_day": 0,
+   "per_day": 17,
    "days": 10
   }
  },
  "notes": {
   "yt": "공개 RSS(최근 15편)",
-  "ig": "조회수 권한 없음(좋아요·댓글만)",
+  "ig": "",
   "th": ""
  }
 }
