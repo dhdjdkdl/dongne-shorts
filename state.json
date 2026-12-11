@@ -14,25 +14,29 @@
   "07": {
    "announced": true,
    "status": "done",
-   "since": 1796177574.9510472
+   "since": 1796177574.9510472,
+   "youtube": "u8u1ovIX9Vo"
   },
   "08": {
    "announced": true,
    "status": "done",
    "since": 1796177574.9510794,
-   "done_at": "2026-12-02 02:36"
+   "done_at": "2026-12-02 02:36",
+   "youtube": "M59YaUpFmww"
   },
   "09": {
    "announced": true,
    "status": "done",
    "since": 1796241295.5235724,
-   "done_at": "2026-12-03 06:14"
+   "done_at": "2026-12-03 06:14",
+   "youtube": "6IyDr0aon0A"
   },
   "10": {
    "announced": true,
    "status": "done",
    "since": 1796241296.783524,
-   "done_at": "2026-12-03 08:50"
+   "done_at": "2026-12-03 08:50",
+   "youtube": "roeuoFDYmeI"
   },
   "11": {
    "announced": true,
@@ -132,5 +136,6 @@
   }
  },
  "owner": 5843377507,
- "last_msg": 1796979371.419724
+ "last_msg": 1796979371.419724,
+ "notice_at": 1796980681.3150089
 }
