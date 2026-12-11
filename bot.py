@@ -455,6 +455,12 @@ def notice(state):
     if txt: say(state, txt); state['notice_at'] = time.time()   # 예고 뒤 새벽 작업 때까지 깨어서 '빼줘' 답을 받는다
 
 
+def prune(state, jobs):
+    """대본 파일을 지운(안 하기로 한) 번호는 완성 전이면 상태에서 빼서 더는 사진을 기다리지 않는다."""
+    for jid in [j for j, v in state['jobs'].items() if j not in jobs and v.get('status') != 'done']:
+        state['jobs'].pop(jid, None)
+
+
 def busy(state):
     now = time.time()
     if now - state.get('notice_at', 0) < 5.5 * 3600: return True   # 주제 예고 후 새벽 대본 작업까지
@@ -496,7 +502,7 @@ def wake_again():
 def main():
     state = json.load(open(STATE_PATH, encoding='utf-8')) if os.path.exists(STATE_PATH) else {}
     state.setdefault('offset', 0); state.setdefault('jobs', {})
-    jobs = load_jobs()
+    jobs = load_jobs(); prune(state, jobs)
     for jid, v in state['jobs'].items():
         if v.get('status') != 'waiting': continue
         v.setdefault('since', time.time())
@@ -532,7 +538,7 @@ def main():
                     render_ready(state, jobs)
                     if json.dumps(state['jobs'], sort_keys=True) != before or time.time() - last_sync > 120:
                         persist(state); last_sync = time.time()
-                        jobs = load_jobs(); announce(state, jobs); covers_request(state, jobs); notice(state)
+                        jobs = load_jobs(); prune(state, jobs); announce(state, jobs); covers_request(state, jobs); notice(state)
                     errors = 0
                 except Exception as e:   # 텔레그램 502 같은 일시적 오류로 봇이 죽지 않게
                     errors += 1
