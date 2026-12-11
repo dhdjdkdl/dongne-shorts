@@ -354,12 +354,25 @@ def render_ready(state, jobs):
             js['status'] = 'done'; js['done_at'] = time.strftime('%Y-%m-%d %H:%M')
             yt_upload(state, jid, info, out, js)
             meta_upload(state, jid, info, out, js)
+            state['jobs'][jid] = js
+            say_waiting(state, jobs)
         else:
             js['status'] = 'failed'
             tail = (p.stdout + '\n' + p.stderr).strip()[-1500:]
             post(state, f'❌ {label(jid, info)} 만들기 실패. 이 메시지를 Claude에게 보여주세요.\n\n{tail}')
             print(tail)
         state['jobs'][jid] = js
+
+
+def say_waiting(state, jobs):
+    """영상 하나를 다 만든 뒤 1:1 대화에 지금 사진을 기다리는 영상 번호를 알려 준다 (2026-12-11 사용자 요청)."""
+    try:
+        w = [f'• {label(jid, info)} (사진 {len(have(jid, info["need"]))}/{len(info["need"])})'
+             for jid, info in sorted(jobs.items(), key=lambda x: (len(x[0]), x[0]))
+             if 'need' in info and state['jobs'].get(jid, {}).get('status') == 'waiting']
+        say(state, '📋 지금 사진을 기다리는 영상\n' + '\n'.join(w) if w else '📋 지금 사진을 기다리는 영상은 없어요.')
+    except Exception as e:
+        print('say_waiting failed', repr(e)[:300])
 
 
 def check_note(stdout):
