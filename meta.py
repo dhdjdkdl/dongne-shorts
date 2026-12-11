@@ -162,7 +162,7 @@ def ig_post(video_url, caption, cover_url=None):
     else:                      # 비즈니스(통합 로그인) 시스템 사용자 토큰
         host_ = FB; uid = IG_USER_ID; me = {'username': 'town.econ'}
     IGH = host_
-    f = dict(media_type='REELS', video_url=video_url, caption=caption[:2200], share_to_feed='true', access_token=tok)
+    f = dict(media_type='REELS', video_url=video_url, caption=ig_caption(caption)[:2200], share_to_feed='true', access_token=tok)
     if cover_url: f['cover_url'] = cover_url
     c = _post(f'{IGH}/{uid}/media', **f)['id']
     _wait(f'{IGH}/{c}', tok, 'status_code', ('FINISHED',), ('ERROR', 'EXPIRED'))
@@ -178,6 +178,16 @@ def th_post(video_url, text):
     pid = _post(f'{TH}/me/threads_publish', creation_id=c, access_token=tok)['id']
     try: return _get(f'{TH}/{pid}', fields='permalink', access_token=tok)['permalink']
     except Exception: return 'https://www.threads.net/'
+
+
+def ig_caption(caption, limit=5):
+    """인스타는 해시태그 5개까지: 본문은 그대로, 해시태그는 #동네경제학 을 맨 앞에 두고 5개만."""
+    words = caption.split()
+    tags = []
+    for w in ['#동네경제학'] + [w for w in words if w.startswith('#')]:
+        if w not in tags: tags.append(w)
+    body = '\n'.join(l for l in caption.splitlines() if not l.strip().startswith('#')).rstrip()
+    return (body + '\n\n' + ' '.join(tags[:limit])).strip()
 
 
 def threads_text(caption):
