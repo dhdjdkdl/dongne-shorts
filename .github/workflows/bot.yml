@@ -48,7 +48,7 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
-        run: python bot.py
+        run: python -u bot.py
 
       - name: Save state, photos, voice cache
         if: always()

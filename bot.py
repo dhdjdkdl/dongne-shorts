@@ -388,6 +388,10 @@ def meta_backlog(state, jobs):
     import meta
     try: meta.refresh_tokens(say=lambda t: say(state, t))
     except Exception as e: print('meta refresh error', repr(e)[:300])
+    if meta.th_enabled() and not meta.ig_enabled() and not state.get('ig_warned'):
+        state['ig_warned'] = True
+        say(state, '⚠️ 인스타 토큰(IG_TOKEN)이 비어 있어서 인스타 업로드를 건너뛰어요. GitHub 비밀값을 다시 넣어 주세요.')
+    if meta.ig_enabled(): state.pop('ig_warned', None)
     if not os.path.exists(META_REQ) or not (meta.ig_enabled() or meta.th_enabled()): return
     want = [l.strip() for l in open(META_REQ, encoding='utf-8') if l.strip() and not l.startswith('#')]
     left = list(want); sent = 0
