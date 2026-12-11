@@ -382,6 +382,17 @@ def covers_request(state, jobs):
     say(state, f'🖼️ 커버 이미지 {sent}개를 보냈어요. {COVER_NOTE}.')
 
 
+NOTICE = 'jobs/notice.txt'
+
+
+def notice(state):
+    """Claude가 jobs/notice.txt 를 올리면 (예: 내일 새벽 쓸 대본 주제 미리보기) 그 글을 그대로 보내고 파일을 지운다."""
+    if not os.path.exists(NOTICE) or not state.get('owner'): return
+    txt = open(NOTICE, encoding='utf-8').read().strip()
+    os.remove(NOTICE)
+    if txt: say(state, txt)
+
+
 def busy(state):
     now = time.time()
     if any(v.get('status') == 'ready' for v in state['jobs'].values()): return True
@@ -432,7 +443,7 @@ def main():
             v['status'] = 'done' if os.path.exists(os.path.join('work', jid, 'full_raw.wav')) else 'ready'
     try:
         if state.get('owner'): announce(state, jobs)   # 새 대본 먼저 알려야 사진이 그 대본으로 들어감
-        covers_request(state, jobs)
+        covers_request(state, jobs); notice(state)
         try:
             handle_updates(state, jobs)
         except Exception as e:   # 시작하자마자 텔레그램 연결이 끊겨도(502·reset) 죽지 않고 반복에서 다시 받음
@@ -454,7 +465,7 @@ def main():
                     render_ready(state, jobs)
                     if json.dumps(state['jobs'], sort_keys=True) != before or time.time() - last_sync > 120:
                         persist(state); last_sync = time.time()
-                        jobs = load_jobs(); announce(state, jobs); covers_request(state, jobs)
+                        jobs = load_jobs(); announce(state, jobs); covers_request(state, jobs); notice(state)
                     errors = 0
                 except Exception as e:   # 텔레그램 502 같은 일시적 오류로 봇이 죽지 않게
                     errors += 1
