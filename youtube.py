@@ -47,6 +47,22 @@ def upload(path, job, privacy='public'):
         return json.load(r)['id']
 
 
+def set_thumbnail(vid, png):
+    """커버 이미지를 썸네일로 (JPEG 로 바꿔 2MB 아래로). 채널이 전화번호 인증돼 있어야 됨."""
+    import io
+    from PIL import Image
+    buf = io.BytesIO(); q = 90
+    im = Image.open(png).convert('RGB')
+    while True:
+        buf.seek(0); buf.truncate(); im.save(buf, 'JPEG', quality=q)
+        if buf.tell() < 1_900_000 or q <= 50: break
+        q -= 10
+    req = urllib.request.Request(f'https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={vid}', buf.getvalue(),
+                                 method='POST', headers={'Authorization': f'Bearer {_token()}', 'Content-Type': 'image/jpeg'})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return json.load(r)
+
+
 if __name__ == '__main__':   # 손으로 시험: python youtube.py out/영상.mp4 jobs/대본.json [private]
     import sys
     job = json.load(open(sys.argv[2], encoding='utf-8'))

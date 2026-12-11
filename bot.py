@@ -278,6 +278,19 @@ def check_note(stdout):
     return '🔎 소리 점검 통과 (끝 잡음 없음)'
 
 
+def yt_thumb(state, jid, info, out, vid):
+    """커버를 유튜브 썸네일로. 실패해도 업로드는 그대로 (채널 전화 인증 전이면 실패함)."""
+    cov = out.replace('.mp4', '_cover.png')
+    if not os.path.exists(cov): return
+    try:
+        import youtube; youtube.set_thumbnail(vid, cov)
+    except Exception as e:
+        print('thumbnail failed', jid, repr(e)[:400])
+        if not state.get('thumb_warned'):
+            state['thumb_warned'] = True
+            say(state, '⚠️ 유튜브 썸네일 넣기 실패: 채널 전화번호 인증(youtube.com/verify)이 필요할 수 있어요. 인증 뒤엔 자동으로 들어가요.')
+
+
 def yt_upload(state, jid, info, out, js):
     """YouTube 쇼츠로도 올린다 (비밀 YT_* 가 있을 때만). 실패해도 영상 작업은 그대로."""
     try:
@@ -285,6 +298,7 @@ def yt_upload(state, jid, info, out, js):
         if not youtube.enabled() or js.get('youtube'): return
         vid = youtube.upload(out, json.load(open(info['file'], encoding='utf-8')))
         js['youtube'] = vid
+        yt_thumb(state, jid, info, out, vid)
         say(state, f'▶️ {label(jid, info)} 유튜브에 올렸어요: https://youtube.com/shorts/{vid}\n'
                    '(구글 심사 전에는 비공개로 올라가요 → 유튜브 스튜디오에서 공개로 바꿔 주세요)')
     except Exception as e:
@@ -322,6 +336,7 @@ def yt_backlog(state, jobs):
             if 'quota' in repr(e).lower() or '403' in repr(e): break
             continue
         js['youtube'] = vid; state['jobs'][jid] = js; left.remove(jid); sent += 1
+        yt_thumb(state, jid, info, out, vid)
         say(state, f'▶️ {label(jid, info)} 유튜브에 올렸어요 (밀린 영상): https://youtube.com/shorts/{vid}')
     if left:
         open(YT_REQ, 'w', encoding='utf-8').write('\n'.join(left) + '\n')
