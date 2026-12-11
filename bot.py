@@ -6,6 +6,7 @@
      ("7번 할래" / /시작 07 은 프롬프트 다시 받기)
   3) 사진이 다 모인 대본을 렌더링해서 영상과 캡션을 텔레그램으로 보냄
 상태는 state.json 에 저장되고, 워크플로가 저장소에 커밋한다.
+창 두 개: 1:1 대화 = 사진 프롬프트·사진 받기·명령어·주제 예고, 결과 창(주인이 만든 채널/그룹에 봇을 넣으면 state.notify) = 완성 영상·캡션·커버·실패·업로드 알림.
 
 비밀 설정(GitHub Secrets): TELEGRAM_BOT_TOKEN, GEMINI_API_KEY
 처음 /start 를 보낸 사람이 주인이 되고, 그 뒤로는 주인 메시지만 받는다.
@@ -64,8 +65,19 @@ def tg_file(method, field, path, http_timeout=300, **params):
         return json.load(r)
 
 
-def say(state, text):
-    if state.get('owner'):
+def out_chat(state):
+    """결과 창(완성 영상·업로드 알림). 따로 연결한 채널/그룹이 없으면 1:1 대화로."""
+    return state.get('notify') or state.get('owner')
+
+
+def post(state, text):
+    """결과 창으로 보내기."""
+    say(state, text, chat=out_chat(state))
+
+
+def say(state, text, chat=None):
+    chat = chat or state.get('owner')
+    if chat:
         chunks, cur = [], ''
         for para in text.split('\n\n'):   # 긴 글은 문단 사이에서 나눠 보낸다 (프롬프트가 중간에 잘리지 않게)
             while len(para) > 3900:
@@ -77,7 +89,7 @@ def say(state, text):
                 cur = cur + '\n\n' + para if cur else para
         if cur: chunks.append(cur)
         for c in chunks:
-            tg('sendMessage', chat_id=state['owner'], text=c)
+            tg('sendMessage', chat_id=chat, text=c)
 
 
 def download(file_id, dest):
@@ -122,7 +134,8 @@ _SEEN_ME = []
 
 
 def handle_updates(state, jobs, poll=0):
-    ups = tg('getUpdates', http_timeout=poll + 20, offset=state.get('offset', 0), timeout=poll, allowed_updates=['message'])
+    ups = tg('getUpdates', http_timeout=poll + 20, offset=state.get('offset', 0), timeout=poll,
+             allowed_updates=['message', 'channel_post', 'my_chat_member'])
     if not _SEEN_ME:
         _SEEN_ME.append(1)
         me = tg('getMe'); wh = tg('getWebhookInfo')
@@ -130,6 +143,8 @@ def handle_updates(state, jobs, poll=0):
     for u in ups:
         state['offset'] = u['update_id'] + 1
         state['last_msg'] = time.time()
+        if u.get('my_chat_member') or u.get('channel_post'):
+            on_other_chat(state, u); continue
         m = u.get('message') or {}
         chat = m.get('chat', {}).get('id'); text = (m.get('text') or m.get('caption') or '').strip()
         if not state.get('owner'):
@@ -137,7 +152,9 @@ def handle_updates(state, jobs, poll=0):
                 state['owner'] = chat
                 say(state, '안녕하세요! 동네경제학 제작봇이에요. 이제 이 대화로만 움직여요.\n\n' + HELP)
             continue
-        if chat != state['owner']: continue
+        if chat != state['owner']:
+            if m.get('chat', {}).get('type') in ('group', 'supergroup'): on_other_chat(state, u)
+            continue
         if m.get('photo') or (m.get('document') or {}).get('mime_type', '').startswith('image/'):
             on_photo(state, jobs, m, text)
         elif text.startswith('/'):
@@ -148,6 +165,31 @@ def handle_updates(state, jobs, poll=0):
             jid = num_job(jobs, text)
             if jid: start_job(state, jobs, jid)
             else: say(state, '번호를 알려주세요. 예: "7번 할래" 또는 /시작 07\n(/상태 로 저장된 대본을 볼 수 있어요)')
+
+
+def on_other_chat(state, u):
+    """주인이 만든 채널/그룹에 봇을 넣으면 그곳을 결과 창(완성 영상·업로드 알림)으로 쓴다.
+    주인이 그 채널/그룹의 관리자인지 텔레그램에 물어보고 맞을 때만 연결한다 (남이 봇을 넣어도 무시)."""
+    if not state.get('owner'): return
+    cm = u.get('my_chat_member') or {}
+    m = u.get('channel_post') or u.get('message') or {}
+    chat = (cm.get('chat') or m.get('chat') or {}).get('id')
+    if not chat or chat == state['owner']: return
+    if cm and cm.get('new_chat_member', {}).get('status') in ('left', 'kicked'):
+        if state.get('notify') == chat:
+            state.pop('notify', None)
+            say(state, '결과 창에서 봇이 빠져서, 완성 영상·업로드 알림을 다시 이 대화로 보낼게요.')
+        return
+    if state.get('notify') == chat: return
+    try:
+        if tg('getChatMember', chat_id=chat, user_id=state['owner']).get('status') not in ('creator', 'administrator'): return
+        state['notify'] = chat
+        say(state, '✅ 결과 창이 연결됐어요! 여기에는 이제 완성 영상·캡션·커버와 유튜브·인스타·스레드 업로드 알림이 올라와요.\n'
+                   '사진 프롬프트·사진 받기·주제 예고는 지금처럼 봇과의 1:1 대화에서 해요.', chat=chat)
+        say(state, '✅ 결과 창을 연결했어요. 이제 이 대화에는 사진 프롬프트와 사진 받기, 주제 예고만 와요.\n'
+                   '완성 영상과 업로드 알림은 새로 만든 결과 창으로 가요.')
+    except Exception as e:
+        print('notify chat setup failed', repr(e)[:300])
 
 
 def on_skip(state, text):
@@ -269,11 +311,11 @@ def render_ready(state, jobs):
         out = os.path.join('out', f"동네경제학_{jid}_{info['slug']}.mp4")
         if p.returncode == 0 and os.path.exists(out):
             mb = os.path.getsize(out) / 1e6
-            r = tg_file('sendVideo', 'video', out, chat_id=state['owner'], supports_streaming='true',
+            r = tg_file('sendVideo', 'video', out, chat_id=out_chat(state), supports_streaming='true',
                         caption=f'✅ {label(jid, info)} 완성 ({mb:.1f}MB)\n{check_note(p.stdout)}')
             if not r.get('ok'):
-                tg_file('sendDocument', 'document', out, chat_id=state['owner'], caption=f'✅ {label(jid, info)} 완성')
-            if info['caption']: say(state, info['caption'])
+                tg_file('sendDocument', 'document', out, chat_id=out_chat(state), caption=f'✅ {label(jid, info)} 완성')
+            if info['caption']: post(state, info['caption'])
             send_cover(state, jid, info, out.replace('.mp4', '_cover.png'))
             js['status'] = 'done'; js['done_at'] = time.strftime('%Y-%m-%d %H:%M')
             yt_upload(state, jid, info, out, js)
@@ -281,7 +323,7 @@ def render_ready(state, jobs):
         else:
             js['status'] = 'failed'
             tail = (p.stdout + '\n' + p.stderr).strip()[-1500:]
-            say(state, f'❌ {label(jid, info)} 만들기 실패. 이 메시지를 Claude에게 보여주세요.\n\n{tail}')
+            post(state, f'❌ {label(jid, info)} 만들기 실패. 이 메시지를 Claude에게 보여주세요.\n\n{tail}')
             print(tail)
         state['jobs'][jid] = js
 
@@ -309,7 +351,7 @@ def yt_thumb(state, jid, info, out, vid):
         print('thumbnail failed', jid, repr(e)[:400])
         if not state.get('thumb_warned'):
             state['thumb_warned'] = True
-            say(state, '⚠️ 유튜브 썸네일 넣기 실패: 채널 전화번호 인증(youtube.com/verify)이 필요할 수 있어요. 인증 뒤엔 자동으로 들어가요.')
+            post(state, '⚠️ 유튜브 썸네일 넣기 실패: 채널 전화번호 인증(youtube.com/verify)이 필요할 수 있어요. 인증 뒤엔 자동으로 들어가요.')
 
 
 def yt_upload(state, jid, info, out, js):
@@ -320,11 +362,11 @@ def yt_upload(state, jid, info, out, js):
         vid = youtube.upload(out, json.load(open(info['file'], encoding='utf-8')))
         js['youtube'] = vid
         yt_thumb(state, jid, info, out, vid)
-        say(state, f'▶️ {label(jid, info)} 유튜브에 올렸어요: https://youtube.com/shorts/{vid}\n'
+        post(state, f'▶️ {label(jid, info)} 유튜브에 올렸어요: https://youtube.com/shorts/{vid}\n'
                    '(구글 심사 전에는 비공개로 올라가요 → 유튜브 스튜디오에서 공개로 바꿔 주세요)')
     except Exception as e:
         print('youtube upload failed', repr(e)[:500])
-        say(state, f'⚠️ {label(jid, info)} 유튜브 업로드 실패: {repr(e)[:200]}')
+        post(state, f'⚠️ {label(jid, info)} 유튜브 업로드 실패: {repr(e)[:200]}')
 
 
 YT_REQ = 'jobs/youtube_request.txt'
@@ -358,13 +400,13 @@ def yt_backlog(state, jobs):
             continue
         js['youtube'] = vid; state['jobs'][jid] = js; left.remove(jid); sent += 1
         yt_thumb(state, jid, info, out, vid)
-        say(state, f'▶️ {label(jid, info)} 유튜브에 올렸어요 (밀린 영상): https://youtube.com/shorts/{vid}')
+        post(state, f'▶️ {label(jid, info)} 유튜브에 올렸어요 (밀린 영상): https://youtube.com/shorts/{vid}')
     if left:
         open(YT_REQ, 'w', encoding='utf-8').write('\n'.join(left) + '\n')
     else:
         os.remove(YT_REQ)
-    if sent and left: say(state, f'유튜브 무료 한도 때문에 오늘은 {sent}편까지 올렸어요. 남은 {len(left)}편은 다음 실행 때 올려요.')
-    elif sent: say(state, '밀린 영상을 유튜브에 다 올렸어요.')
+    if sent and left: post(state, f'유튜브 무료 한도 때문에 오늘은 {sent}편까지 올렸어요. 남은 {len(left)}편은 다음 실행 때 올려요.')
+    elif sent: post(state, '밀린 영상을 유튜브에 다 올렸어요.')
 
 
 def meta_upload(state, jid, info, out, js):
@@ -373,10 +415,10 @@ def meta_upload(state, jid, info, out, js):
         import meta
         if not (meta.ig_enabled() or meta.th_enabled()): return
         meta.upload_all(out, json.load(open(info['file'], encoding='utf-8')), js,
-                        say=lambda t: say(state, f'{label(jid, info)} {t}'))
+                        say=lambda t: post(state, f'{label(jid, info)} {t}'))
     except Exception as e:
         print('meta upload failed', repr(e)[:500])
-        say(state, f'⚠️ {label(jid, info)} 인스타·스레드 업로드 실패: {repr(e)[:200]}')
+        post(state, f'⚠️ {label(jid, info)} 인스타·스레드 업로드 실패: {repr(e)[:200]}')
 
 
 META_REQ = 'jobs/meta_request.txt'
@@ -386,11 +428,11 @@ META_PER_RUN = 3
 def meta_backlog(state, jobs):
     """jobs/meta_request.txt 에 적힌 번호의 완성 영상을 인스타·스레드에 올린다 (한 번에 3편까지). 영상이 없으면 다시 렌더."""
     import meta
-    try: meta.refresh_tokens(say=lambda t: say(state, t))
+    try: meta.refresh_tokens(say=lambda t: post(state, t))
     except Exception as e: print('meta refresh error', repr(e)[:300])
     if meta.th_enabled() and not meta.ig_enabled() and not state.get('ig_warned'):
         state['ig_warned'] = True
-        say(state, '⚠️ 인스타 토큰(IG_TOKEN)이 비어 있어서 인스타 업로드를 건너뛰어요. GitHub 비밀값을 다시 넣어 주세요.')
+        post(state, '⚠️ 인스타 토큰(IG_TOKEN)이 비어 있어서 인스타 업로드를 건너뛰어요. GitHub 비밀값을 다시 넣어 주세요.')
     if meta.ig_enabled(): state.pop('ig_warned', None)
     if not os.path.exists(META_REQ) or not (meta.ig_enabled() or meta.th_enabled()): return
     want = [l.strip() for l in open(META_REQ, encoding='utf-8') if l.strip() and not l.startswith('#')]
@@ -419,7 +461,7 @@ def send_cover(state, jid, info, path):
     """커버 이미지를 원본 화질 그대로(파일로) 보낸다. 실패해도 영상 작업은 그대로."""
     try:
         if os.path.exists(path):
-            tg_file('sendDocument', 'document', path, chat_id=state['owner'],
+            tg_file('sendDocument', 'document', path, chat_id=out_chat(state),
                     caption=f'🖼️ {label(jid, info)} 커버\n{COVER_NOTE}')
     except Exception as e:
         print('cover send failed', repr(e)[:300])
@@ -445,7 +487,7 @@ def covers_request(state, jobs):
         except Exception as e:
             print('cover failed', jid, repr(e)[:300])
     os.remove(COVER_REQ)
-    say(state, f'🖼️ 커버 이미지 {sent}개를 보냈어요. {COVER_NOTE}.')
+    post(state, f'🖼️ 커버 이미지 {sent}개를 보냈어요. {COVER_NOTE}.')
 
 
 NOTICE = 'jobs/notice.txt'
@@ -515,6 +557,12 @@ def main():
         if 'need' in info and len(have(jid, info['need'])) == len(info['need']):
             v['status'] = 'done' if os.path.exists(os.path.join('work', jid, 'full_raw.wav')) else 'ready'
     try:
+        if state.get('owner') and not state.get('notify') and not state.get('notify_hint'):
+            state['notify_hint'] = True
+            say(state, '📢 이제 봇이 결과 창을 따로 쓸 수 있어요. 텔레그램에서 새 채널(비공개)을 만들고 '
+                       '@dongne_shorts_bot 을 관리자로 넣어 주세요. 그러면 완성 영상·업로드 알림은 그 채널로 가고, '
+                       '이 대화에는 사진 프롬프트와 사진 받기만 남아요.\n'
+                       '(이미 넣었다면 그 채널에 아무 글이나 하나 써 주세요)')
         if state.get('owner'): announce(state, jobs)   # 새 대본 먼저 알려야 사진이 그 대본으로 들어감
         covers_request(state, jobs); notice(state)
         try:
