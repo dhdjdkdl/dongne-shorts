@@ -160,6 +160,8 @@ def handle_updates(state, jobs, poll=0):
             on_photo(state, jobs, m, text)
         elif text.startswith('/'):
             on_command(state, jobs, text)
+        elif text and on_proposal_answer(state, text):
+            pass
         elif text and '빼' in text:
             on_skip(state, text)
         elif text:
@@ -199,6 +201,34 @@ def on_skip(state, text):
     state.setdefault('skip_requests', []).append({'at': time.time(), 'nums': nums or ['all'], 'text': text[:200]})
     which = ', '.join(nums) + '번은' if nums else '예고한 두 편 모두'
     say(state, f'알겠어요. {which} 새벽에 다른 주제로 바꿔서 쓸게요.')
+
+
+PROPOSAL = 'jobs/proposal.txt'
+YES = re.compile(r'좋아|좋네|좋습|ㅇㅇ|ㅇㅋ|오케이|\bok|동의|ㄱㄱ|고고|예스|\byes|아니|싫어|ㄴㄴ|안\s*해|하지\s*마|\bno\b|^\s*(네|응|그래|ㅇ)\s*[.!~]*\s*$', re.I)
+
+
+def proposal(state):
+    """Claude(매주 월요일 제안 작업)가 jobs/proposal.txt 를 올리면 1:1 대화로 보내고 답을 기다린다."""
+    if not os.path.exists(PROPOSAL) or not state.get('owner'): return
+    txt = open(PROPOSAL, encoding='utf-8').read().strip()
+    os.remove(PROPOSAL)
+    if txt:
+        say(state, txt)
+        state['proposal'] = {'at': time.time(), 'sent': time.strftime('%Y-%m-%d %H:%M', time.gmtime(time.time() + 9 * 3600))}
+
+
+def on_proposal_answer(state, text):
+    """제안에 대한 답("좋아" / "1,3 좋아" / "2번 빼고 좋아" / "아니")을 그대로 기록한다.
+    해석과 반영은 밤 11:59 주제 예고 작업(Claude)이 한다. 제안 뒤 3일 안, 아직 답이 없을 때만."""
+    p = state.get('proposal') or {}
+    if not p or p.get('answer') or time.time() - p.get('at', 0) > 3 * 86400: return False
+    if not YES.search(text): return False
+    p['answer'] = {'at': time.time(), 'text': text[:300]}
+    state['proposal'] = p
+    no = re.search(r'아니|싫어|ㄴㄴ|안\s*해|하지\s*마|\bno\b', text, re.I) and not re.search(r'\d', text)
+    say(state, '알겠어요. 제안은 반영하지 않고 지금 계획대로 갈게요.' if no else
+               '알겠어요! 오늘 밤 11:59 주제 예고 때 반영해서 보여 드릴게요. (바꾸고 싶으면 다시 말해 주세요)')
+    return True
 
 
 def num_job(jobs, text):
@@ -527,6 +557,8 @@ def prune(state, jobs):
 def busy(state):
     now = time.time()
     if now - state.get('notice_at', 0) < 5.5 * 3600: return True   # 주제 예고 후 새벽 대본 작업까지
+    p = state.get('proposal') or {}
+    if p and not p.get('answer') and now - p.get('at', 0) < 6 * 3600: return True   # 제안 뒤 6시간은 답을 바로 받음
     if any(v.get('status') == 'ready' for v in state['jobs'].values()): return True
     # 사진을 기다리는 대본: 알린 뒤 18시간까지만 깨어서 기다림 (그 뒤엔 메시지가 오면 다시 깸)
     if any(v.get('status') == 'waiting' and now - v.get('since', now) < 18 * 3600 for v in state['jobs'].values()): return True
@@ -581,7 +613,7 @@ def main():
                        '이 대화에는 사진 프롬프트와 사진 받기만 남아요.\n'
                        '(이미 넣었다면 그 채널에 아무 글이나 하나 써 주세요)')
         if state.get('owner'): announce(state, jobs)   # 새 대본 먼저 알려야 사진이 그 대본으로 들어감
-        covers_request(state, jobs); notice(state)
+        covers_request(state, jobs); notice(state); proposal(state)
         try:
             handle_updates(state, jobs)
         except Exception as e:   # 시작하자마자 텔레그램 연결이 끊겨도(502·reset) 죽지 않고 반복에서 다시 받음
@@ -607,7 +639,7 @@ def main():
                     render_ready(state, jobs)
                     if json.dumps(state['jobs'], sort_keys=True) != before or time.time() - last_sync > 120:
                         persist(state); last_sync = time.time()
-                        jobs = load_jobs(); prune(state, jobs); announce(state, jobs); covers_request(state, jobs); notice(state)
+                        jobs = load_jobs(); prune(state, jobs); announce(state, jobs); covers_request(state, jobs); notice(state); proposal(state)
                     errors = 0
                 except Exception as e:   # 텔레그램 502 같은 일시적 오류로 봇이 죽지 않게
                     errors += 1
