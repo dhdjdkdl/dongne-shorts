@@ -1,7 +1,10 @@
 """Additional original airframes. The nose of each model faces -Y."""
 import math
 
-from airplane import _cyl, _lamp, glazing, loft, material, mesh_object, ring, turbofan, wing
+from airplane import (
+    _cyl, _lamp, door_seams, glazing, loft, main_wing, material, mesh_object, ring, smooth_profile,
+    turbofan, wing, wing_root_fairing,
+)
 
 
 REGIONAL_BODY = [
@@ -41,7 +44,9 @@ def surfaces(livery, paint=(.88, .9, .94)):
     )
 
 
-def fuselage(profile, white, accent, dark, cockpit_y, cockpit_length, cabin, *, exponent=1, accent_cutoff=-.48):
+def fuselage(profile, white, accent, dark, cockpit_y, cockpit_length, cabin, *,
+             exponent=1, accent_cutoff=-.48, doors=()):
+    profile = smooth_profile(profile)
     body = loft('Fuselage', [ring(*station, exponent=exponent) for station in profile], [white, accent])
     for face in list(body.data.polygons)[:-2]:
         angle = math.tau * (face.index % 48 + .5) / 48
@@ -49,7 +54,10 @@ def fuselage(profile, white, accent, dark, cockpit_y, cockpit_length, cabin, *, 
             face.material_index = 1
     canopy = glazing(dark, profile, cockpit_y=cockpit_y, cockpit_length=cockpit_length,
                      cabin=cabin, exponent=exponent)
-    return [body, canopy]
+    parts = [body, canopy]
+    if doors:
+        parts.append(door_seams(profile, doors, exponent))
+    return parts
 
 
 def undercarriage(alloy, *, nose, main, radius, main_axles=(0,)):
@@ -79,17 +87,19 @@ def tip_lights(span, y, z, size):
 def regional(livery, gear_down):
     white, accent, alloy, dark, fan = surfaces(livery)
     parts = fuselage(REGIONAL_BODY, white, accent, dark, -14.15, .88,
-                     [i * .79 for i in range(-13, 12)], accent_cutoff=-.24)
+                     [i * .79 for i in range(-13, 12)], accent_cutoff=-.24,
+                     doors=[(-11.45, .41, .46), (9.9, .40, .43)])
+    parts.append(wing_root_fairing(.1, 8.8, 1.69, -.84, .78, accent))
     parts.append(wing('T-tail vertical fin', [
         (.65, 9, 0, 6.1, .63), (3.4, 11.35, 0, 4.05, .43),
         (5.9, 13.4, 0, 2.3, .22), (6.15, 13.8, 0, 1.7, .16),
     ], accent, vertical=True))
     for side in (-1, 1):
-        parts.append(wing('Regional swept main wing', [
+        parts.extend(main_wing('Regional swept main wing', [
             (.9, -3.25, -.69, 6.4, .76), (3.7, -2.2, -.50, 4.8, .56),
             (8.15, .65, .22, 2.45, .29), (10.85, 2.00, .62, 1.28, .12),
             (11.30, 2.33, 1.28, .61, .07),
-        ], white, side, tip_surface=accent))
+        ], white, side, tracks=(.31, .61), tip_surface=accent))
         parts.append(wing('Top-mounted stabilizer', [
             (.04, 12.8, 5.82, 2.8, .32), (2.75, 13.7, 5.87, 1.8, .17),
             (4.3, 14.82, 5.94, .88, .08),
@@ -138,16 +148,18 @@ def propeller(x, y, z, side, dark, tip):
 def turboprop(livery, gear_down):
     white, accent, alloy, dark, fan = surfaces(livery, (.94, .89, .73))
     parts = fuselage(TURBOPROP_BODY, white, accent, dark, -11.75, .78,
-                     [i * .76 for i in range(-12, 10)], accent_cutoff=-.16)
+                     [i * .76 for i in range(-12, 10)], accent_cutoff=-.16,
+                     doors=[(-10.45, .39, .43), (8.20, .47, .44)])
+    parts.append(wing_root_fairing(-.45, 6.2, 1.56, 1.06, .54, white))
     tip = material('Propeller tips', (.93, .79, .18), .42)
     parts.append(wing('Tall turboprop fin', [
         (.92, 7.3, 0, 5.5, .60), (3.2, 9.3, 0, 3.7, .4), (5.3, 10.8, 0, 2.3, .19),
     ], accent, vertical=True))
     for side in (-1, 1):
-        parts.append(wing('High mounted main wing', [
+        parts.extend(main_wing('High mounted main wing', [
             (.72, -3.0, 1.32, 4.6, .56), (4.5, -2.8, 1.43, 3.9, .41),
             (9.8, -2.05, 1.6, 2.65, .31), (13.9, -1.42, 1.75, 1.22, .14),
-        ], white, side, tip_surface=accent))
+        ], white, side, tracks=(.42, .63), tip_surface=accent))
         parts.append(wing('High mounted tailplane', [
             (.10, 10.3, 4.94, 2.92, .32), (2.95, 10.85, 5.0, 1.95, .23),
             (4.6, 11.47, 5.09, 1.02, .12),
@@ -167,17 +179,19 @@ def turboprop(livery, gear_down):
 
 def cargo(livery, gear_down):
     paint, accent, alloy, dark, fan = surfaces(livery, (.28, .33, .39))
-    parts = fuselage(CARGO_BODY, paint, accent, dark, -29.5, 1.72, (), exponent=.68, accent_cutoff=-.62)
+    parts = fuselage(CARGO_BODY, paint, accent, dark, -29.5, 1.72, (), exponent=.68, accent_cutoff=-.62,
+                     doors=[(-24.8, .62, .34), (15.0, 2.95, .41)])
+    parts.append(wing_root_fairing(.5, 23.0, 4.18, 2.38, 1.36, paint))
     parts.append(wing('Heavy cargo vertical fin', [
         (2.25, 15.8, 0, 13.2, 1.20), (7.4, 20.45, 0, 9.52, .83),
         (11.95, 23.85, 0, 6.03, .59), (12.6, 24.5, 0, 5.2, .38),
     ], accent, vertical=True))
     for side in (-1, 1):
-        parts.append(wing('Heavy cargo high wing', [
+        parts.extend(main_wing('Heavy cargo high wing', [
             (1.75, -8.0, 2.55, 17.0, 2.20), (7.2, -6.7, 2.77, 13.6, 1.68),
             (16.7, -2.15, 3.01, 9.1, 1.01), (25.7, 2.15, 3.24, 5.3, .58),
             (32.1, 5.50, 3.56, 2.52, .29), (33.42, 6.45, 3.94, 1.18, .12),
-        ], paint, side, tip_surface=accent))
+        ], paint, side, tracks=(.23, .40, .57, .73), tip_surface=accent))
         parts.append(wing('Cargo top-mounted stabilizer', [
             (.17, 22.8, 11.7, 7.85, .83), (6.65, 24.3, 11.85, 5.76, .60),
             (10.85, 27.4, 12.05, 3.05, .34),
@@ -198,6 +212,7 @@ def cargo(livery, gear_down):
 def delta(livery, gear_down):
     paint, accent, alloy, dark, fan = surfaces(livery, (.72, .76, .81))
     parts = fuselage(DELTA_BODY, paint, accent, dark, -7.6, 1.75, (), accent_cutoff=-.14)
+    parts.append(wing_root_fairing(.7, 11.3, 1.43, -.32, .58, accent))
     parts.extend(turbofan(0, -.94, accent, alloy, dark, fan, offset_y=9.8, scale=.58))
     for side in (-1, 1):
         parts.append(wing('Civil delta wing', [

@@ -49,15 +49,20 @@ def make_scene(background, asset_dir):
     links = world.node_tree.links
     sky = nodes['Background']
     if background.get('png'):
-        # The PNG is the visible plate. Light the 3D aircraft from the upper left.
-        sky.inputs['Color'].default_value = (.42, .55, .76, 1)
-        sky.inputs['Strength'].default_value = .65
+        # Light the model with an open sky while the still image supplies the plate.
+        atmosphere = nodes.new('ShaderNodeTexSky')
+        atmosphere.sky_type = 'NISHITA'
+        atmosphere.sun_disc = False
+        atmosphere.sun_elevation = math.radians(36)
+        atmosphere.sun_rotation = math.radians(215)
+        sky.inputs['Strength'].default_value = .32
+        links.new(atmosphere.outputs['Color'], sky.inputs['Color'])
         bpy.ops.object.light_add(type='SUN')
         sun = bpy.context.object
-        sun.data.energy = 2.0
-        sun.data.color = (1, .92, .80)
-        sun.data.angle = math.radians(3)
-        sun.rotation_euler = Vector((.8, .6, -1)).to_track_quat('-Z', 'Y').to_euler()
+        sun.data.energy = 1.65
+        sun.data.color = (1, .91, .78)
+        sun.data.angle = math.radians(1.5)
+        sun.rotation_euler = Vector((.82, .58, -.72)).to_track_quat('-Z', 'Y').to_euler()
     else:
         environment = nodes.new('ShaderNodeTexEnvironment')
         environment.image = bpy.data.images.load(str(asset_dir / 'bg.hdr'))

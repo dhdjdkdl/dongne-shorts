@@ -30,6 +30,8 @@ CC BY 에셋에는 해당 `model` 또는 `background` 안에 `license`와 `credi
 
 `kkuk/aircraft.json`에 쌍발 여객기, 후방 엔진 지역 제트기, 쌍발 터보프롭, 4발 대형 화물기, 민간 고속 델타 제트기가 등록돼 있다. 자동 제작은 최근 사용한 기체를 제외하고 사용 횟수가 적은 기체를 고른다. 기체마다 전용 도색과 정답 거리, 접근 높이를 적용하며, 터보프롭은 영상에서 프로펠러가 회전한다.
 
+기수 곡면과 조종석 창, 날개 뿌리, 엔진 흡입구와 배기 끝부분은 3D 메시에서 표현한다. 도시와 하늘 PNG 장면에서는 방향성 햇빛과 환경광이 기체 표면의 반사와 그림자를 만든다.
+
 개별 작업의 `model.procedural`은 `airplane`로 지정하고 `model.variant`에 `narrowbody`, `regional`, `turboprop`, `cargo`, `delta` 중 하나를 넣는다. `model.variant`를 생략한 기존 작업은 기본 쌍발 여객기로 렌더링된다. 각 기체의 권장 `model.length_m`, `motion.target_distance_m`, `model.livery` 값은 모델 목록에서 확인할 수 있다.
 
 ## Mr. Airplane 전용 텔레그램 봇
