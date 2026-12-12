@@ -5,6 +5,7 @@ Usage: python scene.py JOB ASSET_DIR OUT_DIR [START END]
 import argparse
 import json
 import math
+from itertools import product
 from pathlib import Path
 
 import bpy
@@ -12,6 +13,7 @@ from mathutils import Euler, Matrix, Vector
 from PIL import Image, ImageOps
 
 import airplane
+from aircraft_models import BUILDERS
 
 
 FPS, WIDTH, HEIGHT = 30, 1080, 1920
@@ -79,8 +81,11 @@ def make_scene(background, asset_dir):
 
 def load_model(model, asset_dir, scene):
     if model.get('procedural') == 'airplane':
-        objects = airplane.build(tuple(model.get('livery', (.05, .18, .55))),
-                                 gear_down=model.get('gear_down', True))
+        variant = model.get('variant', 'narrowbody')
+        builder = airplane.build if variant == 'narrowbody' else BUILDERS.get(variant)
+        if builder is None:
+            raise ValueError(f'등록된 비행기 종류가 아니에요: {variant}')
+        objects = builder(tuple(model.get('livery', (.05, .18, .55))), gear_down=model.get('gear_down', True))
     else:
         camera = scene.camera
         existing = set(scene.objects)
@@ -101,7 +106,12 @@ def load_model(model, asset_dir, scene):
     corners = []
     for obj in meshes:
         evaluated = obj.evaluated_get(depsgraph)
-        corners.extend(evaluated.matrix_world @ Vector(corner) for corner in evaluated.bound_box)
+        bounds = evaluated.bound_box
+        if radius := obj.get('propeller_radius'):
+            # Account for the swept area when the blades rotate between frames.
+            depths = [corner[1] for corner in bounds]
+            bounds = product((-radius, radius), (min(depths), max(depths)), (-radius, radius))
+        corners.extend(evaluated.matrix_world @ Vector(corner) for corner in bounds)
     bounds = [Vector([bound(point[i] for point in corners) for i in range(3)]) for bound in (min, max)]
     size = bounds[1] - bounds[0]
     center = (bounds[0] + bounds[1]) / 2
@@ -211,11 +221,14 @@ def render_frames(scene, root, frames, output, start, end, settings):
     render.use_crop_to_border = False
     scene.cycles.samples = settings.get('samples', 10)
     scene.cycles.use_denoising = True
+    propellers = [obj for obj in scene.objects if obj.get('propeller_direction')]
     for frame, (matrix, region) in frames.items():
         path = output / f'obj_{frame:03d}.png'
         if not start <= frame < end or path.exists():
             continue
         root.matrix_world = matrix
+        for obj in propellers:
+            obj.rotation_euler.y = math.radians(frame * 47 % 360) * obj['propeller_direction']
         render.use_border = region != FULL_FRAME
         render.border_min_x, render.border_min_y, render.border_max_x, render.border_max_y = region
         render.filepath = str(path)

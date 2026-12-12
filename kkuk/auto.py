@@ -5,7 +5,7 @@
   동네경제학 토큰(IG_TOKEN, meta_tokens.enc)은 건드리지 않는다. 꾹멈춰 토큰은 7일마다 연장해 kkuk/ig_token.enc 에 암호화 보관.
   결과는 Mr. Airplane 전용 텔레그램 봇으로 알린다.
 """
-import json, os, random, sys, time
+import json, math, os, random, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -16,6 +16,7 @@ HERE = Path(__file__).resolve().parent
 STATE = HERE / 'state.json'
 TOK_FILE = HERE / 'ig_token.enc'
 CATALOG = HERE / 'backgrounds' / 'catalog.json'
+AIRCRAFT = HERE / 'aircraft.json'
 LIVERIES = [  # 꼬리·띠 색
     [0.05, 0.18, 0.55], [0.75, 0.05, 0.08], [0.02, 0.45, 0.30], [0.95, 0.45, 0.02],
     [0.35, 0.10, 0.55], [0.02, 0.55, 0.75], [0.10, 0.10, 0.12], [0.85, 0.65, 0.05],
@@ -43,22 +44,43 @@ def choose_background(used):
     return {**selected, 'category': category}
 
 
+def choose_aircraft(used):
+    catalog = json.loads(AIRCRAFT.read_text(encoding='utf-8'))
+    recent = used[-1] if used else None
+    candidates = [key for key in catalog if key != recent] or list(catalog)
+    fewest = min(used.count(key) for key in candidates)
+    variant = random.choice([key for key in candidates if used.count(key) == fewest])
+    return variant, catalog[variant]
+
+
 def new_job():
     s = load_state()
     background = choose_background(s['used_bg'])
     credit = ' · '.join(filter(None, (background.get('source'), background['label'])))
+    used_aircraft = s.setdefault('used_aircraft', [])
+    variant, aircraft = choose_aircraft(used_aircraft)
+    target = aircraft['target_distance_m']
+    height_factor = target / 62
     left = random.choice((-1, 1))
+    approach = random.randint(8, 13)
+    side_slope = left * math.tan(math.radians(approach))
+    # Pass near the middle of the camera view at the selected model's target distance.
+    crossing_y = target * .97
+    start_x = round((330 - crossing_y) * side_slope, 1)
+    end_x = round((-20 - crossing_y) * side_slope, 1)
     n = s['next']
     job = {
         'id': f'{n:03d}',
         'title': '비행기가 선에 딱 들어올 때',
-        'model': {'procedural': 'airplane', 'livery': random.choice(LIVERIES), 'length_m': 38, 'gear_down': False},
+        'model': {'procedural': 'airplane', 'variant': variant, 'livery': random.choice(LIVERIES),
+                  'length_m': aircraft['length_m'], 'gear_down': False},
         'background': background,
         'motion': {
             'duration_s': 4.5, 'start_s': 0.0, 'pass_s': 3.8,
-            'from': [left * random.randint(40, 55), 330, 26],
-            'to': [-left * 12, -20, 14], 'target_distance_m': 62.0,
-            'rotation': {'pitch': [0, 2], 'roll': left * random.randint(6, 10), 'yaw': [left * 12, left * 18]},
+            'from': [start_x, 330, round(26 * height_factor, 1)],
+            'to': [end_x, -20, round(14 * height_factor, 1)], 'target_distance_m': target,
+            'rotation': {'pitch': [0, 2], 'roll': left * random.randint(6, 10),
+                         'yaw': [-left * (approach - 2), -left * approach]},
         },
         'text': {'perfect': 'PERFECT!'},
         'caption': f'{random.choice(HOOKS)}\n비행기가 빨간 선에 딱 들어올 때 화면을 꾹 눌러 보세요.\n'
@@ -69,6 +91,7 @@ def new_job():
         output.write(json.dumps(job, ensure_ascii=False, indent=2) + '\n')
     s['next'] = n + 1
     s['used_bg'].append(background['png'])
+    used_aircraft.append(variant)
     save_state(s)
     print(path.name)
     return path

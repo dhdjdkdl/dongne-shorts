@@ -26,6 +26,12 @@ CC BY 에셋에는 해당 `model` 또는 `background` 안에 `license`와 `credi
 
 배경을 추가할 때는 비행기와 문구가 없는 세로 PNG를 `kkuk/backgrounds/`에 넣고 목록에 파일 이름, 표시 이름, 출처를 등록한다. 개별 작업은 `background.png`에 파일 이름을 지정할 수 있다. 도시 상공과 구름 위를 지나는 작업은 `model.gear_down`을 `false`로 설정한다.
 
+## 비행기 모델
+
+`kkuk/aircraft.json`에 쌍발 여객기, 후방 엔진 지역 제트기, 쌍발 터보프롭, 4발 대형 화물기가 등록돼 있다. 자동 제작은 최근 사용한 기체를 제외하고 사용 횟수가 적은 기체를 고른다. 기체마다 정답 거리와 접근 높이를 맞추며, 터보프롭은 영상에서 프로펠러가 회전한다.
+
+개별 작업의 `model.procedural`은 `airplane`로 지정하고 `model.variant`에 `narrowbody`, `regional`, `turboprop`, `cargo` 중 하나를 넣는다. `model.variant`를 생략한 기존 작업은 기본 쌍발 여객기로 렌더링된다. 각 기체의 권장 `model.length_m`과 `motion.target_distance_m`은 모델 목록에서 확인할 수 있다.
+
 ## Mr. Airplane 전용 텔레그램 봇
 
 1. 텔레그램의 [@BotFather](https://t.me/BotFather)에서 `/newbot`으로 별도 봇을 만들고 새 봇 대화에 `/start`를 보낸다.

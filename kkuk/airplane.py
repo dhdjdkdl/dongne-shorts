@@ -74,9 +74,9 @@ def ring(y, rx, rz, z, x=0, segments=48):
     ]
 
 
-def skin(y, angle):
+def skin(y, angle, profile):
     # Move the glazing a few centimeters outside the shell to keep the surfaces distinct.
-    for front, rear in zip(FUSELAGE, FUSELAGE[1:]):
+    for front, rear in zip(profile, profile[1:]):
         if front[0] <= y <= rear[0]:
             u = (y - front[0]) / (rear[0] - front[0])
             rx, rz, z = [a + (b - a) * u for a, b in zip(front[1:], rear[1:])]
@@ -84,25 +84,27 @@ def skin(y, angle):
     raise ValueError(f'Glazing position {y} is outside the fuselage')
 
 
-def glazing(dark):
+def glazing(dark, profile=FUSELAGE, *, cockpit_y=-16.7, cockpit_length=1.04, cabin=None):
     vertices, faces = [], []
 
     def panel(y, angle, half_length, half_angle):
         start = len(vertices)
-        vertices.append(skin(y, angle))
+        vertices.append(skin(y, angle, profile))
         for i in range(12):
             t = math.tau * i / 12
-            vertices.append(skin(y + half_length * math.cos(t), angle + half_angle * math.sin(t)))
+            vertices.append(skin(y + half_length * math.cos(t), angle + half_angle * math.sin(t), profile))
         for i in range(12):
             faces.append((start, start + i + 1, start + (i + 1) % 12 + 1))
 
     for angle in (.74, 1.28, math.pi - 1.28, math.pi - .74):
-        panel(-16.7, angle, 1.04, .19)
+        panel(cockpit_y, angle, cockpit_length, .19)
+    if cabin is None:
+        cabin = (-12.8, -11.9, -11.0, -10.1, -9.2, -8.3, -7.4, -6.5, -5.6,
+                 -4.7, -3.8, -2.9, -2.0, 0, .9, 1.8, 2.7, 3.6, 4.5, 5.4, 6.3,
+                 7.2, 8.1, 9.0, 9.9, 10.8)
     for sign in (1, -1):
         angle = .22 if sign == 1 else math.pi - .22
-        for y in (-12.8, -11.9, -11.0, -10.1, -9.2, -8.3, -7.4, -6.5, -5.6,
-                  -4.7, -3.8, -2.9, -2.0, 0, .9, 1.8, 2.7, 3.6, 4.5, 5.4, 6.3,
-                  7.2, 8.1, 9.0, 9.9, 10.8):
+        for y in cabin:
             panel(y, angle, .15, .113)
     return mesh_object('Flight deck and cabin glazing', vertices, faces, [dark])
 
@@ -118,6 +120,36 @@ def wing(name, stations, surface, side=1, vertical=False):
             section.append((z, y, span) if vertical else (span * side, y, z))
         sections.append(section)
     return loft(name, sections, [surface], flip=vertical or side < 0)
+
+
+def turbofan(x, z, white, alloy, dark, fan, *, offset_y=0, scale=1):
+    def section(y, radius):
+        return ring(offset_y + y * scale, radius * scale, radius * scale, z, x)
+
+    profile = [(-4.35, 1.15), (-4.19, 1.34), (-3.86, 1.43), (-2.8, 1.43),
+               (-1.2, 1.31), (.08, 1.02), (.34, .83), (.34, .68),
+               (-.7, .70), (-2.1, .83), (-3.85, 1.01), (-4.24, 1.05)]
+    nacelle = loft('Hollow nacelle', [section(y, radius) for y, radius in profile],
+                   [white, alloy, dark], loop=True)
+    for face in nacelle.data.polygons:
+        band = face.index // 48
+        if band in (0, 5, 6, 11):
+            face.material_index = 1
+        elif 7 <= band <= 10:
+            face.material_index = 2
+    turbine = loft('Recessed turbine', [section(-3.63, 1.05), section(-3.50, 1.05)], [dark])
+    spinner = loft('Spinner', [section(-3.99, .06), section(-3.65, .26)], [alloy])
+    vertices, faces = [], []
+    for i in range(18):
+        angle = math.tau * i / 18
+        start = len(vertices)
+        for radius, sweep, y in ((.22, 0, -3.72), (.98, .22, -3.68),
+                                 (.96, .34, -3.66), (.22, .18, -3.70)):
+            vertices.append((x + scale * radius * math.cos(angle + sweep),
+                             offset_y + y * scale, z + scale * radius * math.sin(angle + sweep)))
+        faces.append(tuple(range(start, start + 4)))
+    blades = mesh_object('Fan blades', vertices, faces, [fan], smooth=False)
+    return [nacelle, turbine, spinner, blades]
 
 
 def build(livery=(.05, .18, .55), *, gear_down=True):
@@ -152,34 +184,7 @@ def build(livery=(.05, .18, .55), *, gear_down=True):
             (-.50, -3.35, 5.3 * side, 3.40, .52),
         ], alloy, vertical=True))
 
-        x, z = 5.3 * side, -2.42
-        nacelle_profile = [
-            (-4.35, 1.15), (-4.19, 1.34), (-3.86, 1.43), (-2.8, 1.43),
-            (-1.2, 1.31), (.08, 1.02), (.34, .83), (.34, .68),
-            (-.7, .70), (-2.1, .83), (-3.85, 1.01), (-4.24, 1.05),
-        ]
-        nacelle = loft('Hollow nacelle', [ring(y, r, r, z, x) for y, r in nacelle_profile],
-                       [white, alloy, dark], loop=True)
-        for face in nacelle.data.polygons:
-            band = face.index // 48
-            if band in (0, 5, 6, 11):
-                face.material_index = 1
-            elif 7 <= band <= 10:
-                face.material_index = 2
-        parts.append(nacelle)
-        parts.append(loft('Recessed turbine', [ring(-3.63, 1.05, 1.05, z, x),
-                                               ring(-3.50, 1.05, 1.05, z, x)], [dark]))
-        parts.append(loft('Spinner', [ring(-3.99, .06, .06, z, x),
-                                      ring(-3.65, .26, .26, z, x)], [alloy]))
-        vertices, faces = [], []
-        for i in range(18):
-            a = math.tau * i / 18
-            start = len(vertices)
-            for radius, sweep, y in ((.22, 0, -3.72), (.98, .22, -3.68),
-                                     (.96, .34, -3.66), (.22, .18, -3.70)):
-                vertices.append((x + radius * math.cos(a + sweep), y, z + radius * math.sin(a + sweep)))
-            faces.append(tuple(range(start, start + 4)))
-        parts.append(mesh_object('Fan blades', vertices, faces, [fan], smooth=False))
+        parts.extend(turbofan(5.3 * side, -2.42, white, alloy, dark, fan))
     parts.append(wing('Swept vertical tail', [
         (1.0, 9.9, 0, 8.15, .87), (3.3, 12.85, 0, 5.28, .52),
         (6.45, 15.2, 0, 2.84, .29), (6.8, 15.8, 0, 1.89, .18),
