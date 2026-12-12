@@ -409,11 +409,25 @@ def yt_upload(state, jid, info, out, js):
         vid = youtube.upload(out, json.load(open(info['file'], encoding='utf-8')))
         js['youtube'] = vid
         yt_thumb(state, jid, info, out, vid)
-        post(state, f'▶️ {label(jid, info)} 유튜브에 올렸어요: https://youtube.com/shorts/{vid}\n'
-                   '(구글 심사 전에는 비공개로 올라가요 → 유튜브 스튜디오에서 공개로 바꿔 주세요)')
+        post(state, f'▶️ {label(jid, info)} 유튜브에 올렸어요: https://youtube.com/shorts/{vid}')
     except Exception as e:
         print('youtube upload failed', repr(e)[:500])
-        post(state, f'⚠️ {label(jid, info)} 유튜브 업로드 실패: {repr(e)[:200]}')
+        post(state, f'⚠️ {label(jid, info)} 유튜브 업로드 실패: {str(e)[:300]}' + yt_hint(e))
+        yt_retry_later(jid)
+
+
+def yt_hint(e):
+    m = str(e)
+    if '열쇠' in m and ('invalid_grant' in m or '401' in m or '400' in m):
+        return '\n→ 유튜브 열쇠(YT_REFRESH_TOKEN)가 끊겼어요. 새로 받아야 해요 (비밀번호 변경·권한 취소 때 생김).'
+    return ''
+
+
+def yt_retry_later(jid):
+    """실패한 영상 번호를 jobs/youtube_request.txt 에 넣어 다음 실행 때 다시 올리게 한다."""
+    have = [l.strip() for l in open(YT_REQ, encoding='utf-8')] if os.path.exists(YT_REQ) else []
+    if jid not in have:
+        open(YT_REQ, 'a', encoding='utf-8').write(jid + '\n')
 
 
 YT_REQ = 'jobs/youtube_request.txt'
@@ -446,6 +460,11 @@ def yt_backlog(state, jobs):
             vid = youtube.upload(out, json.load(open(info['file'], encoding='utf-8')))
         except Exception as e:
             print('backlog upload failed', jid, repr(e)[:400])
+            if '열쇠' in str(e):   # 열쇠가 끊기면 나머지도 다 실패 → 한 번만 알리고 멈춤
+                if state.get('yt_key_warned') != today:
+                    state['yt_key_warned'] = today
+                    post(state, f'⚠️ 밀린 영상 유튜브 업로드 멈춤: {str(e)[:300]}' + yt_hint(e))
+                break
             if 'quota' in repr(e).lower() or '403' in repr(e): break
             continue
         js['youtube'] = vid; state['jobs'][jid] = js; left.remove(jid); sent += 1; day['n'] += 1

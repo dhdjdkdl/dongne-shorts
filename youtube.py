@@ -4,7 +4,29 @@
 셋 중 하나라도 없으면 아무것도 하지 않는다.
 주의: 구글 심사 전에는 API로 올린 영상이 '비공개'로 고정된다 → 유튜브 스튜디오에서 공개로 바꾸거나 심사 신청.
 """
-import json, os, urllib.parse, urllib.request
+import json, os, urllib.error, urllib.parse, urllib.request
+
+
+class YTError(RuntimeError):
+    pass
+
+
+def _open(req, data=None, timeout=60, step=''):
+    """urlopen 과 같지만, 실패하면 구글이 보낸 이유(본문)까지 오류에 담는다."""
+    try:
+        return urllib.request.urlopen(req, data, timeout=timeout)
+    except urllib.error.HTTPError as e:
+        try: body = e.read().decode('utf-8', 'replace')
+        except Exception: body = ''
+        why = body
+        try:
+            j = json.loads(body)
+            if isinstance(j.get('error'), dict):
+                er = j['error']; why = er.get('message', '') + ' ' + ','.join(x.get('reason', '') for x in er.get('errors', []))
+            else:
+                why = f"{j.get('error', '')} {j.get('error_description', '')}"
+        except Exception: pass
+        raise YTError(f'{step} HTTP {e.code}: {why.strip()[:300]}') from None
 
 
 def enabled():
@@ -14,7 +36,7 @@ def enabled():
 def _token():
     data = urllib.parse.urlencode({'client_id': os.environ['YT_CLIENT_ID'].strip(), 'client_secret': os.environ['YT_CLIENT_SECRET'].strip(),
                                    'refresh_token': os.environ['YT_REFRESH_TOKEN'].strip(), 'grant_type': 'refresh_token'}).encode()
-    with urllib.request.urlopen('https://oauth2.googleapis.com/token', data, timeout=60) as r:
+    with _open('https://oauth2.googleapis.com/token', data, 60, '열쇠(토큰)') as r:
         return json.load(r)['access_token']
 
 
@@ -39,11 +61,11 @@ def upload(path, job, privacy='public'):
                                  json.dumps(body).encode(), method='POST',
                                  headers={'Authorization': f'Bearer {tok}', 'Content-Type': 'application/json; charset=UTF-8',
                                           'X-Upload-Content-Type': 'video/mp4', 'X-Upload-Content-Length': str(size)})
-    with urllib.request.urlopen(req, timeout=60) as r:
+    with _open(req, timeout=60, step='업로드 시작') as r:
         loc = r.headers['Location']
     with open(path, 'rb') as f:
         put = urllib.request.Request(loc, f.read(), method='PUT', headers={'Authorization': f'Bearer {tok}', 'Content-Type': 'video/mp4'})
-    with urllib.request.urlopen(put, timeout=600) as r:
+    with _open(put, timeout=600, step='영상 보내기') as r:
         return json.load(r)['id']
 
 
@@ -59,7 +81,7 @@ def set_thumbnail(vid, png):
         q -= 10
     req = urllib.request.Request(f'https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={vid}', buf.getvalue(),
                                  method='POST', headers={'Authorization': f'Bearer {_token()}', 'Content-Type': 'image/jpeg'})
-    with urllib.request.urlopen(req, timeout=120) as r:
+    with _open(req, timeout=120, step='썸네일') as r:
         return json.load(r)
 
 
