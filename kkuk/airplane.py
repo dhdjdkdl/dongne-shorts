@@ -126,37 +126,59 @@ def skin(y, angle, profile, exponent, *, offset=.026):
     raise ValueError(f'Glazing position {y} is outside the fuselage')
 
 
-def glazing(dark, profile=FUSELAGE, *, cockpit_y=-16.7, cockpit_length=1.04, cabin=None, exponent=1):
-    vertices, faces = [], []
+def glazing(dark, profile=FUSELAGE, *, cockpit_y=-16.7, cockpit_length=1.04, cabin=None,
+            exponent=1, canopy=False):
+    vertices, faces, materials = [], [], []
+    trim = material('Window seals', (.105, .13, .16), .38)
+    cabin_glass = material('Cabin glazing', (.037, .057, .073), .28, .14)
 
-    def panel(y, angle, half_length, half_angle, shape):
+    def panel(y, angle, half_length, half_angle, surface, offset):
         start = len(vertices)
-        vertices.append(skin(y, angle, profile, exponent))
+        vertices.append(skin(y, angle, profile, exponent, offset=offset))
         for i in range(12):
             t = math.tau * i / 12
-            vertices.append(skin(y + half_length * rounded(math.cos(t), shape),
-                                 angle + half_angle * rounded(math.sin(t), shape), profile, exponent))
+            vertices.append(skin(y + half_length * rounded(math.cos(t), .65),
+                                 angle + half_angle * rounded(math.sin(t), .65), profile, exponent, offset=offset))
         for i in range(12):
             faces.append((start, start + i + 1, start + (i + 1) % 12 + 1))
+            materials.append(surface)
 
-    # Two raked windscreens and the side panes follow the actual nose surface.
-    for side in (-1, 1):
-        for lower, upper, front, rear in ((1.04, 1.46, -.82, .34), (.59, .94, -.40, .96)):
-            start = len(vertices)
-            for row in range(4):
-                height = row / 3
-                lower_to_upper = lower + (upper - lower) * height
-                for column in range(7):
-                    along = column / 6
-                    y = cockpit_y + cockpit_length * (front + (rear - front) * along + .24 * height)
-                    angle = lower_to_upper + .10 * along
-                    vertices.append(skin(y, angle if side > 0 else math.pi - angle, profile, exponent,
-                                         offset=.039))
-            for row in range(3):
-                for column in range(6):
-                    corner = start + row * 7 + column
-                    face = (corner, corner + 1, corner + 8, corner + 7)
-                    faces.append(face if side > 0 else face[::-1])
+    def windscreen(u, v):
+        sweep = u * u
+        start = -.89 + 1.18 * sweep
+        end = .43 + 1.29 * sweep
+        return cockpit_y + cockpit_length * (start + (end - start) * v), math.pi / 2 + 1.08 * u
+
+    def bubble(u, v):
+        along = 2 * v - 1
+        width = .18 + .56 * math.sqrt(max(0, 1 - along * along))
+        return cockpit_y + 1.32 * cockpit_length * along, math.pi / 2 + width * u
+
+    def patch(project, left, right, front, rear, surface, offset):
+        # Use small quads so the glass wraps along the same curvature as the skin.
+        rows, columns = max(4, math.ceil((right - left) * 18)), 16
+        start = len(vertices)
+        for row in range(rows + 1):
+            u = left + (right - left) * row / rows
+            for column in range(columns + 1):
+                v = front + (rear - front) * column / columns
+                y, angle = project(u, v)
+                vertices.append(skin(y, angle, profile, exponent, offset=offset))
+        for row in range(rows):
+            for column in range(columns):
+                a = start + row * (columns + 1) + column
+                b = a + columns + 1
+                faces.append((a, a + 1, b + 1, b))
+                materials.append(surface)
+
+    if canopy:
+        patch(bubble, -1, 1, 0, 1, 1, .034)
+        patch(bubble, -.92, .92, .038, .965, 0, .046)
+    else:
+        patch(windscreen, -1, 1, 0, 1, 1, .028)
+        dividers = (-1, -.64, -.34, 0, .34, .64, 1)
+        for left, right in zip(dividers, dividers[1:]):
+            patch(windscreen, left + .022, right - .022, .062, .932, 0, .040)
     if cabin is None:
         cabin = (-12.8, -11.9, -11.0, -10.1, -9.2, -8.3, -7.4, -6.5, -5.6,
                  -4.7, -3.8, -2.9, -2.0, 0, .9, 1.8, 2.7, 3.6, 4.5, 5.4, 6.3,
@@ -164,8 +186,12 @@ def glazing(dark, profile=FUSELAGE, *, cockpit_y=-16.7, cockpit_length=1.04, cab
     for sign in (1, -1):
         angle = .22 if sign == 1 else math.pi - .22
         for y in cabin:
-            panel(y, angle, .15, .113, .68)
-    return mesh_object('Flight deck and cabin glazing', vertices, faces, [dark])
+            panel(y, angle, .175, .123, 1, .026)
+            panel(y, angle, .145, .102, 2, .035)
+    obj = mesh_object('Flight deck and cabin glazing', vertices, faces, [dark, trim, cabin_glass])
+    for face, surface in zip(obj.data.polygons, materials):
+        face.material_index = surface
+    return obj
 
 
 def door_seams(profile, doors, exponent=1):

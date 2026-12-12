@@ -45,16 +45,16 @@ def surfaces(livery, paint=(.88, .9, .94)):
 
 
 def fuselage(profile, white, accent, dark, cockpit_y, cockpit_length, cabin, *,
-             exponent=1, accent_cutoff=-.48, doors=()):
+             exponent=1, accent_cutoff=-.48, doors=(), canopy=False):
     profile = smooth_profile(profile)
     body = loft('Fuselage', [ring(*station, exponent=exponent) for station in profile], [white, accent])
     for face in list(body.data.polygons)[:-2]:
         angle = math.tau * (face.index % 48 + .5) / 48
         if math.sin(angle) < accent_cutoff:
             face.material_index = 1
-    canopy = glazing(dark, profile, cockpit_y=cockpit_y, cockpit_length=cockpit_length,
-                     cabin=cabin, exponent=exponent)
-    parts = [body, canopy]
+    windows = glazing(dark, profile, cockpit_y=cockpit_y, cockpit_length=cockpit_length,
+                      cabin=cabin, exponent=exponent, canopy=canopy)
+    parts = [body, windows]
     if doors:
         parts.append(door_seams(profile, doors, exponent))
     return parts
@@ -211,7 +211,7 @@ def cargo(livery, gear_down):
 
 def delta(livery, gear_down):
     paint, accent, alloy, dark, fan = surfaces(livery, (.72, .76, .81))
-    parts = fuselage(DELTA_BODY, paint, accent, dark, -7.6, 1.75, (), accent_cutoff=-.14)
+    parts = fuselage(DELTA_BODY, paint, accent, dark, -7.6, 1.75, (), accent_cutoff=-.14, canopy=True)
     parts.append(wing_root_fairing(.7, 11.3, 1.43, -.32, .58, accent))
     parts.extend(turbofan(0, -.94, accent, alloy, dark, fan, offset_y=9.8, scale=.58))
     for side in (-1, 1):
