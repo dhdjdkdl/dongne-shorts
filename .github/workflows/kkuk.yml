@@ -1,49 +1,111 @@
 name: kkuk (꾹멈춰 3D 영상)
 
-# 수동 실행 전용: Actions 탭 → "kkuk" → Run workflow 에서 작업 파일 이름을 넣어야만 돈다.
-# 예약 실행·push 실행은 일부러 넣지 않았다 (세부사항 확정 전).
+# 매일 저녁 7시 7분(한국)에 새 작업을 만들어 렌더하고 꾹멈춰 인스타에만 릴스로 올린다.
+# 비밀 KKUK_IG_TOKEN 이 없으면 예약 실행은 아무것도 안 하고 끝난다.
+# 수동 실행: Actions → kkuk → Run workflow. job 을 비우면 새 작업을 만들고, 이름을 넣으면 그 작업만 렌더.
+#           upload 를 끄면 렌더만 하고 결과는 Artifacts 로.
 on:
+  schedule:
+    - cron: "7 10 * * *"
   workflow_dispatch:
     inputs:
       job:
-        description: "kkuk/jobs 안의 작업 파일 이름 (예: 001_비행기_바닷가.json)"
-        required: true
-        default: "001_비행기_바닷가.json"
+        description: "kkuk/jobs 안의 작업 파일 이름 (비우면 새로 만듦)"
+        required: false
+        default: ""
+      upload:
+        description: "인스타에 올리기"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kkuk
+  cancel-in-progress: false
 
 jobs:
   render:
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    env:
+      KKUK_IG_TOKEN: ${{ secrets.KKUK_IG_TOKEN }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
+      - name: 할 일 확인
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          WANT_UPLOAD: ${{ inputs.upload }}
+        run: |
+          if [ "$EVENT" = schedule ]; then
+            if [ -z "$KKUK_IG_TOKEN" ]; then echo "KKUK_IG_TOKEN 없음 → 예약 실행 건너뜀"; echo go=false >> "$GITHUB_OUTPUT"; exit 0; fi
+            echo upload=true >> "$GITHUB_OUTPUT"
+          else
+            echo "upload=$WANT_UPLOAD" >> "$GITHUB_OUTPUT"
+          fi
+          echo go=true >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
+        if: steps.plan.outputs.go == 'true'
       - uses: actions/setup-python@v5
+        if: steps.plan.outputs.go == 'true'
         with:
           python-version: "3.11"
-      - name: 작업 파일 확인
+      - name: 작업 파일 정하기
+        if: steps.plan.outputs.go == 'true'
         env:
           REQUESTED_JOB: ${{ inputs.job }}
         run: |
-          if [[ "$REQUESTED_JOB" != *.json || "$REQUESTED_JOB" == */* || "$REQUESTED_JOB" == *$'\n'* || "$REQUESTED_JOB" == *$'\r'* || ! -f "kkuk/jobs/$REQUESTED_JOB" ]]; then
-            echo 'kkuk/jobs 안에 있는 JSON 파일 이름을 입력하세요.' >&2
-            exit 1
+          if [ -z "$REQUESTED_JOB" ]; then
+            python kkuk/auto.py new
+          else
+            if [[ "$REQUESTED_JOB" != *.json || "$REQUESTED_JOB" == */* || "$REQUESTED_JOB" == *$'\n'* || "$REQUESTED_JOB" == *$'\r'* || ! -f "kkuk/jobs/$REQUESTED_JOB" ]]; then
+              echo 'kkuk/jobs 안에 있는 JSON 파일 이름을 입력하세요.' >&2
+              exit 1
+            fi
+            printf 'KKUK_JOB=kkuk/jobs/%s\n' "$REQUESTED_JOB" >> "$GITHUB_ENV"
           fi
-          printf 'KKUK_JOB=kkuk/jobs/%s\n' "$REQUESTED_JOB" >> "$GITHUB_ENV"
       - name: 준비물 설치 (블렌더 bpy, 영상 도구)
+        if: steps.plan.outputs.go == 'true'
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q ffmpeg libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
           python -m pip install -q bpy==4.5.16 pillow numpy opencv-python-headless
       - name: 3D 모델·배경 내려받기
+        if: steps.plan.outputs.go == 'true'
         run: python kkuk/fetch_assets.py "$KKUK_JOB" assets
       - name: 장면 렌더링 (블렌더)
+        if: steps.plan.outputs.go == 'true'
         run: python kkuk/scene.py "$KKUK_JOB" assets frames
-      - name: 윤곽선·문구·판정·소리 합치기
+      - name: 윤곽선·판정·소리 합치기
+        if: steps.plan.outputs.go == 'true'
         run: |
           mkdir -p out
           name=$(basename -- "$KKUK_JOB" .json)
           python kkuk/compose.py "$KKUK_JOB" frames "out/꾹멈춰_${name}.mp4"
+          echo "KKUK_OUT=out/꾹멈춰_${name}.mp4" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
+        if: steps.plan.outputs.go == 'true'
         with:
           name: kkuk-video
           path: out/
           if-no-files-found: error
+      - name: 인스타 릴스 올리기 (꾹멈춰 계정만)
+        if: steps.plan.outputs.go == 'true' && steps.plan.outputs.upload == 'true'
+        run: python kkuk/auto.py upload "$KKUK_JOB" "$KKUK_OUT"
+      - name: 기록 저장 (kkuk 폴더만)
+        if: always() && steps.plan.outputs.go == 'true'
+        run: |
+          git config user.name "kkuk-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kkuk/state.json kkuk/jobs
+          [ -f kkuk/ig_token.enc ] && git add kkuk/ig_token.enc
+          git diff --cached --quiet && exit 0
+          git commit -q -m "kkuk: 기록 [skip ci]"
+          for i in 1 2 3 4; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            sleep $((i * 5))
+          done
+          exit 1

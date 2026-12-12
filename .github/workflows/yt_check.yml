@@ -1,0 +1,17 @@
+name: yt-check
+# 유튜브 열쇠가 살아 있는지 확인만 한다 (비밀값은 출력하지 않음). 이 파일을 고쳐 올리거나 Actions 탭에서 수동 실행.
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: [".github/workflows/yt_check.yml", "yt_check.py"]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 yt_check.py
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}

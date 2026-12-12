@@ -36,6 +36,8 @@ def fetch(urls, path, kind):
                 raise ValueError(f'올바른 {kind} 파일이 아니에요')
             scratch.replace(path)
             print('받음', url)
+            size_mb = path.stat().st_size / 1e6
+            print(f'::notice title={kind} 받음::{url.rsplit("/", 1)[-1]} ({size_mb:.1f}MB)')
             return
         except (OSError, ValueError, HTTPException) as error:
             print('실패', url, error)
