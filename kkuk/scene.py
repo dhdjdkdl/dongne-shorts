@@ -1,72 +1,231 @@
-"""블렌더(bpy)로 장면을 그린다: 실사 배경(HDRI) 1장 + 날아오는 물체만 투명 배경으로 프레임마다.
-사용: python scene.py JOB ASSET_DIR OUT_DIR [A B]
-목표 프레임(윤곽선과 딱 맞는 프레임)은 OUT_DIR/info.json 에 적는다."""
-import bpy, json, math, os, sys
-from mathutils import Vector, Euler
-job = json.load(open(sys.argv[1], encoding='utf-8')); D, OUT = sys.argv[2], sys.argv[3]
-os.makedirs(OUT, exist_ok=True)
-mo = job['motion']; FPS = 30
-DUR, T0, T1 = mo['duration_s'], mo['start_s'], mo['pass_s']
-CAM = Vector((0, 0, 1.6)); P0, P1 = Vector(mo['from']), Vector(mo['to'])
-def pos(u): return P0.lerp(P1, u)
-def u_of(f): return (f / FPS - T0) / (T1 - T0)
-NF = int(DUR * FPS)
-frames = [f for f in range(NF) if 0 <= u_of(f) <= 1]
-TF = min(frames, key=lambda f: abs((pos(u_of(f)) - CAM).length - mo['target_distance_m']))
-A, B = (int(sys.argv[4]), int(sys.argv[5])) if len(sys.argv) > 5 else (0, NF)
-json.dump({'target_frame': TF, 'frames': NF, 'first': frames[0], 'last': frames[-1], 'fps': FPS}, open(f'{OUT}/info.json', 'w'))
+"""Render one HDRI background and only visible foreground regions with Cycles CPU.
 
-bpy.ops.wm.read_factory_settings(use_empty=True)
-sc = bpy.context.scene
-sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.use_denoising = True
-sc.render.resolution_x, sc.render.resolution_y = 1080, 1920
-sc.view_settings.view_transform = 'AgX'
-try: sc.view_settings.look = 'AgX - Medium High Contrast'
-except Exception: pass
-w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; nt = w.node_tree
-env = nt.nodes.new('ShaderNodeTexEnvironment'); env.image = bpy.data.images.load(f'{D}/bg.hdr')
-mp = nt.nodes.new('ShaderNodeMapping'); tc = nt.nodes.new('ShaderNodeTexCoord')
-mp.inputs['Rotation'].default_value[2] = math.radians(job['background'].get('rotation_deg', 0))
-nt.links.new(tc.outputs['Generated'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], env.inputs['Vector'])
-nt.links.new(env.outputs['Color'], nt.nodes['Background'].inputs['Color'])
+Usage: python scene.py JOB ASSET_DIR OUT_DIR [START END]
+"""
+import argparse
+import json
+import math
+from pathlib import Path
 
-bpy.ops.object.camera_add(location=CAM); cam = bpy.context.object; sc.camera = cam
-cam.rotation_euler = Euler((math.radians(97), 0, 0)); cam.data.lens = 22
-cam.data.sensor_fit = 'VERTICAL'; cam.data.sensor_height = 36; cam.data.clip_end = 5000
+import bpy
+from mathutils import Euler, Matrix, Vector
 
-if job['model'].get('procedural') == 'airplane':   # 블렌더에서 직접 만든 여객기
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    import airplane; airplane.build(tuple(job['model'].get('livery', (0.05, 0.18, 0.55))))
-else:
-    bpy.ops.import_scene.gltf(filepath=f'{D}/model.glb')
-    drop = job['model'].get('remove_parts', [])
-    for o in list(bpy.context.selected_objects):
-        if o.type != 'MESH' or any(k in o.name for k in drop):
-            bpy.data.objects.remove(o, do_unlink=True)
-objs = [o for o in sc.objects if o.type == 'MESH']
-mins = Vector((1e9,) * 3); maxs = Vector((-1e9,) * 3)
-for o in objs:
-    for c in o.bound_box:
-        v = o.matrix_world @ Vector(c); mins = Vector(map(min, mins, v)); maxs = Vector(map(max, maxs, v))
-size = maxs - mins; center = (mins + maxs) / 2
-bpy.ops.object.empty_add(location=(0, 0, 0)); root = bpy.context.object
-for o in objs:
-    if o.parent is None:
-        o.parent = root; o.location -= center
-s = job['model'].get('length_m', 4.3) / (size.y if job['model'].get('procedural') else max(size.x, size.y)); root.scale = (s, s, s)
-base_yaw = 0.0 if (job['model'].get('procedural') or size.y >= size.x) else math.radians(90)
+import airplane
 
-if not os.path.exists(f'{OUT}/bg.png'):   # 배경만 한 장
-    for o in objs: o.hide_render = True
-    sc.render.film_transparent = False; sc.cycles.samples = 64
-    sc.render.filepath = f'{OUT}/bg.png'; bpy.ops.render.render(write_still=True)
-    for o in objs: o.hide_render = False
-sc.render.film_transparent = True; sc.cycles.samples = 32
-for F in range(A, B):
-    u = u_of(F); p = f'{OUT}/obj_{F:03d}.png'
-    if not (0 <= u <= 1) or os.path.exists(p): continue
-    root.location = pos(u)
-    rp = mo.get('rotation', {'pitch': [-12, 8], 'roll': 8, 'yaw': [20, -50]})
-    root.rotation_euler = Euler((math.radians(rp['pitch'][0] + (rp['pitch'][1] - rp['pitch'][0]) * u), math.radians(rp['roll'] * math.sin(u * 5)), base_yaw + math.radians(rp['yaw'][0] + (rp['yaw'][1] - rp['yaw'][0]) * u)))
-    sc.render.filepath = p; bpy.ops.render.render(write_still=True)
-print('scene done')
+
+FPS, WIDTH, HEIGHT = 30, 1080, 1920
+CAMERA_POSITION = (0, 0, 1.6)
+FULL_FRAME = (0.0, 0.0, 1.0, 1.0)
+
+
+def make_scene(background, asset_dir):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    scene.render.engine = 'CYCLES'
+    scene.render.fps = FPS
+    scene.render.resolution_x = WIDTH
+    scene.render.resolution_y = HEIGHT
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = 'PNG'
+    scene.render.image_settings.color_mode = 'RGBA'
+    scene.render.image_settings.compression = 15
+    scene.render.use_persistent_data = True
+    scene.cycles.device = 'CPU'
+    scene.cycles.use_denoising = True
+    scene.cycles.adaptive_threshold = .06
+    scene.cycles.max_bounces = 4
+    scene.cycles.diffuse_bounces = 2
+    scene.cycles.glossy_bounces = 2
+    scene.view_settings.view_transform = 'AgX'
+    scene.view_settings.look = 'AgX - Medium High Contrast'
+
+    world = bpy.data.worlds.new('HDRI')
+    scene.world = world
+    world.use_nodes = True
+    nodes = world.node_tree.nodes
+    links = world.node_tree.links
+    environment = nodes.new('ShaderNodeTexEnvironment')
+    environment.image = bpy.data.images.load(str(asset_dir / 'bg.hdr'))
+    mapping = nodes.new('ShaderNodeMapping')
+    coordinates = nodes.new('ShaderNodeTexCoord')
+    mapping.inputs['Rotation'].default_value[2] = math.radians(background.get('rotation_deg', 0))
+    links.new(coordinates.outputs['Generated'], mapping.inputs['Vector'])
+    links.new(mapping.outputs['Vector'], environment.inputs['Vector'])
+    links.new(environment.outputs['Color'], nodes['Background'].inputs['Color'])
+
+    bpy.ops.object.camera_add(location=CAMERA_POSITION)
+    camera = bpy.context.object
+    scene.camera = camera
+    camera.rotation_euler.x = math.radians(97)
+    camera.data.lens = 22
+    camera.data.sensor_fit = 'VERTICAL'
+    camera.data.sensor_height = 36
+    camera.data.clip_end = 5000
+    return scene
+
+
+def load_model(model, asset_dir, scene):
+    if model.get('procedural') == 'airplane':
+        objects = airplane.build(tuple(model.get('livery', (.05, .18, .55))))
+    else:
+        camera = scene.camera
+        bpy.ops.import_scene.gltf(filepath=str(asset_dir / 'model.glb'))
+        scene.camera = camera
+        objects = [obj for obj in scene.objects if obj != camera]
+        for obj in objects:
+            if obj.type == 'LIGHT' or (
+                obj.type == 'MESH' and any(name in obj.name for name in model.get('remove_parts', []))
+            ):
+                obj.hide_render = True
+
+    meshes = [obj for obj in objects if obj.type == 'MESH' and not obj.hide_render]
+    if not meshes:
+        raise ValueError('렌더할 모델 메시가 없어요')
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    depsgraph.update()
+    corners = []
+    for obj in meshes:
+        evaluated = obj.evaluated_get(depsgraph)
+        corners.extend(evaluated.matrix_world @ Vector(corner) for corner in evaluated.bound_box)
+    bounds = [Vector([bound(point[i] for point in corners) for i in range(3)]) for bound in (min, max)]
+    size = bounds[1] - bounds[0]
+    center = (bounds[0] + bounds[1]) / 2
+    length = size.y if model.get('procedural') == 'airplane' else max(size.x, size.y)
+    if length <= 0:
+        raise ValueError('모델의 가로 또는 세로 길이가 0이에요')
+    scale = model.get('length_m', 4.3) / length
+    yaw = math.pi / 2 if size.x > size.y and not model.get('procedural') else 0.0
+
+    # Keep imported parent transforms intact, including nested glTF nodes.
+    root = bpy.data.objects.new('Flight path', None)
+    origin = bpy.data.objects.new('Centered model', None)
+    scene.collection.objects.link(root)
+    scene.collection.objects.link(origin)
+    origin.parent = root
+    origin.location = -center
+    for obj in objects:
+        if obj.parent is None:
+            obj.parent = origin
+    return root, [point - center for point in corners], scale, yaw
+
+
+def render_region(corners, to_camera, slopes, near, far):
+    points = [to_camera @ point for point in corners]
+    depths = [-point.z for point in points]
+    if max(depths) <= near or min(depths) >= far:
+        return None
+    low_x, low_y, high_x, high_y = slopes
+    if min(depths) <= near:
+        # Perspective division is unsafe across the near plane. Reject a model
+        # beyond a frustum side before falling back to the full render region.
+        if (all(p.x < -p.z * low_x for p in points) or all(p.x > -p.z * high_x for p in points)
+                or all(p.y < -p.z * low_y for p in points) or all(p.y > -p.z * high_y for p in points)):
+            return None
+        return FULL_FRAME
+    xs = [(p.x / -p.z - low_x) / (high_x - low_x) for p in points]
+    ys = [(p.y / -p.z - low_y) / (high_y - low_y) for p in points]
+    margin_x, margin_y = 16 / WIDTH, 16 / HEIGHT
+    left = max(0.0, min(xs) - margin_x)
+    right = min(1.0, max(xs) + margin_x)
+    bottom = max(0.0, min(ys) - margin_y)
+    top = min(1.0, max(ys) + margin_y)
+    if left >= right or bottom >= top:
+        return None
+    return left, bottom, right, top
+
+
+def plan_frames(scene, motion, corners, scale, base_yaw):
+    nf = round(motion['duration_s'] * FPS)
+    start, passed = motion['start_s'], motion['pass_s']
+    if passed <= start:
+        raise ValueError('pass_s는 start_s보다 커야 해요')
+    begin, finish = Vector(motion['from']), Vector(motion['to'])
+    camera = scene.camera
+    camera_position = camera.matrix_world.translation
+    view = camera.matrix_world.normalized().inverted()
+    plane = [point / -point.z for point in camera.data.view_frame(scene=scene)]
+    slopes = tuple(bound(point[axis] for point in plane) for bound in (min, max) for axis in (0, 1))
+    rotation = motion.get('rotation', {'pitch': [-12, 8], 'roll': 8, 'yaw': [20, -50]})
+    pitch_start, pitch_end = rotation['pitch']
+    yaw_start, yaw_end = rotation['yaw']
+    frames = {}
+    distances = {}
+    for frame in range(nf):
+        u = (frame / FPS - start) / (passed - start)
+        if not 0 <= u <= 1:
+            continue
+        position = begin.lerp(finish, u)
+        angles = Euler((
+            math.radians(pitch_start + (pitch_end - pitch_start) * u),
+            math.radians(rotation['roll'] * math.sin(u * 5)),
+            base_yaw + math.radians(yaw_start + (yaw_end - yaw_start) * u),
+        ))
+        matrix = Matrix.Translation(position) @ angles.to_matrix().to_4x4() @ Matrix.Scale(scale, 4)
+        region = render_region(corners, view @ matrix, slopes, camera.data.clip_start, camera.data.clip_end)
+        if region is not None:
+            frames[frame] = (matrix, region)
+        distances[frame] = abs((position - camera_position).length - motion['target_distance_m'])
+    if not distances:
+        raise ValueError('움직임 구간에 영상 프레임이 없어요')
+    target = min(distances, key=distances.get)
+    if target not in frames:
+        raise ValueError(f'정답 프레임 {target}에서 모델이 화면 밖에 있어요')
+    return frames, {
+        'target_frame': target, 'frames': nf, 'first': min(frames), 'last': max(frames), 'fps': FPS,
+    }
+
+
+def render_frames(scene, root, frames, output, start, end, settings):
+    render = scene.render
+    background = output / 'bg.png'
+    if not background.exists():
+        hidden = [obj for obj in scene.objects if obj.type == 'MESH' and not obj.hide_render]
+        for obj in hidden:
+            obj.hide_render = True
+        render.film_transparent = False
+        scene.cycles.samples = 1
+        scene.cycles.use_denoising = False
+        render.filepath = str(background)
+        bpy.ops.render.render(write_still=True)
+        for obj in hidden:
+            obj.hide_render = False
+
+    render.film_transparent = True
+    # 67% is 723 × 1286. Composition upscales the foreground only.
+    render.resolution_percentage = settings.get('foreground_percent', 67)
+    render.use_crop_to_border = False
+    scene.cycles.samples = settings.get('samples', 10)
+    scene.cycles.use_denoising = True
+    for frame, (matrix, region) in frames.items():
+        path = output / f'obj_{frame:03d}.png'
+        if not start <= frame < end or path.exists():
+            continue
+        root.matrix_world = matrix
+        render.use_border = region != FULL_FRAME
+        render.border_min_x, render.border_min_y, render.border_max_x, render.border_max_y = region
+        render.filepath = str(path)
+        bpy.ops.render.render(write_still=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('job', type=Path)
+    parser.add_argument('assets', type=Path)
+    parser.add_argument('output', type=Path)
+    parser.add_argument('start', type=int, nargs='?', default=0)
+    parser.add_argument('end', type=int, nargs='?')
+    args = parser.parse_args()
+    job = json.loads(args.job.read_text(encoding='utf-8'))
+    output = args.output.resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    scene = make_scene(job['background'], args.assets.resolve())
+    root, corners, scale, yaw = load_model(job['model'], args.assets.resolve(), scene)
+    frames, info = plan_frames(scene, job['motion'], corners, scale, yaw)
+    (output / 'info.json').write_text(json.dumps(info), encoding='utf-8')
+    print(f'{len(frames)}/{info["frames"]} foreground frames, target {info["target_frame"]}', flush=True)
+    end = info['frames'] if args.end is None else args.end
+    render_frames(scene, root, frames, output, args.start, end, job.get('render', {}))
+
+
+if __name__ == '__main__':
+    main()

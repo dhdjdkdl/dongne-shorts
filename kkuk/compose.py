@@ -1,78 +1,167 @@
-"""장면 이미지 + 손그림 윤곽선 + 문구 + 판정 글자 + 효과음 → mp4.
-사용: python compose.py JOB FRAME_DIR OUT.mp4 [미리보기프레임]"""
-import json, math, os, random, subprocess, sys, wave
-import cv2, numpy as np
-from PIL import Image, ImageDraw, ImageFont
-HERE = os.path.dirname(os.path.abspath(__file__))
-job = json.load(open(sys.argv[1], encoding='utf-8')); V = sys.argv[2]; OUTV = sys.argv[3]
-info = json.load(open(f'{V}/info.json')); FPS = info['fps']; TF = info['target_frame']; NF = info['frames']
-W, H = 1080, 1920
-BH = lambda s: ImageFont.truetype(f'{HERE}/fonts/BlackHanSans-Regular.ttf', s)
-INK = (20, 18, 24); PINK = (255, 79, 139); RED = (235, 30, 40); WHITE = (255, 255, 255)
-T = job['text']
+"""Compose the background, outline, verdict and synthesized sound into an MP4."""
+import argparse
+import json
+import math
+import random
+import subprocess
+import wave
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-def ctext(d, y, s, f, fill, stroke=0):
-    w = d.textlength(s, font=f); d.text(((W - w) / 2, y), s, font=f, fill=fill, stroke_width=stroke, stroke_fill=INK)
+import cv2
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+
+FONTS = Path(__file__).resolve().parent / 'fonts'
+W, H = 1080, 1920
+INK, WHITE, RED = (20, 18, 24), (255, 255, 255), (235, 30, 40)
+
+
+def font(size):
+    return ImageFont.truetype(str(FONTS / 'BlackHanSans-Regular.ttf'), size)
+
+
+def centered_text(draw, y, text, face, color, stroke=0):
+    width = draw.textlength(text, font=face)
+    draw.text(((W - width) / 2, y), text, font=face, fill=color,
+              stroke_width=stroke, stroke_fill=INK)
+
+
+def foreground(path):
+    with Image.open(path) as image:
+        result = image.convert('RGBA')
+    if result.size != (W, H):
+        result = result.resize((W, H), Image.Resampling.LANCZOS)
+    return result
+
 
 def outline_layer(path):
-    a = np.array(Image.open(path))[:, :, 3]
-    m = (a > 60).astype(np.uint8) * 255
-    m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31)))
-    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41)))
-    cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-    c = max(cs, key=cv2.contourArea)[:, 0, :].astype(float)
-    pts = c[::6]; n = len(pts); random.seed(7); ph = [random.uniform(0, 6.28) for _ in range(3)]
-    out = []
-    for i, (x, y) in enumerate(pts):  # 손그림처럼 살짝 흔들기
-        t = i / n * 2 * math.pi
-        j = 3.0 * math.sin(3 * t + ph[0]) + 2.0 * math.sin(7 * t + ph[1]) + 1.2 * math.sin(13 * t + ph[2])
-        out.append((x + j, y + j * 0.7))
-    out.append(out[0])
-    L = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ImageDraw.Draw(L).line(out, fill=RED + (255,), width=11, joint='curve')
-    return L
+    alpha = np.asarray(foreground(path))[:, :, 3]
+    mask = (alpha > 60).astype(np.uint8) * 255
+    brush = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
+    mask = cv2.dilate(mask, brush)
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, brush)
+    contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    contours = [contour for contour in contours if cv2.contourArea(contour) >= 24 and len(contour) >= 18]
+    if not contours:
+        raise ValueError('정답 프레임에서 윤곽선을 만들 수 없어요. 카메라와 물체 위치를 확인하세요.')
+    rng = random.Random(7)
+    phases = [rng.uniform(0, math.tau) for _ in range(3)]
+    layer = Image.new('RGBA', (W, H))
+    draw = ImageDraw.Draw(layer)
+    for contour in contours:
+        points = contour[::6, 0, :].astype(float)
+        line = []
+        for i, (x, y) in enumerate(points):
+            t = i / len(points) * math.tau
+            jitter = sum(a * math.sin(k * t + phase)
+                         for a, k, phase in zip((2.5, 1.5, 1.0), (3, 7, 13), phases))
+            line.append((x + jitter, y + jitter * .7))
+        draw.line(line + line[:1], fill=RED + (255,), width=9, joint='curve')
+    return layer
 
-bg = Image.open(f'{V}/bg.png').convert('RGBA')
-OL = outline_layer(f'{V}/obj_{TF:03d}.png')
-TXT = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(TXT)
-ctext(d, 200, T['top'], BH(92), WHITE, 7)
-ctext(d, 315, T['sub'], BH(64), (255, 225, 70), 6)
 
-def grade_layer(f):  # 숫자 없이 판정 글자만
-    L = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
-    if f == TF: label, col = T['perfect'], PINK
-    elif f < TF: label, col = T['early'], (255, 170, 60)
-    else: label, col = T['late'], (255, 90, 80)
-    f_ = BH(96 if f == TF else 76); w = d.textlength(label, font=f_)
-    d.rounded_rectangle([(W - w) / 2 - 50, 1380, (W + w) / 2 + 50, 1530], 36, fill=(15, 15, 20, 200))
-    bb = f_.getbbox(label); ctext(d, 1455 - (bb[1] + bb[3]) / 2, label, f_, col)
-    return L
+def overlays(text, target_image):
+    base = outline_layer(target_image)
+    draw = ImageDraw.Draw(base)
+    centered_text(draw, 200, text['top'], font(92), WHITE, 7)
+    centered_text(draw, 315, text['sub'], font(64), (255, 225, 70), 6)
 
-def frame(f):
-    img = bg.copy(); p = f'{V}/obj_{f:03d}.png'
-    if os.path.exists(p): img.alpha_composite(Image.open(p).convert('RGBA'))
-    img.alpha_composite(OL); img.alpha_composite(TXT)
-    if os.path.exists(p): img.alpha_composite(grade_layer(f))
-    return img
+    results = {}
+    for verdict, color, size in (
+        ('early', (255, 170, 60), 76),
+        ('perfect', (255, 79, 139), 96),
+        ('late', (255, 90, 80), 76),
+    ):
+        layer = Image.new('RGBA', (W, H))
+        draw = ImageDraw.Draw(layer)
+        face = font(size)
+        label = text[verdict]
+        width = draw.textlength(label, font=face)
+        draw.rounded_rectangle([(W - width) / 2 - 50, 1380, (W + width) / 2 + 50, 1530],
+                               radius=36, fill=(15, 15, 20, 200))
+        _, top, _, bottom = face.getbbox(label)
+        centered_text(draw, 1455 - (top + bottom) / 2, label, face, color)
+        results[verdict] = Image.alpha_composite(base, layer)
+    return results
 
-def audio(path):  # 다가오는 바람 소리 + 엔진 웅웅 (코드로 합성, 배경음악 없음)
-    SR = 44100; n = int(SR * NF / FPS); t = np.arange(n) / SR
-    noise = np.random.default_rng(1).standard_normal(n); tp = (info['last'] + 1) / FPS
-    env = np.where(t < tp, 1 / (1 + 6 * np.maximum(tp - t, 0)) ** 1.6, np.exp(-(t - tp) * 6)); env[t < info['first'] / FPS] = 0
-    lp = np.convolve(noise, np.ones(30) / 30, mode='same'); a = (lp * 2.2 + (noise - lp) * 0.25 * env) * env
-    fr = np.where(t < tp, 110 + 40 * np.clip(t / tp, 0, 1), 150 - 70 * np.clip((t - tp) * 3, 0, 1))
-    a += 0.175 * env * np.sign(np.sin(2 * np.pi * np.cumsum(fr) / SR))
-    a = a / (np.abs(a).max() + 1e-9) * 0.8
-    with wave.open(path, 'wb') as wv:
-        wv.setnchannels(1); wv.setsampwidth(2); wv.setframerate(SR); wv.writeframes((a * 32767).astype(np.int16).tobytes())
+
+def compose_frame(number, target, background, frames, layers):
+    image = background.copy()
+    path = frames / f'obj_{number:03d}.png'
+    if path.exists():
+        image.alpha_composite(foreground(path))
+    verdict = 'early' if number < target else 'late' if number > target else 'perfect'
+    image.alpha_composite(layers[verdict])
+    return image
+
+
+def audio(path, info):
+    # Synthesize engine and wind sound.
+    sample_rate = 44100
+    count = int(sample_rate * info['frames'] / info['fps'])
+    t = np.arange(count) / sample_rate
+    noise = np.random.default_rng(1).standard_normal(count)
+    end = (info['last'] + 1) / info['fps']
+    envelope = np.where(t < end, 1 / (1 + 6 * np.maximum(end - t, 0)) ** 1.6, np.exp(-(t - end) * 6))
+    envelope[t < info['first'] / info['fps']] = 0
+    low = np.convolve(noise, np.ones(30) / 30, mode='same')
+    sound = (2.2 * low + .25 * (noise - low) * envelope) * envelope
+    frequency = np.where(t < end, 110 + 40 * np.clip(t / end, 0, 1), 150 - 70 * np.clip((t - end) * 3, 0, 1))
+    sound += .175 * envelope * np.sign(np.sin(math.tau * np.cumsum(frequency) / sample_rate))
+    sound *= .8 / (np.abs(sound).max() + 1e-9)
+    with wave.open(str(path), 'wb') as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(sample_rate)
+        wav.writeframes((sound * 32767).astype(np.int16).tobytes())
+
+
+def caption_text(job):
+    caption = job['caption'].rstrip()
+    credits = [asset['credit'].strip() for asset in (job['model'], job['background']) if asset.get('credit')]
+    return '\n\n'.join([caption, *credits]) + '\n'
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('job', type=Path)
+    parser.add_argument('frames', type=Path)
+    parser.add_argument('output', type=Path)
+    parser.add_argument('preview_frame', type=int, nargs='?')
+    args = parser.parse_args()
+    job = json.loads(args.job.read_text(encoding='utf-8'))
+    info = json.loads((args.frames / 'info.json').read_text(encoding='utf-8'))
+    target = info['target_frame']
+    with Image.open(args.frames / 'bg.png') as image:
+        background = image.convert('RGBA')
+    layers = overlays(job['text'], args.frames / f'obj_{target:03d}.png')
+    if args.preview_frame is not None:
+        compose_frame(args.preview_frame, target, background, args.frames, layers).convert('RGB').save(args.output)
+        return
+
+    with TemporaryDirectory(dir=args.output.parent) as tmp:
+        wav = Path(tmp) / 'sound.wav'
+        video = Path(tmp) / 'video.mp4'
+        audio(wav, info)
+        command = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
+                   '-s', f'{W}x{H}', '-r', str(info['fps']), '-i', '-', '-i', str(wav),
+                   '-c:v', 'libx264', '-preset', 'fast', '-crf', '19', '-pix_fmt', 'yuv420p',
+                   '-c:a', 'aac', '-b:a', '128k', '-shortest', '-movflags', '+faststart', str(video)]
+        with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:
+            try:
+                for number in range(info['frames']):
+                    image = compose_frame(number, target, background, args.frames, layers)
+                    encoder.stdin.write(image.convert('RGB').tobytes())
+            finally:
+                encoder.stdin.close()
+            if encoder.wait() != 0:
+                raise RuntimeError('FFmpeg 영상 인코딩 실패')
+        video.replace(args.output)
+    args.output.with_name(args.output.stem + '_캡션.txt').write_text(caption_text(job), encoding='utf-8')
+    print('compose done', args.output)
+
 
 if __name__ == '__main__':
-    if len(sys.argv) > 4:
-        frame(int(sys.argv[4])).convert('RGB').save(OUTV); sys.exit()
-    wav = OUTV + '.wav'; audio(wav)
-    p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-                          '-i', wav, '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p',
-                          '-c:a', 'aac', '-b:a', '128k', '-shortest', '-movflags', '+faststart', OUTV], stdin=subprocess.PIPE)
-    for f in range(NF): p.stdin.write(frame(f).convert('RGB').tobytes())
-    p.stdin.close(); p.wait(); os.remove(wav)
-    open(OUTV.rsplit('.', 1)[0] + '_캡션.txt', 'w', encoding='utf-8').write(job['caption'])
-    print('compose done', OUTV)
+    main()

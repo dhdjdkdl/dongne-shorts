@@ -1,21 +1,72 @@
-"""작업 파일(job JSON)에 적힌 3D 모델·배경(HDRI)을 내려받는다. 사용: python fetch_assets.py JOB ASSET_DIR"""
-import json, os, sys, urllib.request
-job = json.load(open(sys.argv[1], encoding='utf-8')); D = sys.argv[2]; os.makedirs(D, exist_ok=True)
+"""Fetch the GLB and HDRI declared by a kkuk job."""
+import argparse
+import json
+import shutil
+import struct
+import urllib.request
+from http.client import HTTPException
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 
-def get(url, path):
-    if os.path.exists(path) and os.path.getsize(path) > 10000: return True
-    try:
-        urllib.request.urlretrieve(url, path)
-        ok = os.path.getsize(path) > 10000
-        print(('받음 ' if ok else '너무 작음 ') + url); return ok
-    except Exception as e:
-        print('실패', url, e); return False
 
-if job['model'].get('url'): get(job['model']['url'], f'{D}/model.glb')
-bgj = job['background']; hdr = f'{D}/bg.hdr'
-ok = False
-if bgj.get('polyhaven'):  # Poly Haven(CC0) 4k 원본
-    ok = get(f"https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/{bgj['polyhaven']}_4k.hdr", hdr)
-if not ok and bgj.get('fallback_url'):
-    ok = get(bgj['fallback_url'], hdr)
-if not ok: sys.exit('배경을 받지 못했어요')
+def valid_asset(path, kind):
+    if not path.is_file():
+        return False
+    with path.open('rb') as asset:
+        header = asset.read(12)
+    if kind == 'hdr':
+        return header.startswith((b'#?RADIANCE', b'#?RGBE')) and path.stat().st_size > 1024
+    if len(header) != 12:
+        return False
+    magic, version, size = struct.unpack('<4sII', header)
+    return magic == b'glTF' and version == 2 and size == path.stat().st_size and size > 20
+
+
+def fetch(urls, path, kind):
+    if valid_asset(path, kind):
+        return
+    for url in urls:
+        scratch = None
+        try:
+            with NamedTemporaryFile(dir=path.parent, delete=False) as downloaded:
+                scratch = Path(downloaded.name)
+                with urllib.request.urlopen(url, timeout=45) as response:
+                    shutil.copyfileobj(response, downloaded)
+            if not valid_asset(scratch, kind):
+                raise ValueError(f'올바른 {kind} 파일이 아니에요')
+            scratch.replace(path)
+            print('받음', url)
+            return
+        except (OSError, ValueError, HTTPException) as error:
+            print('실패', url, error)
+        finally:
+            if scratch is not None:
+                scratch.unlink(missing_ok=True)
+    raise SystemExit(f'{path.name} 파일을 받지 못했어요')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('job', type=Path)
+    parser.add_argument('assets', type=Path)
+    args = parser.parse_args()
+    job = json.loads(args.job.read_text(encoding='utf-8'))
+    model, background = job['model'], job['background']
+    for asset in (model, background):
+        if asset.get('license', '').upper().startswith('CC BY') and not asset.get('credit', '').strip():
+            raise SystemExit('CC BY 에셋에는 캡션에 넣을 credit이 필요해요')
+    args.assets.mkdir(parents=True, exist_ok=True)
+
+    if model.get('procedural') != 'airplane':
+        fetch([model['url']] if model.get('url') else [], args.assets / 'model.glb', 'glb')
+
+    urls = []
+    if name := background.get('polyhaven'):
+        urls.append(f'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/{name}_4k.hdr')
+    if fallback := background.get('fallback_url'):
+        urls.append(fallback)
+    fetch(urls, args.assets / 'bg.hdr', 'hdr')
+
+
+if __name__ == '__main__':
+    main()

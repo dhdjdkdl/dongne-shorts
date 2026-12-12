@@ -1,64 +1,183 @@
-"""블렌더 안에서 여객기를 직접 만든다 (외부 모델 없음, 라이선스 걱정 없음).
-기체 앞(기수)이 -Y 를 향하고, 길이 약 38m·날개폭 약 36m."""
-import bpy, math
+"""Original procedural passenger jet. The nose points along -Y."""
+import math
 
-def _mat(name, col, rough=0.3, metal=0.0, coat=0.0):
-    m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']
-    b.inputs['Base Color'].default_value = col + (1,); b.inputs['Roughness'].default_value = rough
-    b.inputs['Metallic'].default_value = metal
-    for k in ('Coat Weight', 'Clearcoat'):
-        if k in b.inputs: b.inputs[k].default_value = coat; break
-    return m
+import bpy
 
-def _smooth(o, lv=2):
-    sd = o.modifiers.new('sd', 'SUBSURF'); sd.levels = sd.render_levels = lv
-    for p in o.data.polygons: p.use_smooth = True
 
-def build(livery=(0.05, 0.18, 0.55)):
-    white = _mat('paint', (0.92, 0.93, 0.95), 0.25, 0.0, 0.6)
-    blue = _mat('livery', livery, 0.3, 0.0, 0.6)
-    grey = _mat('metal', (0.55, 0.57, 0.6), 0.35, 0.8)
-    dark = _mat('window', (0.02, 0.025, 0.03), 0.05)
-    parts = []
-    # 동체: 원통을 늘리고 앞뒤를 좁힌다
-    bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=2.0, depth=30, location=(0, 0, 0), rotation=(math.radians(90), 0, 0))
-    fus = bpy.context.object; fus.data.materials.append(white); parts.append(fus)
-    # 기수 (앞, -Y)
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=2.0, location=(0, -15, -0.1))
-    nose = bpy.context.object; nose.scale = (1, 2.4, 0.97); nose.data.materials.append(white); parts.append(nose)
-    # 꼬리 원뿔 (뒤, +Y, 위로 살짝)
-    bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=2.0, radius2=0.35, depth=9, location=(0, 19.5, 0.8), rotation=(math.radians(-96), 0, 0))
-    tail = bpy.context.object; tail.data.materials.append(white); parts.append(tail)
-    # 조종석 창 + 객실 창 띠
-    bpy.ops.mesh.primitive_cube_add(location=(0, -17.6, 0.75)); cw = bpy.context.object
-    cw.scale = (1.0, 0.9, 0.28); cw.rotation_euler = (math.radians(-28), 0, 0); cw.data.materials.append(dark); parts.append(cw)
-    for sx in (-1, 1):
-        bpy.ops.mesh.primitive_cube_add(location=(sx * 1.97, 0, 0.55)); wb = bpy.context.object
-        wb.scale = (0.05, 13.5, 0.14); wb.data.materials.append(dark); parts.append(wb)
-        bpy.ops.mesh.primitive_cube_add(location=(sx * 1.9, 0, -0.55)); st = bpy.context.object  # 파란 띠
-        st.scale = (0.12, 14.5, 0.22); st.data.materials.append(blue); parts.append(st)
-    # 주날개 (뒤로 젖힌 날개 + 상반각)
-    for sx in (-1, 1):
-        bpy.ops.mesh.primitive_cube_add(location=(sx * 9.5, 2.5, -1.0)); w = bpy.context.object
-        w.scale = (8.5, 2.6, 0.14); w.rotation_euler = (0, sx * math.radians(-6), sx * math.radians(-25))
-        w.data.materials.append(white); parts.append(w)
-        bpy.ops.mesh.primitive_cube_add(location=(sx * 17.6, 6.2, 0.1)); wl = bpy.context.object  # 윙렛
-        wl.scale = (0.1, 0.9, 1.2); wl.rotation_euler = (0, sx * math.radians(-12), 0); wl.data.materials.append(blue); parts.append(wl)
-        # 엔진
-        bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=1.15, depth=4.2, location=(sx * 6.0, -0.6, -2.2), rotation=(math.radians(90), 0, 0))
-        e = bpy.context.object; e.data.materials.append(grey); parts.append(e)
-        bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=0.95, depth=0.2, location=(sx * 6.0, -2.75, -2.2), rotation=(math.radians(90), 0, 0))
-        ei = bpy.context.object; ei.data.materials.append(dark); parts.append(ei)
-        # 수평 꼬리날개
-        bpy.ops.mesh.primitive_cube_add(location=(sx * 4.2, 20.5, 1.3)); h = bpy.context.object
-        h.scale = (3.6, 1.4, 0.1); h.rotation_euler = (0, sx * math.radians(-6), sx * math.radians(-28))
-        h.data.materials.append(white); parts.append(h)
-    # 수직 꼬리날개
-    bpy.ops.mesh.primitive_cube_add(location=(0, 20.8, 4.6)); vf = bpy.context.object
-    vf.scale = (0.12, 2.4, 3.6); vf.rotation_euler = (math.radians(-35), 0, 0); vf.data.materials.append(blue); parts.append(vf)
-    for o in (fus, nose, tail): _smooth(o, 2)
-    for o in parts:
-        if o not in (fus, nose, tail):
-            bv = o.modifiers.new('bv', 'BEVEL'); bv.width = 0.08; bv.segments = 3
-            for p in o.data.polygons: p.use_smooth = True
+# Y position, horizontal radius, vertical radius, vertical center (meters).
+FUSELAGE = [
+    (-19.0, .05, .06, -.22), (-18.85, .42, .37, -.20),
+    (-18.5, .86, .70, -.15), (-17.9, 1.27, 1.02, -.09),
+    (-17.0, 1.58, 1.40, -.02), (-15.8, 1.80, 1.73, .03),
+    (-14.2, 1.91, 1.93, .02), (-11.8, 1.94, 2.02, 0),
+    (8.0, 1.94, 2.02, 0), (12.0, 1.80, 1.79, .10),
+    (15.2, 1.35, 1.37, .37), (17.6, .75, .80, .71),
+    (18.7, .27, .32, .94), (19.0, .13, .16, .98),
+]
+AIRFOIL = [
+    (0, 0), (.06, .47), (.18, .58), (.40, .50), (.70, .29),
+    (1, 0), (.70, -.13), (.40, -.26), (.18, -.28), (.06, -.19),
+]
+
+
+def material(name, color, roughness, metallic=0, coat=0):
+    result = bpy.data.materials.new(name)
+    result.use_nodes = True
+    shader = result.node_tree.nodes.get('Principled BSDF')
+    shader.inputs['Base Color'].default_value = (*color, 1)
+    shader.inputs['Roughness'].default_value = roughness
+    shader.inputs['Metallic'].default_value = metallic
+    shader.inputs['Coat Weight'].default_value = coat
+    return result
+
+
+def mesh_object(name, vertices, faces, materials, smooth=True):
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(vertices, [], faces)
+    mesh.update()
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+    for surface in materials:
+        mesh.materials.append(surface)
+    for face in mesh.polygons:
+        face.use_smooth = smooth
+    return obj
+
+
+def loft(name, sections, materials, *, loop=False, flip=False):
+    """Connect successive equal-sized cross-sections."""
+    count = len(sections[0])
+    spans = len(sections) if loop else len(sections) - 1
+    faces = []
+    for i in range(spans):
+        start = i * count
+        end = ((i + 1) % len(sections)) * count
+        for j in range(count):
+            k = (j + 1) % count
+            faces.append((start + j, end + j, end + k, start + k))
+    if not loop:
+        faces.append(tuple(range(count)))
+        faces.append(tuple(reversed(range(spans * count, (spans + 1) * count))))
+    if flip:
+        faces = [face[::-1] for face in faces]
+    obj = mesh_object(name, [vertex for section in sections for vertex in section], faces, materials)
+    if not loop:
+        for face in list(obj.data.polygons)[-2:]:
+            face.use_smooth = False
+    return obj
+
+
+def ring(y, rx, rz, z, x=0, segments=48):
+    return [
+        (x + rx * math.cos(angle), y, z + rz * math.sin(angle))
+        for angle in (math.tau * i / segments for i in range(segments))
+    ]
+
+
+def skin(y, angle):
+    # Move the glazing a few centimeters outside the shell to keep the surfaces distinct.
+    for front, rear in zip(FUSELAGE, FUSELAGE[1:]):
+        if front[0] <= y <= rear[0]:
+            u = (y - front[0]) / (rear[0] - front[0])
+            rx, rz, z = [a + (b - a) * u for a, b in zip(front[1:], rear[1:])]
+            return ((rx + .026) * math.cos(angle), y, z + (rz + .026) * math.sin(angle))
+    raise ValueError(f'Glazing position {y} is outside the fuselage')
+
+
+def glazing(dark):
+    vertices, faces = [], []
+
+    def panel(y, angle, half_length, half_angle):
+        start = len(vertices)
+        vertices.append(skin(y, angle))
+        for i in range(12):
+            t = math.tau * i / 12
+            vertices.append(skin(y + half_length * math.cos(t), angle + half_angle * math.sin(t)))
+        for i in range(12):
+            faces.append((start, start + i + 1, start + (i + 1) % 12 + 1))
+
+    for angle in (.74, 1.28, math.pi - 1.28, math.pi - .74):
+        panel(-16.7, angle, 1.04, .19)
+    for sign in (1, -1):
+        angle = .22 if sign == 1 else math.pi - .22
+        for y in (-12.8, -11.9, -11.0, -10.1, -9.2, -8.3, -7.4, -6.5, -5.6,
+                  -4.7, -3.8, -2.9, -2.0, 0, .9, 1.8, 2.7, 3.6, 4.5, 5.4, 6.3,
+                  7.2, 8.1, 9.0, 9.9, 10.8):
+            panel(y, angle, .15, .113)
+    return mesh_object('Flight deck and cabin glazing', vertices, faces, [dark])
+
+
+def wing(name, stations, surface, side=1, vertical=False):
+    # Each station gives span, leading edge Y, rise, chord and section thickness.
+    sections = []
+    for span, leading, rise, chord, thickness in stations:
+        section = []
+        for offset, profile in AIRFOIL:
+            y = leading + offset * chord
+            z = rise + profile * thickness
+            section.append((z, y, span) if vertical else (span * side, y, z))
+        sections.append(section)
+    return loft(name, sections, [surface], flip=vertical or side < 0)
+
+
+def build(livery=(.05, .18, .55)):
+    white = material('Pearl paint', (.88, .9, .94), .3, coat=.35)
+    blue = material('Airline paint', livery, .28, coat=.35)
+    alloy = material('Brushed alloy', (.53, .57, .62), .32, .78)
+    dark = material('Tinted glazing', (.022, .038, .054), .2, .25)
+    fan = material('Turbofan blades', (.15, .16, .18), .43, .58)
+    body = loft('Tapered fuselage', [ring(*station) for station in FUSELAGE], [white, blue])
+    for face in list(body.data.polygons)[:-2]:
+        angle = math.tau * (face.index % 48 + .5) / 48
+        if math.sin(angle) < -.48:
+            face.material_index = 1
+    parts = [body, glazing(dark)]
+    for side in (-1, 1):
+        parts.append(wing('Swept main wing', [
+            (1.05, -4.8, -.77, 9.3, 1.18), (4.6, -3.45, -.52, 7.0, .75),
+            (10.5, -.1, -.14, 4.7, .46), (15.9, 3.1, .40, 2.2, .24),
+            (17.1, 4.1, .78, 1.55, .20), (17.6, 4.8, 1.6, 1.18, .15),
+            (17.9, 5.3, 2.18, .56, .088),
+        ], white, side))
+        parts.append(wing('Horizontal stabilizer', [
+            (.35, 11.3, .8, 6.2, .66), (3.5, 13.4, 1.08, 3.65, .35),
+            (6.65, 15.65, 1.52, 1.32, .13),
+        ], white, side))
+        parts.append(wing('Engine pylon', [
+            (-2.08, -3.1, 5.3 * side, 4.15, .41),
+            (-.50, -3.35, 5.3 * side, 3.40, .52),
+        ], alloy, vertical=True))
+
+        x, z = 5.3 * side, -2.42
+        nacelle_profile = [
+            (-4.35, 1.15), (-4.19, 1.34), (-3.86, 1.43), (-2.8, 1.43),
+            (-1.2, 1.31), (.08, 1.02), (.34, .83), (.34, .68),
+            (-.7, .70), (-2.1, .83), (-3.85, 1.01), (-4.24, 1.05),
+        ]
+        nacelle = loft('Hollow nacelle', [ring(y, r, r, z, x) for y, r in nacelle_profile],
+                       [white, alloy, dark], loop=True)
+        for face in nacelle.data.polygons:
+            band = face.index // 48
+            if band in (0, 5, 6, 11):
+                face.material_index = 1
+            elif 7 <= band <= 10:
+                face.material_index = 2
+        parts.append(nacelle)
+        parts.append(loft('Recessed turbine', [ring(-3.63, 1.05, 1.05, z, x),
+                                               ring(-3.50, 1.05, 1.05, z, x)], [dark]))
+        parts.append(loft('Spinner', [ring(-3.99, .06, .06, z, x),
+                                      ring(-3.65, .26, .26, z, x)], [alloy]))
+        vertices, faces = [], []
+        for i in range(18):
+            a = math.tau * i / 18
+            start = len(vertices)
+            for radius, sweep, y in ((.22, 0, -3.72), (.98, .22, -3.68),
+                                     (.96, .34, -3.66), (.22, .18, -3.70)):
+                vertices.append((x + radius * math.cos(a + sweep), y, z + radius * math.sin(a + sweep)))
+            faces.append(tuple(range(start, start + 4)))
+        parts.append(mesh_object('Fan blades', vertices, faces, [fan], smooth=False))
+    parts.append(wing('Swept vertical tail', [
+        (1.0, 9.9, 0, 8.15, .87), (3.3, 12.85, 0, 5.28, .52),
+        (6.45, 15.2, 0, 2.84, .29), (6.8, 15.8, 0, 1.89, .18),
+    ], blue, vertical=True))
     return parts
