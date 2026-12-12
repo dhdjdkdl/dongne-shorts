@@ -1,0 +1,15 @@
+[30 무인 아이스크림 가게는 너무 쉬워서 줄었다?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 30 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 밤 골목의 무인 아이스크림 가게) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Camera on the sidewalk across a narrow Korean residential street at night, looking straight at one small unstaffed ice cream shop with a glass front. Inside, bright white light shows rows of open chest freezers full of colorful ice cream packages and one self-checkout kiosk near the door. No people inside. Neighboring dark shop fronts on both sides. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: exactly one brightly lit unstaffed ice cream shop with chest freezers visible through the glass, nobody inside.
+✅ 확인: 밤 골목에 불 켜진 무인 아이스크림 가게 1곳이 보이고, 안에 냉동고가 있고 사람은 없나요? (간판 글자·로고 없음)
+↻ 틀리면: 밤 골목 맞은편에서 본 무인 아이스크림 가게 1곳으로, 안에 사람 없이 냉동고만 보이게, 글자 없는 간판으로 다시 그려줘
+
+──────────────── 2번 (손님 없는 가게 안 · 할인 스티커 붙은 냉동고) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Eye-level view inside an empty unstaffed ice cream shop in the afternoon. Exactly three (3) open chest freezers in a row, half empty, with a few ice cream packages left, and plain bright red round discount stickers (blank, no numbers) on the freezer glass. Empty aisle, no customers, slightly dim lighting. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: three half-empty freezers with blank red round stickers, no people, quiet and empty feeling.
+✅ 확인: 냉동고 3개가 반쯤 비어 있고, 빨간 동그라미 스티커(숫자 없음)가 붙어 있고, 손님이 없나요?
+↻ 틀리면: 손님 없는 가게 안에 반쯤 빈 냉동고 3개만, 숫자 없는 빨간 동그라미 스티커를 붙여서 다시 그려줘

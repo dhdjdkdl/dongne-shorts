@@ -1,0 +1,15 @@
+[31 두쫀쿠 가게는 늦게 열수록 손해다?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 31 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 진열대 위 두바이 쫀득 쿠키) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Close-up from slightly above of a small dessert shop display counter. Exactly six (6) round chewy cookies covered in cocoa powder sit on a white tray; one cookie in front is cut in half, showing a bright green pistachio and shredded kataifi filling inside. Warm cafe lighting, background softly blurred. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: six cocoa-dusted round cookies on a tray, one cut in half showing green pistachio filling.
+✅ 확인: 쟁반에 코코아 가루 묻은 동그란 쿠키가 6개 있고, 앞의 하나가 반으로 잘려 초록 속이 보이나요?
+↻ 틀리면: 쟁반에 코코아 쿠키를 정확히 6개, 앞의 하나만 반으로 잘라 초록 피스타치오 속이 보이게 다시 그려줘
+
+──────────────── 2번 (문 닫은 작은 디저트 가게) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Camera on the sidewalk, straight-on view of one small closed dessert shop in daytime. Metal roll-down shutter pulled halfway down, empty display shelves visible inside through the lower glass, a blank white paper sheet taped on the glass door. Next-door shops open and normal. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one small shop with a half-closed shutter, empty shelves inside, a blank paper on the door.
+✅ 확인: 셔터가 반쯤 내려간 작은 가게 1곳이고, 안 진열대가 비어 있고, 문에 글자 없는 흰 종이가 붙어 있나요?
+↻ 틀리면: 셔터를 반쯤 내린 작은 디저트 가게 1곳으로, 빈 진열대와 글자 없는 흰 종이만 보이게 다시 그려줘
