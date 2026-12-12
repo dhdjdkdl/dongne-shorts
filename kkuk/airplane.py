@@ -126,11 +126,15 @@ def build(livery=(.05, .18, .55)):
     alloy = material('Brushed alloy', (.53, .57, .62), .32, .78)
     dark = material('Tinted glazing', (.022, .038, .054), .2, .25)
     fan = material('Turbofan blades', (.15, .16, .18), .43, .58)
-    body = loft('Tapered fuselage', [ring(*station) for station in FUSELAGE], [white, blue])
+    belly = material('Belly paint', (.62, .65, .69), .38, coat=.2)
+    body = loft('Tapered fuselage', [ring(*station) for station in FUSELAGE], [white, blue, belly])
     for face in list(body.data.polygons)[:-2]:
         angle = math.tau * (face.index % 48 + .5) / 48
-        if math.sin(angle) < -.48:
-            face.material_index = 1
+        s_ = math.sin(angle)
+        if s_ < -.55:
+            face.material_index = 2          # 연회색 배
+        elif -.16 < s_ < -.02:
+            face.material_index = 1          # 창문 아래 파란 띠
     parts = [body, glazing(dark)]
     for side in (-1, 1):
         parts.append(wing('Swept main wing', [
@@ -180,4 +184,52 @@ def build(livery=(.05, .18, .55)):
         (1.0, 9.9, 0, 8.15, .87), (3.3, 12.85, 0, 5.28, .52),
         (6.45, 15.2, 0, 2.84, .29), (6.8, 15.8, 0, 1.89, .18),
     ], blue, vertical=True))
+    parts += landing_gear(alloy, dark)
+    parts += lights()
+    return parts
+
+
+def _cyl(name, r, depth, loc, rot, mat):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=r, depth=depth, location=loc, rotation=rot)
+    o = bpy.context.object; o.name = name; o.data.materials.append(mat)
+    for f in o.data.polygons: f.use_smooth = True
+    return o
+
+
+def landing_gear(metal, dark):
+    """착륙 중인 여객기처럼 바퀴를 내린다 (앞바퀴 1쌍, 주바퀴 2쌍)."""
+    tyre = material('Tyre', (.02, .02, .022), .8)
+    parts = []
+    # 앞바퀴
+    parts.append(_cyl('Nose strut', .09, 1.9, (0, -14.6, -2.55), (0, 0, 0), metal))
+    for sx in (-.28, .28):
+        parts.append(_cyl('Nose wheel', .42, .26, (sx, -14.6, -3.45), (0, math.radians(90), 0), tyre))
+    # 주바퀴 (날개 뿌리 아래)
+    for side in (-1, 1):
+        x = 2.75 * side
+        parts.append(_cyl('Main strut', .14, 2.4, (x, 1.2, -2.3), (0, 0, 0), metal))
+        for dy in (-.75, .75):
+            for dx in (-.33, .33):
+                parts.append(_cyl('Main wheel', .58, .32, (x + dx, 1.2 + dy, -3.55), (0, math.radians(90), 0), tyre))
+        # 바퀴 덮개 문
+        bpy.ops.mesh.primitive_cube_add(location=(x + .55 * side, 1.2, -2.2)); d = bpy.context.object
+        d.scale = (.03, 1.1, .7); d.data.materials.append(dark); parts.append(d)
+    return parts
+
+
+def _lamp(name, loc, color, strength, r):
+    m = material(name, color, .2)
+    sh = m.node_tree.nodes.get('Principled BSDF')
+    sh.inputs['Emission Color'].default_value = (*color, 1); sh.inputs['Emission Strength'].default_value = strength
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=loc); o = bpy.context.object
+    o.name = name; o.data.materials.append(m)
+    return o
+
+
+def lights():
+    """착륙등(앞으로 밝게), 왼쪽 빨강·오른쪽 초록 항법등."""
+    parts = [_lamp('Landing light', (side * 3.4, -4.4, -.85), (1, .97, .9), 60, .22) for side in (-1, 1)]
+    parts.append(_lamp('Taxi light', (0, -14.4, -1.75), (1, .97, .9), 40, .14))
+    parts.append(_lamp('Nav light red', (-17.9, 5.0, 2.25), (1, .08, .05), 30, .12))
+    parts.append(_lamp('Nav light green', (17.9, 5.0, 2.25), (.1, 1, .25), 30, .12))
     return parts
