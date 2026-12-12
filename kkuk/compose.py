@@ -1,4 +1,4 @@
-"""장면 이미지 + 손그림 윤곽선 + 문구 + ms 판정 + 효과음 → mp4.
+"""장면 이미지 + 손그림 윤곽선 + 문구 + 판정 글자 + 효과음 → mp4.
 사용: python compose.py JOB FRAME_DIR OUT.mp4 [미리보기프레임]"""
 import json, math, os, random, subprocess, sys, wave
 import cv2, numpy as np
@@ -37,14 +37,14 @@ TXT = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(TXT)
 ctext(d, 200, T['top'], BH(92), WHITE, 7)
 ctext(d, 315, T['sub'], BH(64), (255, 225, 70), 6)
 
-def grade_layer(f):
+def grade_layer(f):  # 숫자 없이 판정 글자만
     L = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
-    ms = round((f - TF) * 1000 / FPS)
-    if f == TF: label, col, s = T['perfect'], PINK, '0ms'
-    elif f < TF: label, col, s = T['early'], (255, 170, 60), f'{ms}ms'
-    else: label, col, s = T['late'], (255, 90, 80), f'+{ms}ms'
-    d.rounded_rectangle([170, 1330, W - 170, 1590], 36, fill=(15, 15, 20, 200))
-    ctext(d, 1350, label, BH(64), col); ctext(d, 1428, s, BH(120), WHITE)
+    if f == TF: label, col = T['perfect'], PINK
+    elif f < TF: label, col = T['early'], (255, 170, 60)
+    else: label, col = T['late'], (255, 90, 80)
+    f_ = BH(96 if f == TF else 76); w = d.textlength(label, font=f_)
+    d.rounded_rectangle([(W - w) / 2 - 50, 1380, (W + w) / 2 + 50, 1530], 36, fill=(15, 15, 20, 200))
+    bb = f_.getbbox(label); ctext(d, 1455 - (bb[1] + bb[3]) / 2, label, f_, col)
     return L
 
 def frame(f):

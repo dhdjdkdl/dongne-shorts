@@ -34,11 +34,15 @@ bpy.ops.object.camera_add(location=CAM); cam = bpy.context.object; sc.camera = c
 cam.rotation_euler = Euler((math.radians(97), 0, 0)); cam.data.lens = 22
 cam.data.sensor_fit = 'VERTICAL'; cam.data.sensor_height = 36; cam.data.clip_end = 5000
 
-bpy.ops.import_scene.gltf(filepath=f'{D}/model.glb')
-drop = job['model'].get('remove_parts', [])
-for o in list(bpy.context.selected_objects):
-    if o.type != 'MESH' or any(k in o.name for k in drop):
-        bpy.data.objects.remove(o, do_unlink=True)
+if job['model'].get('procedural') == 'airplane':   # 블렌더에서 직접 만든 여객기
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import airplane; airplane.build(tuple(job['model'].get('livery', (0.05, 0.18, 0.55))))
+else:
+    bpy.ops.import_scene.gltf(filepath=f'{D}/model.glb')
+    drop = job['model'].get('remove_parts', [])
+    for o in list(bpy.context.selected_objects):
+        if o.type != 'MESH' or any(k in o.name for k in drop):
+            bpy.data.objects.remove(o, do_unlink=True)
 objs = [o for o in sc.objects if o.type == 'MESH']
 mins = Vector((1e9,) * 3); maxs = Vector((-1e9,) * 3)
 for o in objs:
@@ -49,8 +53,8 @@ bpy.ops.object.empty_add(location=(0, 0, 0)); root = bpy.context.object
 for o in objs:
     if o.parent is None:
         o.parent = root; o.location -= center
-s = job['model'].get('length_m', 4.3) / max(size.x, size.y); root.scale = (s, s, s)
-base_yaw = 0.0 if size.y >= size.x else math.radians(90)
+s = job['model'].get('length_m', 4.3) / (size.y if job['model'].get('procedural') else max(size.x, size.y)); root.scale = (s, s, s)
+base_yaw = 0.0 if (job['model'].get('procedural') or size.y >= size.x) else math.radians(90)
 
 if not os.path.exists(f'{OUT}/bg.png'):   # 배경만 한 장
     for o in objs: o.hide_render = True
@@ -62,6 +66,7 @@ for F in range(A, B):
     u = u_of(F); p = f'{OUT}/obj_{F:03d}.png'
     if not (0 <= u <= 1) or os.path.exists(p): continue
     root.location = pos(u)
-    root.rotation_euler = Euler((math.radians(-12 + 20 * u), math.radians(8 * math.sin(u * 5)), base_yaw + math.radians(20 - 70 * u)))
+    rp = mo.get('rotation', {'pitch': [-12, 8], 'roll': 8, 'yaw': [20, -50]})
+    root.rotation_euler = Euler((math.radians(rp['pitch'][0] + (rp['pitch'][1] - rp['pitch'][0]) * u), math.radians(rp['roll'] * math.sin(u * 5)), base_yaw + math.radians(rp['yaw'][0] + (rp['yaw'][1] - rp['yaw'][0]) * u)))
     sc.render.filepath = p; bpy.ops.render.render(write_still=True)
 print('scene done')

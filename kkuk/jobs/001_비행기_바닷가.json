@@ -1,0 +1,53 @@
+{
+  "id": "001",
+  "title": "비행기가 선에 딱 들어올 때",
+  "model": {
+    "procedural": "airplane",
+    "livery": [
+      0.05,
+      0.18,
+      0.55
+    ],
+    "length_m": 38
+  },
+  "background": {
+    "polyhaven": "blouberg_sunrise_2",
+    "fallback_url": "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/equirectangular/blouberg_sunrise_2_1k.hdr",
+    "rotation_deg": 180
+  },
+  "motion": {
+    "duration_s": 4.5,
+    "start_s": 0.0,
+    "pass_s": 3.8,
+    "from": [
+      -10,
+      330,
+      40
+    ],
+    "to": [
+      0,
+      -20,
+      14
+    ],
+    "target_distance_m": 55.0,
+    "rotation": {
+      "pitch": [
+        -6,
+        2
+      ],
+      "roll": 4,
+      "yaw": [
+        3,
+        -3
+      ]
+    }
+  },
+  "text": {
+    "top": "상위 1%만 멈출 수 있다",
+    "sub": "비행기가 선에 딱 들어올 때 화면 꾹",
+    "early": "아깝다! 너무 빨랐어",
+    "perfect": "PERFECT!",
+    "late": "늦었어!"
+  },
+  "caption": "상위 1%만 멈출 수 있다 ✈️\n비행기가 빨간 선에 딱 들어올 때 화면을 꾹 눌러 보세요.\n성공하면 댓글에 \"꾹\" 남기기!\n\n#반사신경 #타이밍게임 #멈춰챌린지 #반사신경테스트 #pausechallenge\n\n배경: Poly Haven (CC0)"
+}

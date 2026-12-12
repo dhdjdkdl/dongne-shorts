@@ -11,7 +11,7 @@ def get(url, path):
     except Exception as e:
         print('실패', url, e); return False
 
-get(job['model']['url'], f'{D}/model.glb')
+if job['model'].get('url'): get(job['model']['url'], f'{D}/model.glb')
 bgj = job['background']; hdr = f'{D}/bg.hdr'
 ok = False
 if bgj.get('polyhaven'):  # Poly Haven(CC0) 4k 원본
