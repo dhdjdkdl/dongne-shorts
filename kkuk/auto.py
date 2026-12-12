@@ -153,9 +153,8 @@ def upload(job_path, video):
         if tok.startswith('IG'):
             me = meta._get(f'{meta.IG}/me', fields='user_id,username', access_token=tok); base, uid = meta.IG, me['user_id']
         else:
-            uid = os.environ.get('KKUK_IG_USER_ID', '').strip()
-            if not uid: raise RuntimeError('EAA 토큰이면 KKUK_IG_USER_ID 도 필요해요')
-            base, me = meta.FB, {'username': ''}
+            uid = os.environ.get('KKUK_IG_USER_ID', '').strip() or '17841464632073897'   # mister.airplane (공개 id)
+            base, me = meta.FB, {'username': 'mister.airplane'}
         c = meta._post(f'{base}/{uid}/media', media_type='REELS', video_url=url, caption=caption_for_ig(job['caption']),
                        share_to_feed='true', access_token=tok)['id']
         meta._wait(f'{base}/{c}', tok, 'status_code', ('FINISHED',), ('ERROR', 'EXPIRED'))
