@@ -162,14 +162,14 @@ def upload(job_path, video):
         try: link = meta._get(f'{base}/{mid}', fields='permalink', access_token=tok)['permalink']
         except Exception: link = f'https://www.instagram.com/{me.get("username", "")}/'
     except Exception as e:
-        telegram(f'⚠️ 꾹멈춰 {job["id"]} 인스타 업로드 실패: {repr(e)[:300]}')
+        telegram(f'⚠️ Mr. Airplane {job["id"]} 인스타 업로드 실패: {repr(e)[:300]}')
         raise
     finally:
         meta.unhost(asset)
     s = load_state()
     s['posts'].append({'id': job['id'], 'bg': job['background'].get('polyhaven'), 'link': link, 'at': time.strftime('%Y-%m-%d %H:%M')})
     save_state(s)
-    telegram(f'🟥 꾹멈춰 {job["id"]} 인스타 릴스 올림\n{link}')
+    telegram(f'✈️ Mr. Airplane {job["id"]} 인스타 릴스 올림\n{link}')
 
 
 if __name__ == '__main__':
