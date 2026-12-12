@@ -18,22 +18,32 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: "3.11"
+      - name: 작업 파일 확인
+        env:
+          REQUESTED_JOB: ${{ inputs.job }}
+        run: |
+          if [[ "$REQUESTED_JOB" != *.json || "$REQUESTED_JOB" == */* || "$REQUESTED_JOB" == *$'\n'* || "$REQUESTED_JOB" == *$'\r'* || ! -f "kkuk/jobs/$REQUESTED_JOB" ]]; then
+            echo 'kkuk/jobs 안에 있는 JSON 파일 이름을 입력하세요.' >&2
+            exit 1
+          fi
+          printf 'KKUK_JOB=kkuk/jobs/%s\n' "$REQUESTED_JOB" >> "$GITHUB_ENV"
       - name: 준비물 설치 (블렌더 bpy, 영상 도구)
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q ffmpeg libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
-          pip install -q bpy pillow numpy opencv-python-headless
+          python -m pip install -q bpy==4.5.16 pillow numpy opencv-python-headless
       - name: 3D 모델·배경 내려받기
-        run: python kkuk/fetch_assets.py "kkuk/jobs/${{ inputs.job }}" assets
+        run: python kkuk/fetch_assets.py "$KKUK_JOB" assets
       - name: 장면 렌더링 (블렌더)
-        run: python kkuk/scene.py "kkuk/jobs/${{ inputs.job }}" assets frames
+        run: python kkuk/scene.py "$KKUK_JOB" assets frames
       - name: 윤곽선·문구·판정·소리 합치기
         run: |
           mkdir -p out
-          name=$(basename "${{ inputs.job }}" .json)
-          python kkuk/compose.py "kkuk/jobs/${{ inputs.job }}" frames "out/꾹멈춰_${name}.mp4"
+          name=$(basename -- "$KKUK_JOB" .json)
+          python kkuk/compose.py "$KKUK_JOB" frames "out/꾹멈춰_${name}.mp4"
       - uses: actions/upload-artifact@v4
         with:
           name: kkuk-video
           path: out/
+          if-no-files-found: error
