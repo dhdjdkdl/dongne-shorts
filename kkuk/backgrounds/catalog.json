@@ -9,8 +9,8 @@
     }
   ],
   "real_city": [
-    {"png": "seoul.png", "label": "Seoul, South Korea", "source": "AI-generated", "sky_bottom": 0.53, "flag": "south-korea.png"},
-    {"png": "new-york.png", "label": "New York City, USA", "source": "AI-generated", "sky_bottom": 0.595, "flag": "united-states.png"}
+    {"png": "seoul.png", "label": "Seoul, South Korea", "source": "AI-generated", "sky_bottom": 0.53},
+    {"png": "new-york.png", "label": "New York City, USA", "source": "AI-generated", "sky_bottom": 0.595}
   ],
   "sky": [
     {

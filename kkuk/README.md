@@ -28,8 +28,6 @@ CC BY 에셋에는 해당 `model` 또는 `background` 안에 `license`와 `credi
 
 개별 작업은 `background.png`에 배경 파일 이름을 지정할 수 있다. 자동 제작과 수동 작업 모두 등록된 PNG의 `sky_bottom`과 `lighting`을 기본값으로 쓴다. PNG 배경에서 비행기의 착륙장치는 기본적으로 접힌다. 활주로 착륙 장면을 만들 때는 개별 작업에서 `model.gear_down`을 `true`로 설정하고, 경로를 활주로 방향에 맞춘다.
 
-`real_city`에 등록한 배경에 `flag`가 있으면 `kkuk/flags/`에서 해당 PNG를 불러와 상단 제목 오른쪽에 고정한다. 서울과 뉴욕 플래그는 Apple iOS 26.4 이모지다. [태극기 출처](https://emojipedia.org/apple/ios-26.4/flag-south-korea) · [성조기 출처](https://emojipedia.org/apple/ios-26.4/flag-united-states)
-
 ## 비행기 모델
 
 `kkuk/aircraft.json`에 쌍발 여객기, 후방 엔진 지역 제트기, 쌍발 터보프롭, 4발 대형 화물기, 민간 고속 델타 제트기가 등록돼 있다. 자동 제작은 최근 사용한 기체를 제외하고 사용 횟수가 적은 기체를 고른다. 기체마다 전용 도색과 정답 거리, 접근 높이를 적용하며, 터보프롭은 영상에서 프로펠러가 회전한다.
