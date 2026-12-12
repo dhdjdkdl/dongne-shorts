@@ -124,7 +124,8 @@
    "since": 1796932361.1071458,
    "done_at": "2026-12-12 02:13",
    "instagram": "https://www.instagram.com/reel/Dg1NILAwF20/",
-   "threads": "https://www.threads.com/@town.econ/post/Dg1NOyFu4_p"
+   "threads": "https://www.threads.com/@town.econ/post/Dg1NOyFu4_p",
+   "youtube": "vJ6CSbqhEb0"
   },
   "27": {
    "announced": true,
@@ -132,7 +133,8 @@
    "since": 1796932362.1345985,
    "done_at": "2026-12-12 05:06",
    "instagram": "https://www.instagram.com/reel/Dg1g-jWxyKF/",
-   "threads": "https://www.threads.com/@town.econ/post/Dg1hGyVK9uA"
+   "threads": "https://www.threads.com/@town.econ/post/Dg1hGyVK9uA",
+   "youtube": "2K-5M2FpoCs"
   },
   "28": {
    "announced": true,
@@ -152,6 +154,6 @@
  "notify": -1006054717788,
  "yt_backlog_day": {
   "date": "2026-12-12",
-  "n": 0
+  "n": 2
  }
 }
