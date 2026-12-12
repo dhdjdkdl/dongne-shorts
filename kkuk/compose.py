@@ -74,10 +74,13 @@ def overlays(text, target_image):
         ('perfect', (255, 79, 139), 96),
         ('late', (255, 90, 80), 76),
     ):
+        label = text['perfect'] if verdict == 'perfect' else text.get(verdict)
+        if not label:
+            results[verdict] = base
+            continue
         layer = Image.new('RGBA', (W, H))
         draw = ImageDraw.Draw(layer)
         face = font(size)
-        label = text[verdict]
         width = draw.textlength(label, font=face)
         draw.rounded_rectangle([(W - width) / 2 - 50, 1380, (W + width) / 2 + 50, 1530],
                                radius=36, fill=(15, 15, 20, 200))

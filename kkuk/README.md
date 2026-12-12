@@ -5,7 +5,7 @@
 
 - 작업 파일: `kkuk/jobs/<번호>_<내용>.json` — 3D 모델 주소, 배경(Poly Haven HDRI 이름), 움직임, 화면 문구, 캡션
 - 실행: Actions 탭 → `kkuk (꾹멈춰 3D 영상)` → Run workflow → 작업 파일 이름 입력 → 끝나면 실행 결과의 Artifacts 에서 mp4·캡션 받기
-- 판정: 멈춘 화면에 "아깝다! 너무 빨랐어 / PERFECT! / 늦었어!" 글자만 (숫자 없음)
+- 판정: 비행기 작업은 정답 한 프레임에만 `PERFECT!`를 표시한다. 다른 작업에서도 `text.early`와 `text.late`를 생략하면 정답 프레임에만 판정 문구가 나온다.
 - 순서: `fetch_assets.py`(모델·배경 받기) → `scene.py`(블렌더로 배경 한 장과 물체 프레임 계산) → `compose.py`(윤곽선·문구·판정·효과음 → MP4와 캡션)
 - 출력은 1080×1920, 30fps. 배경은 원래 해상도로 한 번 계산하고, 화면에 보이는 물체 영역만 기본 67% 해상도와 최대 10샘플로 계산한다. 무료 CPU 러너 기준 한 편 15분 이내가 목표이며 실제 시간은 모델과 화면 점유율에 따라 달라진다.
 - 출처: 직접 만든 여객기 메시(`airplane.py`) / Poly Haven의 Blouberg Sunrise 2 (CC0) / Black Han Sans·Jua (OFL)
