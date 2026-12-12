@@ -1,6 +1,7 @@
 {
-  "narrowbody": {"label": "쌍발 여객기", "length_m": 38, "target_distance_m": 62},
-  "regional": {"label": "후방 엔진 지역 제트기", "length_m": 32, "target_distance_m": 46},
-  "turboprop": {"label": "쌍발 터보프롭", "length_m": 27.6, "target_distance_m": 48},
-  "cargo": {"label": "4발 대형 화물기", "length_m": 66.8, "target_distance_m": 114}
+  "narrowbody": {"label": "쌍발 여객기", "length_m": 38, "target_distance_m": 62, "livery": [0.03, 0.13, 0.72]},
+  "regional": {"label": "후방 엔진 지역 제트기", "length_m": 32, "target_distance_m": 46, "livery": [0.77, 0.025, 0.045]},
+  "turboprop": {"label": "쌍발 터보프롭", "length_m": 27.6, "target_distance_m": 48, "livery": [0.02, 0.34, 0.19]},
+  "cargo": {"label": "4발 대형 화물기", "length_m": 66.8, "target_distance_m": 114, "livery": [0.98, 0.28, 0.025]},
+  "delta": {"label": "민간 고속 델타 제트기", "length_m": 24.6, "target_distance_m": 32, "livery": [0.19, 0.055, 0.58]}
 }

@@ -67,32 +67,37 @@ def loft(name, sections, materials, *, loop=False, flip=False):
     return obj
 
 
-def ring(y, rx, rz, z, x=0, segments=48):
+def rounded(value, exponent):
+    return math.copysign(abs(value) ** exponent, value)
+
+
+def ring(y, rx, rz, z, x=0, segments=48, *, exponent=1):
     return [
-        (x + rx * math.cos(angle), y, z + rz * math.sin(angle))
+        (x + rx * rounded(math.cos(angle), exponent), y, z + rz * rounded(math.sin(angle), exponent))
         for angle in (math.tau * i / segments for i in range(segments))
     ]
 
 
-def skin(y, angle, profile):
+def skin(y, angle, profile, exponent):
     # Move the glazing a few centimeters outside the shell to keep the surfaces distinct.
     for front, rear in zip(profile, profile[1:]):
         if front[0] <= y <= rear[0]:
             u = (y - front[0]) / (rear[0] - front[0])
             rx, rz, z = [a + (b - a) * u for a, b in zip(front[1:], rear[1:])]
-            return ((rx + .026) * math.cos(angle), y, z + (rz + .026) * math.sin(angle))
+            return ((rx + .026) * rounded(math.cos(angle), exponent), y,
+                    z + (rz + .026) * rounded(math.sin(angle), exponent))
     raise ValueError(f'Glazing position {y} is outside the fuselage')
 
 
-def glazing(dark, profile=FUSELAGE, *, cockpit_y=-16.7, cockpit_length=1.04, cabin=None):
+def glazing(dark, profile=FUSELAGE, *, cockpit_y=-16.7, cockpit_length=1.04, cabin=None, exponent=1):
     vertices, faces = [], []
 
     def panel(y, angle, half_length, half_angle):
         start = len(vertices)
-        vertices.append(skin(y, angle, profile))
+        vertices.append(skin(y, angle, profile, exponent))
         for i in range(12):
             t = math.tau * i / 12
-            vertices.append(skin(y + half_length * math.cos(t), angle + half_angle * math.sin(t), profile))
+            vertices.append(skin(y + half_length * math.cos(t), angle + half_angle * math.sin(t), profile, exponent))
         for i in range(12):
             faces.append((start, start + i + 1, start + (i + 1) % 12 + 1))
 
@@ -109,7 +114,7 @@ def glazing(dark, profile=FUSELAGE, *, cockpit_y=-16.7, cockpit_length=1.04, cab
     return mesh_object('Flight deck and cabin glazing', vertices, faces, [dark])
 
 
-def wing(name, stations, surface, side=1, vertical=False):
+def wing(name, stations, surface, side=1, vertical=False, *, tip_surface=None):
     # Each station gives span, leading edge Y, rise, chord and section thickness.
     sections = []
     for span, leading, rise, chord, thickness in stations:
@@ -119,7 +124,13 @@ def wing(name, stations, surface, side=1, vertical=False):
             z = rise + profile * thickness
             section.append((z, y, span) if vertical else (span * side, y, z))
         sections.append(section)
-    return loft(name, sections, [surface], flip=vertical or side < 0)
+    obj = loft(name, sections, [surface], flip=vertical or side < 0)
+    if tip_surface is not None:
+        obj.data.materials.append(tip_surface)
+        for face in list(obj.data.polygons)[-len(AIRFOIL)-2:-2]:
+            face.material_index = 1
+        obj.data.polygons[-1].material_index = 1
+    return obj
 
 
 def turbofan(x, z, white, alloy, dark, fan, *, offset_y=0, scale=1):

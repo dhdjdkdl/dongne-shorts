@@ -17,10 +17,6 @@ STATE = HERE / 'state.json'
 TOK_FILE = HERE / 'ig_token.enc'
 CATALOG = HERE / 'backgrounds' / 'catalog.json'
 AIRCRAFT = HERE / 'aircraft.json'
-LIVERIES = [  # 꼬리·띠 색
-    [0.05, 0.18, 0.55], [0.75, 0.05, 0.08], [0.02, 0.45, 0.30], [0.95, 0.45, 0.02],
-    [0.35, 0.10, 0.55], [0.02, 0.55, 0.75], [0.10, 0.10, 0.12], [0.85, 0.65, 0.05],
-]
 HOOKS = ['상위 1%만 멈출 수 있다 ✈️', '한 번에 멈추면 진짜 고수 ✈️', '이거 멈추는 사람 거의 없음 ✈️',
          '몇 번 만에 성공했어? ✈️', '눈 깜빡이면 놓친다 ✈️']
 TAGS = '#반사신경 #타이밍게임 #멈춰챌린지 #반사신경테스트 #pausechallenge'
@@ -72,7 +68,7 @@ def new_job():
     job = {
         'id': f'{n:03d}',
         'title': '비행기가 선에 딱 들어올 때',
-        'model': {'procedural': 'airplane', 'variant': variant, 'livery': random.choice(LIVERIES),
+        'model': {'procedural': 'airplane', 'variant': variant, 'livery': aircraft['livery'],
                   'length_m': aircraft['length_m'], 'gear_down': False},
         'background': background,
         'motion': {
