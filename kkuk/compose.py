@@ -10,10 +10,13 @@ from tempfile import TemporaryDirectory
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 
-FONTS = Path(__file__).resolve().parent / 'fonts'
+HERE = Path(__file__).resolve().parent
+FONTS = HERE / 'fonts'
+FLAGS = HERE / 'flags'
+CATALOG = HERE / 'backgrounds' / 'catalog.json'
 W, H = 1080, 1920
 INK, WHITE, RED = (20, 18, 24), (255, 255, 255), (235, 30, 40)
 
@@ -26,6 +29,54 @@ def centered_text(draw, y, text, face, color, stroke=0):
     width = draw.textlength(text, font=face)
     draw.text(((W - width) / 2, y), text, font=face, fill=color,
               stroke_width=stroke, stroke_fill=INK)
+
+
+def fitting_font(text, size, available_width):
+    face = font(size)
+    width = face.getlength(text)
+    if width <= available_width:
+        return face
+    return font(max(1, math.floor(size * available_width / width)))
+
+
+def city_flag(background):
+    if not (png := background.get('png')):
+        return None
+    catalog = json.loads(CATALOG.read_text(encoding='utf-8'))
+    name = next((entry.get('flag') for entry in catalog.get('real_city', []) if entry['png'] == png), None)
+    if not name:
+        return None
+    path = FLAGS / name
+    if Path(name).name != name or path.suffix.lower() != '.png' or not path.is_file():
+        raise ValueError(f'등록한 국기 PNG를 kkuk/flags에서 찾을 수 없어요: {name}')
+    return path
+
+
+def draw_challenge_text(base, text, flag_path):
+    draw = ImageDraw.Draw(base)
+    if headline := text.get('top'):
+        flag_space = 112 if flag_path else 0
+        face = fitting_font(headline, 88, W - 96 - flag_space)
+        width = round(draw.textlength(headline, font=face))
+        left = (W - width - flag_space) // 2
+        draw.text((left, 200), headline, font=face, fill=WHITE, stroke_width=7, stroke_fill=INK)
+        if flag_path:
+            with Image.open(flag_path) as source:
+                flag = source.convert('RGBA')
+            flag = flag.crop(flag.getbbox())
+            flag = flag.resize((94, round(94 * flag.height / flag.width)), Image.Resampling.LANCZOS)
+            _, top, _, bottom = face.getbbox(headline)
+            flag_left = left + width + 18
+            flag_top = 200 + round((top + bottom - flag.height) / 2)
+            mask = Image.new('L', base.size)
+            mask.paste(flag.getchannel('A'), (flag_left, flag_top + 5))
+            shadow = Image.new('RGBA', base.size, (17, 30, 49, 0))
+            shadow.putalpha(mask.filter(ImageFilter.GaussianBlur(9)).point(lambda value: round(value * .32)))
+            base.alpha_composite(shadow)
+            base.alpha_composite(flag, (flag_left, flag_top))
+    if instruction := text.get('sub'):
+        face = fitting_font(instruction, 54, W - 96)
+        centered_text(draw, 307, instruction, face, (255, 225, 70), 5)
 
 
 def foreground(path):
@@ -62,9 +113,10 @@ def outline_layer(path):
     return layer
 
 
-def overlays(text, target_image):
-    """화면 문구는 없이 빨간 윤곽선만. 딱 맞는 프레임에만 PERFECT! 를 띄운다."""
+def overlays(text, target_image, *, flag_path=None):
+    """Keep the challenge text fixed and show the verdict only on the target frame."""
     base = outline_layer(target_image)
+    draw_challenge_text(base, text, flag_path)
     results = {'early': base, 'late': base}
     layer = Image.new('RGBA', (W, H))
     draw = ImageDraw.Draw(layer)
@@ -128,7 +180,7 @@ def main():
     target = info['target_frame']
     with Image.open(args.frames / 'bg.png') as image:
         background = image.convert('RGBA')
-    layers = overlays(job['text'], args.frames / f'obj_{target:03d}.png')
+    layers = overlays(job['text'], args.frames / f'obj_{target:03d}.png', flag_path=city_flag(job['background']))
     if args.preview_frame is not None:
         compose_frame(args.preview_frame, target, background, args.frames, layers).convert('RGB').save(args.output)
         return

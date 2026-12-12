@@ -18,9 +18,15 @@ STATE = HERE / 'state.json'
 TOK_FILE = HERE / 'ig_token.enc'
 CATALOG = HERE / 'backgrounds' / 'catalog.json'
 AIRCRAFT = HERE / 'aircraft.json'
-HOOKS = ['상위 1%만 멈출 수 있다 ✈️', '한 번에 멈추면 진짜 고수 ✈️', '이거 멈추는 사람 거의 없음 ✈️',
-         '몇 번 만에 성공했어? ✈️', '눈 깜빡이면 놓친다 ✈️']
-TAGS = '#반사신경 #타이밍게임 #멈춰챌린지 #반사신경테스트 #pausechallenge'
+CHALLENGE_TEXT = {
+    'top': 'STOP THAT PLANE!',
+    'sub': 'Tap when it fits the red outline',
+    'perfect': 'PERFECT!',
+}
+HOOKS = ['Can you stop it on the first try? ✈️', 'How many tries will it take? ✈️',
+         'Can you catch the perfect frame? ✈️', 'How good is your timing? ✈️',
+         'One plane, one perfect frame. ✈️']
+TAGS = '#PauseChallenge #TimingChallenge #ReflexTest #Aviation'
 
 
 def load_state():
@@ -75,7 +81,7 @@ def new_job():
     n = s['next']
     job = {
         'id': f'{n:03d}',
-        'title': '비행기가 선에 딱 들어올 때',
+        'title': CHALLENGE_TEXT['top'],
         'model': {'procedural': 'airplane', 'variant': variant, 'livery': aircraft['livery'],
                   'length_m': aircraft['length_m'], 'gear_down': False},
         'background': background,
@@ -86,9 +92,9 @@ def new_job():
             'rotation': {'pitch': [0, 2], 'roll': left * random.randint(6, 10),
                          'yaw': [-left * (approach - 2), -left * approach]},
         },
-        'text': {'perfect': 'PERFECT!'},
-        'caption': f'{random.choice(HOOKS)}\n비행기가 빨간 선에 딱 들어올 때 화면을 꾹 눌러 보세요.\n'
-                   f'성공하면 댓글에 "꾹" 남기기!\n\n{TAGS}\n\n배경: {credit}',
+        'text': CHALLENGE_TEXT,
+        'caption': f'{random.choice(HOOKS)}\nTap when the plane fits the red outline.\n'
+                   f'Got it? Comment "PERFECT!"\n\n{TAGS}\n\nBackground: {credit}',
     }
     path = HERE / 'jobs' / f'{n:03d}_비행기_{Path(background["png"]).stem}.json'
     with path.open('x', encoding='utf-8') as output:

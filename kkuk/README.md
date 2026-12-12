@@ -11,7 +11,7 @@
 
 - 작업 파일: `kkuk/jobs/<번호>_<내용>.json` — 3D 모델, 배경, 움직임, 화면 문구, 캡션
 - 실행: Actions 탭 → `kkuk (꾹멈춰 3D 영상)` → Run workflow → 작업 파일 이름 입력 → 끝나면 실행 결과의 Artifacts 에서 mp4·캡션 받기
-- 판정: 정답 한 프레임에만 `PERFECT!`를 표시한다.
+- 상단에는 `STOP THAT PLANE!`과 `Tap when it fits the red outline`을 고정한다. 개별 작업은 `text.top`과 `text.sub`에서 문구를 바꿀 수 있다. 판정은 정답 한 프레임에만 `PERFECT!`를 표시한다. 자동으로 만드는 작업의 캡션과 해시태그도 영어로 쓴다.
 - 순서: `fetch_assets.py`(모델·배경 받기) → `scene.py`(블렌더로 배경 한 장과 물체 프레임 계산) → `compose.py`(윤곽선·문구·판정·효과음 → MP4와 캡션)
 - 출력은 1080×1920, 30fps. 배경은 원래 해상도로 한 번 계산하고, 화면에 보이는 물체 영역만 기본 67% 해상도와 최대 10샘플로 계산한다. 무료 CPU 러너 기준 한 편 15분 이내가 목표이며 실제 시간은 모델과 화면 점유율에 따라 달라진다.
 - 출처: 직접 만든 여객기 메시(`airplane.py`) / Poly Haven의 Blouberg Sunrise 2 (CC0) / Black Han Sans·Jua (OFL)
@@ -27,6 +27,8 @@ CC BY 에셋에는 해당 `model` 또는 `background` 안에 `license`와 `credi
 배경을 추가할 때는 비행기와 문구가 없는 세로 PNG를 `kkuk/backgrounds/`에 넣고 `catalog.json`에 파일 이름, 표시 이름, 출처를 등록한다. 자동 제작에 쓰려면 기체의 `backgrounds` 목록에도 파일 이름을 추가한다. `sky_bottom`은 화면 위에서부터 방해물 없는 하늘이 끝나는 비율이다. 정답 프레임의 기체와 윤곽선에 화면 가장자리와 스카이라인 위 여백이 있어야 렌더링이 시작된다.
 
 개별 작업은 `background.png`에 배경 파일 이름을 지정할 수 있다. 도시 상공과 구름 위 장면은 `model.gear_down`을 `false`로 설정한다. 활주로 착륙 장면을 만들 때는 개별 작업에서 `model.gear_down`을 `true`로 설정하고, 경로를 활주로 방향에 맞춘다.
+
+`real_city`에 등록한 배경에 `flag`가 있으면 `kkuk/flags/`에서 해당 PNG를 불러와 상단 제목 오른쪽에 고정한다. 서울과 뉴욕 플래그는 Apple iOS 26.4 이모지다. [태극기 출처](https://emojipedia.org/apple/ios-26.4/flag-south-korea) · [성조기 출처](https://emojipedia.org/apple/ios-26.4/flag-united-states)
 
 ## 비행기 모델
 

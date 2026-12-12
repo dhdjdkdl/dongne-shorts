@@ -1,13 +1,13 @@
 {
   "fictional_city": [
-    {"png": "fictional-city.png", "label": "가상 도시 상공", "source": "AI 생성", "sky_bottom": 0.575}
+    {"png": "fictional-city.png", "label": "Fictional city", "source": "AI-generated", "sky_bottom": 0.575}
   ],
   "real_city": [
-    {"png": "seoul.png", "label": "서울 한강 상공", "source": "AI 생성", "sky_bottom": 0.53},
-    {"png": "new-york.png", "label": "뉴욕 맨해튼 상공", "source": "AI 생성", "sky_bottom": 0.595}
+    {"png": "seoul.png", "label": "Seoul, South Korea", "source": "AI-generated", "sky_bottom": 0.53, "flag": "south-korea.png"},
+    {"png": "new-york.png", "label": "New York City, USA", "source": "AI-generated", "sky_bottom": 0.595, "flag": "united-states.png"}
   ],
   "sky": [
-    {"png": "clear-sky.png", "label": "구름 위", "source": "AI 생성", "sky_bottom": 0.75},
-    {"png": "open-sky.png", "label": "탁 트인 맑은 하늘", "source": "AI 생성", "sky_bottom": 0.77}
+    {"png": "clear-sky.png", "label": "Above the clouds", "source": "AI-generated", "sky_bottom": 0.75},
+    {"png": "open-sky.png", "label": "Open sky", "source": "AI-generated", "sky_bottom": 0.77}
   ]
 }
