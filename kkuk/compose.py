@@ -63,27 +63,19 @@ def outline_layer(path):
 
 
 def overlays(text, target_image):
+    """화면 문구는 없이 빨간 윤곽선만. 딱 맞는 프레임에만 PERFECT! 를 띄운다."""
     base = outline_layer(target_image)
-    draw = ImageDraw.Draw(base)
-    centered_text(draw, 200, text['top'], font(92), WHITE, 7)
-    centered_text(draw, 315, text['sub'], font(64), (255, 225, 70), 6)
-
-    results = {}
-    for verdict, color, size in (
-        ('early', (255, 170, 60), 76),
-        ('perfect', (255, 79, 139), 96),
-        ('late', (255, 90, 80), 76),
-    ):
-        layer = Image.new('RGBA', (W, H))
-        draw = ImageDraw.Draw(layer)
-        face = font(size)
-        label = text[verdict]
-        width = draw.textlength(label, font=face)
-        draw.rounded_rectangle([(W - width) / 2 - 50, 1380, (W + width) / 2 + 50, 1530],
-                               radius=36, fill=(15, 15, 20, 200))
-        _, top, _, bottom = face.getbbox(label)
-        centered_text(draw, 1455 - (top + bottom) / 2, label, face, color)
-        results[verdict] = Image.alpha_composite(base, layer)
+    results = {'early': base, 'late': base}
+    layer = Image.new('RGBA', (W, H))
+    draw = ImageDraw.Draw(layer)
+    face = font(110)
+    label = text.get('perfect', 'PERFECT!')
+    width = draw.textlength(label, font=face)
+    draw.rounded_rectangle([(W - width) / 2 - 55, 1370, (W + width) / 2 + 55, 1540],
+                           radius=40, fill=(15, 15, 20, 200))
+    _, top, _, bottom = face.getbbox(label)
+    centered_text(draw, 1455 - (top + bottom) / 2, label, face, (255, 79, 139))
+    results['perfect'] = Image.alpha_composite(base, layer)
     return results
 
 
