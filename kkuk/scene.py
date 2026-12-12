@@ -22,6 +22,38 @@ CAMERA_POSITION = (0, 0, 1.6)
 FULL_FRAME = (0.0, 0.0, 1.0, 1.0)
 
 
+TONES = {  # 같은 PNG도 매번 다른 느낌이 나게 하는 색감 (곱할 RGB 비율)
+    'warm': (1.06, 1.0, .9), 'cool': (.93, .98, 1.07), 'dusk': (1.08, .93, .88), 'haze': (1.0, 1.0, 1.0),
+}
+
+
+def vary_plate(plate, background):
+    """job의 background.variation(뒤집기·확대·색감)을 PNG에 적용하고, 바뀐 sky_bottom·햇빛 방향을 돌려준다."""
+    var = background.get('variation') or {}
+    if var.get('flip'):
+        plate = ImageOps.mirror(plate)
+        light = dict(background.get('lighting', {}))
+        if 'sun_direction' in light:
+            x, y, z = light['sun_direction']
+            light['sun_direction'] = [-x, y, z]
+            background = background | {'lighting': light}
+    zoom = float(var.get('zoom', 1))
+    if zoom > 1:  # 위쪽을 기준으로 확대하고 좌우는 pan(0~1) 위치를 보여 준다
+        w, h = plate.size
+        cw, ch = round(w / zoom), round(h / zoom)
+        left = round((w - cw) * min(max(float(var.get('pan', .5)), 0), 1))
+        plate = plate.crop((left, 0, left + cw, ch))
+        if background.get('sky_bottom'):
+            background = background | {'sky_bottom': min(1.0, background['sky_bottom'] * zoom)}
+    tone = TONES.get(var.get('tone'))
+    if tone:
+        r, g, b = plate.split()
+        plate = Image.merge('RGB', [c.point(lambda v, k=k: min(255, round(v * k))) for c, k in zip((r, g, b), tone)])
+        if var.get('tone') == 'haze':
+            plate = Image.blend(plate, Image.new('RGB', plate.size, (222, 226, 232)), .12)
+    return plate, background
+
+
 def make_scene(background, asset_dir):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
@@ -266,7 +298,8 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     if background.get('png'):
         with Image.open(args.assets / 'bg.png') as plate:
-            ImageOps.fit(plate.convert('RGB'), (WIDTH, HEIGHT), Image.Resampling.LANCZOS).save(output / 'bg.png')
+            plate, background = vary_plate(plate.convert('RGB'), background)
+            ImageOps.fit(plate, (WIDTH, HEIGHT), Image.Resampling.LANCZOS).save(output / 'bg.png')
     scene = make_scene(background, args.assets.resolve())
     root, corners, scale, yaw = load_model(model, args.assets.resolve(), scene)
     frames, info = plan_frames(scene, job['motion'], corners, scale, yaw,

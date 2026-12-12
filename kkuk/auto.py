@@ -5,7 +5,7 @@
   동네경제학 토큰(IG_TOKEN, meta_tokens.enc)은 건드리지 않는다. 꾹멈춰 토큰은 7일마다 연장해 kkuk/ig_token.enc 에 암호화 보관.
   결과는 Mr. Airplane 전용 텔레그램 봇으로 알린다.
 """
-import json, math, os, random, sys, time
+import json, math, os, random, sys, time, urllib.request
 from collections import Counter
 from pathlib import Path
 
@@ -18,6 +18,14 @@ HERE = Path(__file__).resolve().parent
 STATE = HERE / 'state.json'
 TOK_FILE = HERE / 'ig_token.enc'
 AIRCRAFT = HERE / 'aircraft.json'
+THREE = 'https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/equirectangular/'
+# Poly Haven API 가 안 될 때 쓸 배경 (three.js 저장소에 작은 사본이 있는 것만)
+FALLBACK = {
+    'blouberg_sunrise_2': 'blouberg_sunrise_2_1k.hdr', 'venice_sunset': 'venice_sunset_1k.hdr',
+    'quarry_01': 'quarry_01_1k.hdr', 'spruit_sunrise': 'spruit_sunrise_1k.hdr',
+    'pedestrian_overpass': 'pedestrian_overpass_1k.hdr', 'san_giuseppe_bridge': 'san_giuseppe_bridge_2k.hdr',
+}
+HDRI_SHARE = .5   # 새 작업 중 Poly Haven 무료 사진 배경 비율 (나머지는 등록된 PNG)
 HOOKS = ['Can you stop it on the first try? ✈️', 'How many tries will it take? ✈️',
          'Can you catch the perfect frame? ✈️', 'How good is your timing? ✈️',
          'One plane, one perfect frame. ✈️']
@@ -46,6 +54,40 @@ def choose_background(variant, allowed, used_aircraft, used_bg):
     return registered[chosen]
 
 
+def _polyhaven_pool():
+    """Poly Haven 도시·하늘 HDRI 이름 (도시 먼저). 밤·실내는 뺀다."""
+    try:
+        req = urllib.request.Request('https://api.polyhaven.com/assets?t=hdris', headers={'User-Agent': 'kkuk-bot'})
+        data = json.load(urllib.request.urlopen(req, timeout=30))
+        ok = {k: set(v.get('categories', [])) for k, v in data.items()
+              if not {'night', 'indoor', 'studio'} & set(v.get('categories', []))}
+        urban = [k for k, c in ok.items() if 'urban' in c]
+        sky = [k for k, c in ok.items() if 'skies' in c and 'urban' not in c]
+        if urban or sky: return urban, sky
+    except Exception as e:
+        print('polyhaven api 실패, 기본 목록 사용:', repr(e)[:200])
+    return ['pedestrian_overpass', 'san_giuseppe_bridge', 'venice_sunset'], [k for k in FALLBACK if k not in
+            ('pedestrian_overpass', 'san_giuseppe_bridge', 'venice_sunset')]
+
+
+def choose_hdri(used_bg):
+    urban, sky = _polyhaven_pool()
+    pool = urban if urban and (random.random() < .6 or not sky) else sky   # 도시 경관을 더 자주
+    bg = random.choice([n for n in pool if n not in used_bg] or pool)
+    background = {'polyhaven': bg, 'rotation_deg': random.randrange(0, 360, 15)}
+    if bg in FALLBACK: background['fallback_url'] = THREE + FALLBACK[bg]
+    return background
+
+
+def vary_png(background):
+    """같은 PNG도 매번 다르게: 좌우 뒤집기(실제 도시는 제외), 확대·좌우 위치, 색감."""
+    real = background.get('category') == 'real_city'
+    zoom = random.choice((1.0, 1.06, 1.12))
+    return {'flip': (not real) and random.random() < .5, 'zoom': zoom,
+            'pan': round(random.random(), 2) if zoom > 1 else .5,
+            'tone': random.choice((None, 'warm', 'cool', 'dusk', 'haze'))}
+
+
 def choose_aircraft(used):
     catalog = json.loads(AIRCRAFT.read_text(encoding='utf-8'))
     recent = used[-1] if used else None
@@ -59,7 +101,11 @@ def new_job():
     s = load_state()
     used_aircraft = s.setdefault('used_aircraft', [])
     variant, aircraft = choose_aircraft(used_aircraft)
-    background = choose_background(variant, aircraft.get('backgrounds'), used_aircraft, s['used_bg'])
+    if random.random() < HDRI_SHARE:
+        background = choose_hdri(s['used_bg'])
+    else:
+        background = choose_background(variant, aircraft.get('backgrounds'), used_aircraft, s['used_bg'])
+        background = background | {'variation': vary_png(background)}
     target = aircraft['target_distance_m']
     height_factor = target / 62
     left = random.choice((-1, 1))
@@ -86,11 +132,12 @@ def new_job():
         'text': CHALLENGE_TEXT,
         'caption': challenge_caption(random.choice(HOOKS), background),
     }
-    path = HERE / 'jobs' / f'{n:03d}_비행기_{Path(background["png"]).stem}.json'
+    bg_name = Path(background['png']).stem if background.get('png') else background['polyhaven']
+    path = HERE / 'jobs' / f'{n:03d}_비행기_{bg_name}.json'
     with path.open('x', encoding='utf-8') as output:
         output.write(json.dumps(job, ensure_ascii=False, indent=2) + '\n')
     s['next'] = n + 1
-    s['used_bg'].append(background['png'])
+    s['used_bg'].append(background.get('png') or background['polyhaven'])
     used_aircraft.append(variant)
     save_state(s)
     print(path.name)
