@@ -33,3 +33,5 @@ CC BY 에셋에는 해당 `model` 또는 `background` 안에 `license`와 `credi
 3. GitHub 저장소의 **Settings → Secrets and variables → Actions**에 새 봇 토큰을 `KKUK_TELEGRAM_BOT_TOKEN`, 대화 ID를 `KKUK_TELEGRAM_CHAT_ID`로 등록한다.
 
 두 값이 있으면 인스타 게시 결과가 전용 봇 대화로 간다. 미설정 시 결과는 Actions 로그에 남는다.
+
+알림만 확인하려면 Actions에서 실행할 브랜치를 고르고, 작업 이름에 `telegram-test`를 입력한 뒤 `upload`를 끈 상태로 실행한다. 이 모드는 텔레그램 테스트 메시지 한 건을 보낸다.

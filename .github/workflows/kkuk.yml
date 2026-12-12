@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: "kkuk/jobs 안의 작업 파일 이름 (비우면 새로 만듦)"
+        description: "작업 JSON 이름 (비우면 새로 만듦, telegram-test는 알림만 확인)"
         required: false
         default: ""
       upload:
@@ -26,7 +26,25 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  telegram-test:
+    name: 텔레그램 연결 테스트
+    if: github.event_name == 'workflow_dispatch' && inputs.job == 'telegram-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: 전용 봇으로 테스트 알림 보내기
+        env:
+          KKUK_TELEGRAM_BOT_TOKEN: ${{ secrets.KKUK_TELEGRAM_BOT_TOKEN }}
+          KKUK_TELEGRAM_CHAT_ID: ${{ secrets.KKUK_TELEGRAM_CHAT_ID }}
+        run: python3 kkuk/telegram_bot.py test
+
   render:
+    if: github.event_name != 'workflow_dispatch' || inputs.job != 'telegram-test'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
