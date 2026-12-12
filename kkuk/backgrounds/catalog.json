@@ -1,13 +1,31 @@
 {
   "fictional_city": [
-    {"png": "fictional-city.png", "label": "Fictional city", "source": "AI-generated", "sky_bottom": 0.575}
+    {
+      "png": "fictional-city.png", "label": "Fictional city", "source": "AI-generated", "sky_bottom": 0.575,
+      "lighting": {
+        "elevation_deg": 20, "sky_strength": 0.36, "sun_energy": 1.35,
+        "sun_color": [1, 0.81, 0.62], "sun_angle_deg": 2.4, "sun_direction": [0.82, 0.58, -0.37]
+      }
+    }
   ],
   "real_city": [
     {"png": "seoul.png", "label": "Seoul, South Korea", "source": "AI-generated", "sky_bottom": 0.53, "flag": "south-korea.png"},
     {"png": "new-york.png", "label": "New York City, USA", "source": "AI-generated", "sky_bottom": 0.595, "flag": "united-states.png"}
   ],
   "sky": [
-    {"png": "clear-sky.png", "label": "Above the clouds", "source": "AI-generated", "sky_bottom": 0.75},
-    {"png": "open-sky.png", "label": "Open sky", "source": "AI-generated", "sky_bottom": 0.77}
+    {
+      "png": "clear-sky.png", "label": "Above the clouds", "source": "AI-generated", "sky_bottom": 0.75,
+      "lighting": {
+        "elevation_deg": 44, "sky_strength": 0.48, "sun_energy": 1.15,
+        "sun_color": [1, 0.96, 0.9], "sun_angle_deg": 5, "sun_direction": [0.82, 0.58, -0.97]
+      }
+    },
+    {
+      "png": "open-sky.png", "label": "Open sky", "source": "AI-generated", "sky_bottom": 0.77,
+      "lighting": {
+        "elevation_deg": 49, "sky_strength": 0.38, "sun_energy": 1.8,
+        "sun_color": [0.96, 0.98, 1], "sun_angle_deg": 1.3, "sun_direction": [0.82, 0.58, -1.16]
+      }
+    }
   ]
 }

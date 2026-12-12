@@ -12,11 +12,12 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+from reel_job import asset_credits, background_catalog, job_caption, viewer_text
+
 
 HERE = Path(__file__).resolve().parent
 FONTS = HERE / 'fonts'
 FLAGS = HERE / 'flags'
-CATALOG = HERE / 'backgrounds' / 'catalog.json'
 W, H = 1080, 1920
 INK, WHITE, RED = (20, 18, 24), (255, 255, 255), (235, 30, 40)
 
@@ -42,9 +43,8 @@ def fitting_font(text, size, available_width):
 def city_flag(background):
     if not (png := background.get('png')):
         return None
-    catalog = json.loads(CATALOG.read_text(encoding='utf-8'))
-    name = next((entry.get('flag') for entry in catalog.get('real_city', []) if entry['png'] == png), None)
-    if not name:
+    entry = background_catalog().get(png, {})
+    if entry.get('category') != 'real_city' or not (name := entry.get('flag')):
         return None
     path = FLAGS / name
     if Path(name).name != name or path.suffix.lower() != '.png' or not path.is_file():
@@ -163,9 +163,7 @@ def audio(path, info):
 
 
 def caption_text(job):
-    caption = job['caption'].rstrip()
-    credits = [asset['credit'].strip() for asset in (job['model'], job['background']) if asset.get('credit')]
-    return '\n\n'.join([caption, *credits]) + '\n'
+    return '\n\n'.join([job_caption(job), *asset_credits(job)]) + '\n'
 
 
 def main():
@@ -180,7 +178,7 @@ def main():
     target = info['target_frame']
     with Image.open(args.frames / 'bg.png') as image:
         background = image.convert('RGBA')
-    layers = overlays(job['text'], args.frames / f'obj_{target:03d}.png', flag_path=city_flag(job['background']))
+    layers = overlays(viewer_text(job), args.frames / f'obj_{target:03d}.png', flag_path=city_flag(job['background']))
     if args.preview_frame is not None:
         compose_frame(args.preview_frame, target, background, args.frames, layers).convert('RGB').save(args.output)
         return

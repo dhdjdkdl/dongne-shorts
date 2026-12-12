@@ -7,7 +7,7 @@
 - 기본 브랜치에서 매일 19:07(한국)에 `kkuk.yml`이 새 작업을 만들어 **꾹멈춰 인스타 계정**에 릴스로 올린다.
 - 비밀 `KKUK_IG_TOKEN`(꾹멈춰 인스타 토큰)이 있어야 예약 실행이 돈다. 동네경제학 `IG_TOKEN`·`meta_tokens.enc` 와는 따로다 (꾹멈춰 토큰은 `ig_token.enc`).
 - 작업 번호, 사용한 배경과 게시 링크는 실행한 브랜치의 `kkuk/state.json`에 남긴다.
-- 수동: Run workflow → job 비우면 새 작업, upload 체크하면 인스타에도 올림.
+- `kkuk-gpt` 버전을 실행하려면 Run workflow의 Branch에서 `kkuk-gpt`를 고른다. job을 비우면 새 작업을 만들고 upload를 체크하면 인스타에도 올린다.
 
 - 작업 파일: `kkuk/jobs/<번호>_<내용>.json` — 3D 모델, 배경, 움직임, 화면 문구, 캡션
 - 실행: Actions 탭 → `kkuk (꾹멈춰 3D 영상)` → Run workflow → 작업 파일 이름 입력 → 끝나면 실행 결과의 Artifacts 에서 mp4·캡션 받기
@@ -26,7 +26,7 @@ CC BY 에셋에는 해당 `model` 또는 `background` 안에 `license`와 `credi
 
 배경을 추가할 때는 비행기와 문구가 없는 세로 PNG를 `kkuk/backgrounds/`에 넣고 `catalog.json`에 파일 이름, 표시 이름, 출처를 등록한다. 자동 제작에 쓰려면 기체의 `backgrounds` 목록에도 파일 이름을 추가한다. `sky_bottom`은 화면 위에서부터 방해물 없는 하늘이 끝나는 비율이다. 정답 프레임의 기체와 윤곽선에 화면 가장자리와 스카이라인 위 여백이 있어야 렌더링이 시작된다.
 
-개별 작업은 `background.png`에 배경 파일 이름을 지정할 수 있다. 도시 상공과 구름 위 장면은 `model.gear_down`을 `false`로 설정한다. 활주로 착륙 장면을 만들 때는 개별 작업에서 `model.gear_down`을 `true`로 설정하고, 경로를 활주로 방향에 맞춘다.
+개별 작업은 `background.png`에 배경 파일 이름을 지정할 수 있다. 자동 제작과 수동 작업 모두 등록된 PNG의 `sky_bottom`과 `lighting`을 기본값으로 쓴다. PNG 배경에서 비행기의 착륙장치는 기본적으로 접힌다. 활주로 착륙 장면을 만들 때는 개별 작업에서 `model.gear_down`을 `true`로 설정하고, 경로를 활주로 방향에 맞춘다.
 
 `real_city`에 등록한 배경에 `flag`가 있으면 `kkuk/flags/`에서 해당 PNG를 불러와 상단 제목 오른쪽에 고정한다. 서울과 뉴욕 플래그는 Apple iOS 26.4 이모지다. [태극기 출처](https://emojipedia.org/apple/ios-26.4/flag-south-korea) · [성조기 출처](https://emojipedia.org/apple/ios-26.4/flag-united-states)
 

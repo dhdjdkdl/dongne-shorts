@@ -11,22 +11,16 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import meta  # 영상 임시 공개(host/unhost), HTTP, 암호화 도구만 빌려 쓴다
+from reel_job import CHALLENGE_TEXT, asset_credits, background_catalog, challenge_caption, job_caption
 from telegram_bot import notify as telegram
 
 HERE = Path(__file__).resolve().parent
 STATE = HERE / 'state.json'
 TOK_FILE = HERE / 'ig_token.enc'
-CATALOG = HERE / 'backgrounds' / 'catalog.json'
 AIRCRAFT = HERE / 'aircraft.json'
-CHALLENGE_TEXT = {
-    'top': 'STOP THAT PLANE!',
-    'sub': 'Tap when it fits the red outline',
-    'perfect': 'PERFECT!',
-}
 HOOKS = ['Can you stop it on the first try? ✈️', 'How many tries will it take? ✈️',
          'Can you catch the perfect frame? ✈️', 'How good is your timing? ✈️',
          'One plane, one perfect frame. ✈️']
-TAGS = '#PauseChallenge #TimingChallenge #ReflexTest #Aviation'
 
 
 def load_state():
@@ -38,9 +32,7 @@ def save_state(s):
 
 
 def choose_background(variant, allowed, used_aircraft, used_bg):
-    groups = json.loads(CATALOG.read_text(encoding='utf-8'))
-    registered = {entry['png']: {**entry, 'category': group}
-                  for group, entries in groups.items() for entry in entries}
+    registered = background_catalog()
     if not allowed or any(name not in registered for name in allowed):
         raise ValueError(f'{variant}: aircraft.json의 배경 후보를 등록된 PNG 파일로 지정하세요')
     recent = used_bg[-1] if used_bg else None
@@ -68,7 +60,6 @@ def new_job():
     used_aircraft = s.setdefault('used_aircraft', [])
     variant, aircraft = choose_aircraft(used_aircraft)
     background = choose_background(variant, aircraft.get('backgrounds'), used_aircraft, s['used_bg'])
-    credit = ' · '.join(filter(None, (background.get('source'), background['label'])))
     target = aircraft['target_distance_m']
     height_factor = target / 62
     left = random.choice((-1, 1))
@@ -93,8 +84,7 @@ def new_job():
                          'yaw': [-left * (approach - 2), -left * approach]},
         },
         'text': CHALLENGE_TEXT,
-        'caption': f'{random.choice(HOOKS)}\nTap when the plane fits the red outline.\n'
-                   f'Got it? Comment "PERFECT!"\n\n{TAGS}\n\nBackground: {credit}',
+        'caption': challenge_caption(random.choice(HOOKS), background),
     }
     path = HERE / 'jobs' / f'{n:03d}_비행기_{Path(background["png"]).stem}.json'
     with path.open('x', encoding='utf-8') as output:
@@ -134,7 +124,7 @@ def token(say):
     return t['ig']
 
 
-def caption_for_ig(caption, limit=5):
+def caption_for_ig(caption, limit=5, *, credits=()):
     """해시태그 5개까지 (인스타 제한)."""
     tags = []
     for w in caption.split():
@@ -142,9 +132,15 @@ def caption_for_ig(caption, limit=5):
     lines = [l for l in caption.splitlines() if not l.strip().startswith('#')]
     body = '\n'.join(lines).strip()
     credit = ''
-    if body.splitlines() and body.splitlines()[-1].startswith('배경:'):
-        credit = body.splitlines()[-1]; body = '\n'.join(body.splitlines()[:-1]).rstrip()
-    return '\n\n'.join(x for x in (body, ' '.join(tags[:limit]), credit) if x)[:2200]
+    body_lines = body.splitlines()
+    if body_lines and body_lines[-1].startswith(('Background:', '배경:')):
+        credit = body_lines.pop()
+        body = '\n'.join(body_lines).rstrip()
+    footer = '\n\n'.join(x for x in (' '.join(tags[:limit]), credit, *credits) if x)
+    if not footer:
+        return body[:2200]
+    body = body[:max(0, 2198 - len(footer))].rstrip()
+    return '\n\n'.join(x for x in (body, footer) if x)[:2200]
 
 
 def upload(job_path, video):
@@ -160,7 +156,8 @@ def upload(job_path, video):
         else:
             uid = os.environ.get('KKUK_IG_USER_ID', '').strip() or '17841464632073897'   # mister.airplane (공개 id)
             base, me = meta.FB, {'username': 'mister.airplane'}
-        c = meta._post(f'{base}/{uid}/media', media_type='REELS', video_url=url, caption=caption_for_ig(job['caption']),
+        caption = caption_for_ig(job_caption(job), credits=asset_credits(job))
+        c = meta._post(f'{base}/{uid}/media', media_type='REELS', video_url=url, caption=caption,
                        share_to_feed='true', access_token=tok)['id']
         meta._wait(f'{base}/{c}', tok, 'status_code', ('FINISHED',), ('ERROR', 'EXPIRED'))
         mid = meta._post(f'{base}/{uid}/media_publish', creation_id=c, access_token=tok)['id']

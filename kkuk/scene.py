@@ -14,6 +14,7 @@ from PIL import Image, ImageOps
 
 import airplane
 from aircraft_models import BUILDERS
+from reel_job import background_details
 
 
 FPS, WIDTH, HEIGHT = 30, 1080, 1920
@@ -49,20 +50,22 @@ def make_scene(background, asset_dir):
     links = world.node_tree.links
     sky = nodes['Background']
     if background.get('png'):
-        # Light the model with an open sky while the still image supplies the plate.
+        # Match the model's light to the still image supplying the plate.
+        lighting = background.get('lighting', {})
         atmosphere = nodes.new('ShaderNodeTexSky')
         atmosphere.sky_type = 'NISHITA'
         atmosphere.sun_disc = False
-        atmosphere.sun_elevation = math.radians(36)
+        atmosphere.sun_elevation = math.radians(lighting.get('elevation_deg', 36))
         atmosphere.sun_rotation = math.radians(215)
-        sky.inputs['Strength'].default_value = .32
+        sky.inputs['Strength'].default_value = lighting.get('sky_strength', .32)
         links.new(atmosphere.outputs['Color'], sky.inputs['Color'])
         bpy.ops.object.light_add(type='SUN')
         sun = bpy.context.object
-        sun.data.energy = 1.65
-        sun.data.color = (1, .91, .78)
-        sun.data.angle = math.radians(1.5)
-        sun.rotation_euler = Vector((.82, .58, -.72)).to_track_quat('-Z', 'Y').to_euler()
+        sun.data.energy = lighting.get('sun_energy', 1.65)
+        sun.data.color = lighting.get('sun_color', (1, .91, .78))
+        sun.data.angle = math.radians(lighting.get('sun_angle_deg', 1.5))
+        direction = Vector(lighting.get('sun_direction', (.82, .58, -.72)))
+        sun.rotation_euler = direction.to_track_quat('-Z', 'Y').to_euler()
     else:
         environment = nodes.new('ShaderNodeTexEnvironment')
         environment.image = bpy.data.images.load(str(asset_dir / 'bg.hdr'))
@@ -257,15 +260,17 @@ def main():
     parser.add_argument('end', type=int, nargs='?')
     args = parser.parse_args()
     job = json.loads(args.job.read_text(encoding='utf-8'))
+    background = background_details(job['background'])
+    model = {'gear_down': not background.get('png')} | job['model']
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
-    if job['background'].get('png'):
+    if background.get('png'):
         with Image.open(args.assets / 'bg.png') as plate:
             ImageOps.fit(plate.convert('RGB'), (WIDTH, HEIGHT), Image.Resampling.LANCZOS).save(output / 'bg.png')
-    scene = make_scene(job['background'], args.assets.resolve())
-    root, corners, scale, yaw = load_model(job['model'], args.assets.resolve(), scene)
+    scene = make_scene(background, args.assets.resolve())
+    root, corners, scale, yaw = load_model(model, args.assets.resolve(), scene)
     frames, info = plan_frames(scene, job['motion'], corners, scale, yaw,
-                              sky_bottom=job['background'].get('sky_bottom'))
+                              sky_bottom=background.get('sky_bottom'))
     (output / 'info.json').write_text(json.dumps(info), encoding='utf-8')
     print(f'{len(frames)}/{info["frames"]} foreground frames, target {info["target_frame"]}', flush=True)
     end = info['frames'] if args.end is None else args.end
