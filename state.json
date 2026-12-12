@@ -70,13 +70,15 @@
    "announced": true,
    "status": "done",
    "since": 1796500470.5035572,
-   "done_at": "2026-12-07 11:16"
+   "done_at": "2026-12-07 11:16",
+   "youtube": "NT91nkMfQds"
   },
   "16": {
    "announced": true,
    "status": "done",
    "since": 1796500471.9934046,
-   "done_at": "2026-12-08 01:09"
+   "done_at": "2026-12-08 01:09",
+   "youtube": "-z37R4mOSu0"
   },
   "17": {
    "announced": true,
@@ -149,11 +151,11 @@
  },
  "owner": 5843377507,
  "last_msg": 1797051950.2526762,
- "notice_at": 1797001222.3759768,
+ "notice_at": 1797087613.7930088,
  "notify_hint": true,
  "notify": -1006054717788,
  "yt_backlog_day": {
-  "date": "2026-12-12",
+  "date": "2026-12-13",
   "n": 2
  }
 }
