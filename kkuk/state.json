@@ -1,8 +1,9 @@
 {
- "next": 3,
+ "next": 4,
  "used_bg": [
   "blouberg_sunrise_2",
-  "ahornsteig"
+  "ahornsteig",
+  "fictional-city.png"
  ],
  "posts": [
   {
@@ -11,5 +12,8 @@
    "link": "https://www.instagram.com/reel/Dg2teWGBg7j/",
    "at": "2026-12-12 16:16"
   }
+ ],
+ "used_aircraft": [
+  "regional"
  ]
 }

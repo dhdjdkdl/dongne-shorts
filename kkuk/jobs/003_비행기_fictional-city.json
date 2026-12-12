@@ -1,0 +1,77 @@
+{
+  "id": "003",
+  "title": "STOP THAT PLANE!",
+  "model": {
+    "procedural": "airplane",
+    "variant": "regional",
+    "livery": [
+      0.77,
+      0.025,
+      0.045
+    ],
+    "length_m": 32,
+    "gear_down": false
+  },
+  "background": {
+    "png": "fictional-city.png",
+    "label": "Fictional city",
+    "source": "AI-generated",
+    "sky_bottom": 0.575,
+    "lighting": {
+      "elevation_deg": 20,
+      "sky_strength": 0.36,
+      "sun_energy": 1.35,
+      "sun_color": [
+        1,
+        0.81,
+        0.62
+      ],
+      "sun_angle_deg": 2.4,
+      "sun_direction": [
+        0.82,
+        0.58,
+        -0.37
+      ]
+    },
+    "category": "fictional_city",
+    "variation": {
+      "flip": true,
+      "zoom": 1.06,
+      "pan": 0.61,
+      "tone": null
+    }
+  },
+  "motion": {
+    "duration_s": 4.5,
+    "start_s": 0.0,
+    "pass_s": 3.8,
+    "from": [
+      -92.7,
+      330,
+      19.3
+    ],
+    "to": [
+      21.0,
+      -20,
+      10.4
+    ],
+    "target_distance_m": 46,
+    "rotation": {
+      "pitch": [
+        0,
+        2
+      ],
+      "roll": -10,
+      "yaw": [
+        16,
+        18
+      ]
+    }
+  },
+  "text": {
+    "top": "STOP THAT PLANE!",
+    "sub": "Tap when it fits the red outline",
+    "perfect": "PERFECT!"
+  },
+  "caption": "Can you catch the perfect frame? ✈️\nTap when the plane fits the red outline.\nGot it? Comment \"PERFECT!\"\n\n#PauseChallenge #TimingChallenge #ReflexTest #Aviation\n\nBackground: AI-generated · Fictional city"
+}
