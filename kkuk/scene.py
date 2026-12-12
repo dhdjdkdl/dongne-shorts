@@ -164,7 +164,7 @@ def render_region(corners, to_camera, slopes, near, far):
     return left, bottom, right, top
 
 
-def plan_frames(scene, motion, corners, scale, base_yaw):
+def plan_frames(scene, motion, corners, scale, base_yaw, *, sky_bottom=None):
     nf = round(motion['duration_s'] * FPS)
     start, passed = motion['start_s'], motion['pass_s']
     if passed <= start:
@@ -200,6 +200,14 @@ def plan_frames(scene, motion, corners, scale, base_yaw):
     target = min(distances, key=distances.get)
     if target not in frames:
         raise ValueError(f'정답 프레임 {target}에서 모델이 화면 밖에 있어요')
+    if sky_bottom is not None:
+        if not 0 < sky_bottom <= 1:
+            raise ValueError('sky_bottom은 화면 위에서부터의 비율로 지정하세요 (0 초과, 1 이하)')
+        left, bottom, right, top = frames[target][1]
+        if left <= 0 or right >= 1 or bottom <= 0 or top >= 1:
+            raise ValueError(f'정답 프레임 {target}에서 모델의 윤곽이 화면 끝에 닿아요')
+        if 1 - bottom > sky_bottom:
+            raise ValueError(f'정답 프레임 {target}에서 모델이 배경의 하늘 영역을 벗어나요')
     return frames, {
         'target_frame': target, 'frames': nf, 'first': min(frames), 'last': max(frames), 'fps': FPS,
     }
@@ -256,7 +264,8 @@ def main():
             ImageOps.fit(plate.convert('RGB'), (WIDTH, HEIGHT), Image.Resampling.LANCZOS).save(output / 'bg.png')
     scene = make_scene(job['background'], args.assets.resolve())
     root, corners, scale, yaw = load_model(job['model'], args.assets.resolve(), scene)
-    frames, info = plan_frames(scene, job['motion'], corners, scale, yaw)
+    frames, info = plan_frames(scene, job['motion'], corners, scale, yaw,
+                              sky_bottom=job['background'].get('sky_bottom'))
     (output / 'info.json').write_text(json.dumps(info), encoding='utf-8')
     print(f'{len(frames)}/{info["frames"]} foreground frames, target {info["target_frame"]}', flush=True)
     end = info['frames'] if args.end is None else args.end

@@ -1,11 +1,12 @@
 """꾹멈춰 자동화: 새 작업 만들기(new) · 인스타 릴스 올리기(upload).
 
-- new: kkuk/state.json 을 보고 다음 작업을 만든다. 가상 도시, 실제 도시, 하늘 순으로 PNG를 고른다.
+- new: kkuk/state.json 을 보고 덜 사용한 기체와 그 기체에 어울리는 배경으로 다음 작업을 만든다.
 - upload: 완성 영상을 꾹멈춰 인스타 계정(비밀 KKUK_IG_TOKEN)에만 릴스로 올린다. 스레드에는 안 올린다.
   동네경제학 토큰(IG_TOKEN, meta_tokens.enc)은 건드리지 않는다. 꾹멈춰 토큰은 7일마다 연장해 kkuk/ig_token.enc 에 암호화 보관.
   결과는 Mr. Airplane 전용 텔레그램 봇으로 알린다.
 """
 import json, math, os, random, sys, time
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -30,14 +31,21 @@ def save_state(s):
     STATE.write_text(json.dumps(s, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
 
 
-def choose_background(used):
+def choose_background(variant, allowed, used_aircraft, used_bg):
     groups = json.loads(CATALOG.read_text(encoding='utf-8'))
-    if not groups or not all(groups.values()):
-        raise ValueError('배경 목록의 각 유형에 PNG가 하나 이상 필요해요')
-    counts = {entry['png']: used.count(entry['png']) for group in groups.values() for entry in group}
-    category = list(groups)[sum(counts.values()) % len(groups)]
-    selected = min(groups[category], key=lambda entry: counts[entry['png']])
-    return {**selected, 'category': category}
+    registered = {entry['png']: {**entry, 'category': group}
+                  for group, entries in groups.items() for entry in entries}
+    if not allowed or any(name not in registered for name in allowed):
+        raise ValueError(f'{variant}: aircraft.json의 배경 후보를 등록된 PNG 파일로 지정하세요')
+    recent = used_bg[-1] if used_bg else None
+    candidates = [name for name in allowed if name != recent] or allowed
+
+    # Older states have background entries from before aircraft history was added.
+    paired = zip(reversed(used_aircraft), reversed(used_bg))
+    pair_uses = Counter(name for aircraft, name in paired if aircraft == variant)
+    total_uses = Counter(used_bg)
+    chosen = min(candidates, key=lambda name: (pair_uses[name], total_uses[name]))
+    return registered[chosen]
 
 
 def choose_aircraft(used):
@@ -51,14 +59,14 @@ def choose_aircraft(used):
 
 def new_job():
     s = load_state()
-    background = choose_background(s['used_bg'])
-    credit = ' · '.join(filter(None, (background.get('source'), background['label'])))
     used_aircraft = s.setdefault('used_aircraft', [])
     variant, aircraft = choose_aircraft(used_aircraft)
+    background = choose_background(variant, aircraft.get('backgrounds'), used_aircraft, s['used_bg'])
+    credit = ' · '.join(filter(None, (background.get('source'), background['label'])))
     target = aircraft['target_distance_m']
     height_factor = target / 62
     left = random.choice((-1, 1))
-    approach = random.randint(8, 13)
+    approach = random.randint(*aircraft['approach_deg'])
     side_slope = left * math.tan(math.radians(approach))
     # Pass near the middle of the camera view at the selected model's target distance.
     crossing_y = target * .97
