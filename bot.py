@@ -412,12 +412,15 @@ def yt_upload(state, jid, info, out, js):
         post(state, f'▶️ {label(jid, info)} 유튜브에 올렸어요: https://youtube.com/shorts/{vid}')
     except Exception as e:
         print('youtube upload failed', repr(e)[:500])
+        if 'uploadLimitExceeded' in str(e): state['yt_pause_until'] = time.time() + 3 * 3600
         post(state, f'⚠️ {label(jid, info)} 유튜브 업로드 실패: {str(e)[:300]}' + yt_hint(e))
         yt_retry_later(jid)
 
 
 def yt_hint(e):
     m = str(e)
+    if 'uploadLimitExceeded' in m:
+        return '\n→ 유튜브 채널의 하루 업로드 개수 한도에 걸렸어요 (API 할당량과 별개, 보통 24시간 안에 풀림). 몇 시간 뒤 자동으로 다시 올려요.'
     if '열쇠' in m and ('invalid_grant' in m or '401' in m or '400' in m):
         return '\n→ 유튜브 열쇠(YT_REFRESH_TOKEN)가 끊겼어요. 새로 받아야 해요 (비밀번호 변경·권한 취소 때 생김).'
     return ''
@@ -431,7 +434,7 @@ def yt_retry_later(jid):
 
 
 YT_REQ = 'jobs/youtube_request.txt'
-YT_PER_DAY = 4   # 밀린 영상은 하루(한국 날짜) 4편까지만 — 한꺼번에 올리지 않고 나눠 올리기 (업로드 할당량은 하루 100번이라 넉넉함)
+YT_PER_DAY = 2   # 밀린 영상은 하루(한국 날짜) 2편까지만 — 유튜브 채널 자체의 하루 업로드 개수 한도(uploadLimitExceeded, 2026-12-11 약 10편 뒤 걸림) 때문에 새 영상 2편 + 밀린 영상 2편
 
 
 def yt_backlog(state, jobs):
@@ -440,7 +443,7 @@ def yt_backlog(state, jobs):
     할당량이 다 차면 멈추고 남은 건 다음 실행 때."""
     if not os.path.exists(YT_REQ) or not state.get('owner'): return
     import youtube
-    if not youtube.enabled(): return
+    if not youtube.enabled() or time.time() < state.get('yt_pause_until', 0): return
     want = [l.strip() for l in open(YT_REQ, encoding='utf-8') if l.strip() and not l.startswith('#')]
     left = list(want); sent = 0
     today = time.strftime('%Y-%m-%d', time.gmtime(time.time() + 9 * 3600))
@@ -460,6 +463,12 @@ def yt_backlog(state, jobs):
             vid = youtube.upload(out, json.load(open(info['file'], encoding='utf-8')))
         except Exception as e:
             print('backlog upload failed', jid, repr(e)[:400])
+            if 'uploadLimitExceeded' in str(e):   # 채널 하루 업로드 한도 → 3시간 쉬었다가 다시
+                state['yt_pause_until'] = time.time() + 3 * 3600
+                if state.get('yt_limit_warned') != today:
+                    state['yt_limit_warned'] = today
+                    post(state, '⏸ 유튜브 채널 하루 업로드 한도에 걸려서 밀린 영상은 잠깐 쉬어요. 3시간마다 다시 시도해요.')
+                break
             if '열쇠' in str(e):   # 열쇠가 끊기면 나머지도 다 실패 → 한 번만 알리고 멈춤
                 if state.get('yt_key_warned') != today:
                     state['yt_key_warned'] = today
