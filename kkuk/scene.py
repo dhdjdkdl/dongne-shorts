@@ -9,6 +9,7 @@ from pathlib import Path
 
 import bpy
 from mathutils import Euler, Matrix, Vector
+from PIL import Image, ImageOps
 
 import airplane
 
@@ -39,19 +40,31 @@ def make_scene(background, asset_dir):
     scene.view_settings.view_transform = 'AgX'
     scene.view_settings.look = 'AgX - Medium High Contrast'
 
-    world = bpy.data.worlds.new('HDRI')
+    world = bpy.data.worlds.new('Environment')
     scene.world = world
     world.use_nodes = True
     nodes = world.node_tree.nodes
     links = world.node_tree.links
-    environment = nodes.new('ShaderNodeTexEnvironment')
-    environment.image = bpy.data.images.load(str(asset_dir / 'bg.hdr'))
-    mapping = nodes.new('ShaderNodeMapping')
-    coordinates = nodes.new('ShaderNodeTexCoord')
-    mapping.inputs['Rotation'].default_value[2] = math.radians(background.get('rotation_deg', 0))
-    links.new(coordinates.outputs['Generated'], mapping.inputs['Vector'])
-    links.new(mapping.outputs['Vector'], environment.inputs['Vector'])
-    links.new(environment.outputs['Color'], nodes['Background'].inputs['Color'])
+    sky = nodes['Background']
+    if background.get('png'):
+        # The PNG is the visible plate. Light the 3D aircraft from the upper left.
+        sky.inputs['Color'].default_value = (.42, .55, .76, 1)
+        sky.inputs['Strength'].default_value = .65
+        bpy.ops.object.light_add(type='SUN')
+        sun = bpy.context.object
+        sun.data.energy = 2.0
+        sun.data.color = (1, .92, .80)
+        sun.data.angle = math.radians(3)
+        sun.rotation_euler = Vector((.8, .6, -1)).to_track_quat('-Z', 'Y').to_euler()
+    else:
+        environment = nodes.new('ShaderNodeTexEnvironment')
+        environment.image = bpy.data.images.load(str(asset_dir / 'bg.hdr'))
+        mapping = nodes.new('ShaderNodeMapping')
+        coordinates = nodes.new('ShaderNodeTexCoord')
+        mapping.inputs['Rotation'].default_value[2] = math.radians(background.get('rotation_deg', 0))
+        links.new(coordinates.outputs['Generated'], mapping.inputs['Vector'])
+        links.new(mapping.outputs['Vector'], environment.inputs['Vector'])
+        links.new(environment.outputs['Color'], sky.inputs['Color'])
 
     bpy.ops.object.camera_add(location=CAMERA_POSITION)
     camera = bpy.context.object
@@ -66,12 +79,14 @@ def make_scene(background, asset_dir):
 
 def load_model(model, asset_dir, scene):
     if model.get('procedural') == 'airplane':
-        objects = airplane.build(tuple(model.get('livery', (.05, .18, .55))))
+        objects = airplane.build(tuple(model.get('livery', (.05, .18, .55))),
+                                 gear_down=model.get('gear_down', True))
     else:
         camera = scene.camera
+        existing = set(scene.objects)
         bpy.ops.import_scene.gltf(filepath=str(asset_dir / 'model.glb'))
         scene.camera = camera
-        objects = [obj for obj in scene.objects if obj != camera]
+        objects = [obj for obj in scene.objects if obj not in existing]
         for obj in objects:
             if obj.type == 'LIGHT' or (
                 obj.type == 'MESH' and any(name in obj.name for name in model.get('remove_parts', []))
@@ -218,6 +233,9 @@ def main():
     job = json.loads(args.job.read_text(encoding='utf-8'))
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
+    if job['background'].get('png'):
+        with Image.open(args.assets / 'bg.png') as plate:
+            ImageOps.fit(plate.convert('RGB'), (WIDTH, HEIGHT), Image.Resampling.LANCZOS).save(output / 'bg.png')
     scene = make_scene(job['background'], args.assets.resolve())
     root, corners, scale, yaw = load_model(job['model'], args.assets.resolve(), scene)
     frames, info = plan_frames(scene, job['motion'], corners, scale, yaw)

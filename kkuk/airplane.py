@@ -120,7 +120,7 @@ def wing(name, stations, surface, side=1, vertical=False):
     return loft(name, sections, [surface], flip=vertical or side < 0)
 
 
-def build(livery=(.05, .18, .55)):
+def build(livery=(.05, .18, .55), *, gear_down=True):
     white = material('Pearl paint', (.88, .9, .94), .3, coat=.35)
     blue = material('Airline paint', livery, .28, coat=.35)
     alloy = material('Brushed alloy', (.53, .57, .62), .32, .78)
@@ -184,8 +184,9 @@ def build(livery=(.05, .18, .55)):
         (1.0, 9.9, 0, 8.15, .87), (3.3, 12.85, 0, 5.28, .52),
         (6.45, 15.2, 0, 2.84, .29), (6.8, 15.8, 0, 1.89, .18),
     ], blue, vertical=True))
-    parts += landing_gear(alloy, dark)
-    parts += lights()
+    if gear_down:
+        parts += landing_gear(alloy, dark)
+    parts += lights(landing=gear_down)
     return parts
 
 
@@ -226,10 +227,12 @@ def _lamp(name, loc, color, strength, r):
     return o
 
 
-def lights():
+def lights(*, landing):
     """착륙등(앞으로 밝게), 왼쪽 빨강·오른쪽 초록 항법등."""
-    parts = [_lamp('Landing light', (side * 3.4, -4.4, -.85), (1, .97, .9), 60, .22) for side in (-1, 1)]
-    parts.append(_lamp('Taxi light', (0, -14.4, -1.75), (1, .97, .9), 40, .14))
+    parts = []
+    if landing:
+        parts = [_lamp('Landing light', (side * 3.4, -4.4, -.85), (1, .97, .9), 60, .22) for side in (-1, 1)]
+        parts.append(_lamp('Taxi light', (0, -14.4, -1.75), (1, .97, .9), 40, .14))
     parts.append(_lamp('Nav light red', (-17.9, 5.0, 2.25), (1, .08, .05), 30, .12))
     parts.append(_lamp('Nav light green', (17.9, 5.0, 2.25), (.1, 1, .25), 30, .12))
     return parts

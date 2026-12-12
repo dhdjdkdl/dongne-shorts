@@ -31,7 +31,6 @@ jobs:
     timeout-minutes: 120
     env:
       KKUK_IG_TOKEN: ${{ secrets.KKUK_IG_TOKEN }}
-      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: 할 일 확인
@@ -94,9 +93,14 @@ jobs:
           if-no-files-found: error
       - name: 인스타 릴스 올리기 (꾹멈춰 계정만)
         if: steps.plan.outputs.go == 'true' && steps.plan.outputs.upload == 'true'
+        env:
+          KKUK_TELEGRAM_BOT_TOKEN: ${{ secrets.KKUK_TELEGRAM_BOT_TOKEN }}
+          KKUK_TELEGRAM_CHAT_ID: ${{ secrets.KKUK_TELEGRAM_CHAT_ID }}
         run: python kkuk/auto.py upload "$KKUK_JOB" "$KKUK_OUT"
       - name: 기록 저장 (kkuk 폴더만)
         if: always() && steps.plan.outputs.go == 'true'
+        env:
+          RUN_BRANCH: ${{ github.ref_name }}
         run: |
           git config user.name "kkuk-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -105,7 +109,7 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -q -m "kkuk: 기록 [skip ci]"
           for i in 1 2 3 4; do
-            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            git pull -q --rebase origin "$RUN_BRANCH" && git push -q origin "HEAD:refs/heads/$RUN_BRANCH" && exit 0
             sleep $((i * 5))
           done
           exit 1

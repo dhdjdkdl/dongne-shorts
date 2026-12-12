@@ -1,4 +1,4 @@
-"""Fetch the GLB and HDRI declared by a kkuk job."""
+"""Stage a job's GLB and either its registered PNG or its HDRI."""
 import argparse
 import json
 import shutil
@@ -61,6 +61,17 @@ def main():
 
     if model.get('procedural') != 'airplane':
         fetch([model['url']] if model.get('url') else [], args.assets / 'model.glb', 'glb')
+
+    if name := background.get('png'):
+        directory = Path(__file__).resolve().parent / 'backgrounds'
+        source = (directory / name).resolve()
+        if name != Path(name).name or source.parent != directory or source.suffix.lower() != '.png' or not source.is_file():
+            raise SystemExit('kkuk/backgrounds에 등록된 PNG 파일 이름을 입력하세요')
+        destination = args.assets / 'bg.png'
+        if source != destination.resolve():
+            shutil.copyfile(source, destination)
+        print(f'::notice title=등록된 PNG 배경::{name}')
+        return
 
     urls = []
     if name := background.get('polyhaven'):

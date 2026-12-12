@@ -1,0 +1,12 @@
+{
+  "fictional_city": [
+    {"png": "fictional-city.png", "label": "가상 도시 상공", "source": "AI 생성"}
+  ],
+  "real_city": [
+    {"png": "seoul.png", "label": "서울 한강 상공", "source": "AI 생성"},
+    {"png": "new-york.png", "label": "뉴욕 맨해튼 상공", "source": "AI 생성"}
+  ],
+  "sky": [
+    {"png": "clear-sky.png", "label": "맑은 하늘과 구름", "source": "AI 생성"}
+  ]
+}
