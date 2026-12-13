@@ -4,7 +4,8 @@
   1) 텔레그램 새 메시지 처리: 사진 저장, 명령어(/상태 /다시 /사진초기화 /도움말)
   2) 새 대본(jobs/*.json)이 올라오면 바로 알리면서 ChatGPT 사진 프롬프트를 보냄
      ("7번 할래" / /시작 07 은 프롬프트 다시 받기)
-  3) 사진이 다 모인 대본을 렌더링해서 영상과 캡션을 텔레그램으로 보냄
+  3) 사진이 다 모인 대본을 렌더링해 두고(업로드 대기열), 매일 한국시간 12:00·19:30에 한 편씩
+     결과 창으로 영상·캡션·커버를 보내면서 유튜브·인스타·스레드에 올림 (2026-12-13 사용자 결정)
 상태는 state.json 에 저장되고, 워크플로가 저장소에 커밋한다.
 창 두 개: 1:1 대화 = 사진 프롬프트·사진 받기·명령어·주제 예고, 결과 창(주인이 만든 채널/그룹에 봇을 넣으면 state.notify) = 완성 영상·캡션·커버·실패·업로드 알림.
 
@@ -34,7 +35,7 @@ HELP = ('📌 사용법\n'
         '1) Claude가 대본을 올리면 사진 프롬프트를 바로 보내드려요. 다시 받으려면 "7번 할래" 또는 /시작 07\n'
         '2) ChatGPT로 뽑은 사진을 여기로 보내주세요. 설명에 번호(예: 07)를 적으면 확실해요.\n'
         '   번호가 없으면 사진을 기다리는 가장 오래된 대본에 들어가요. 순서대로 1번, 2번 사진이 돼요.\n'
-        '3) 사진이 다 모이면 10~20분 안에 영상과 캡션을 보내드려요.\n\n'
+        '3) 사진이 다 모이면 영상을 만들어 두고, 매일 낮 12:00·저녁 7:30에 한 편씩 순서대로 올려요.\n\n'
         '명령어\n'
         '/상태 - 대본별 진행 상황\n'
         '/시작 07 - 07번 사진 프롬프트 다시 받기\n'
@@ -296,6 +297,8 @@ def on_command(state, jobs, text):
             st = state['jobs'].get(jid, {}).get('status', 'new')
             extra = f' (사진 {len(have(jid, info["need"]))}/{len(info["need"])})' if st == 'waiting' else ''
             lines.append(f'• {label(jid, info)}: {names.get(st, "새 대본")}{extra}')
+        q = state.get('publish_queue', [])
+        if q: lines.append('\n⏰ 업로드 대기 (매일 12:00·19:30 한 편씩)\n' + '\n'.join(f'• {label(j, jobs[j])}: {when_text(state, j)}' for j in q if j in jobs))
         say(state, '\n'.join(lines) or '아직 대본이 없어요.')
     elif cmd in ('/시작', '/start_job', '/go'):
         jid = num_job(jobs, arg)
@@ -344,17 +347,15 @@ def render_ready(state, jobs):
         p = subprocess.run([sys.executable, 'render.py', info['file']] + (['--dummy'] if os.environ.get('DONGNE_DUMMY') else []), capture_output=True, text=True)
         out = os.path.join('out', f"동네경제학_{jid}_{info['slug']}.mp4")
         if p.returncode == 0 and os.path.exists(out):
-            mb = os.path.getsize(out) / 1e6
-            r = tg_file('sendVideo', 'video', out, chat_id=out_chat(state), supports_streaming='true',
-                        caption=f'✅ {label(jid, info)} 완성 ({mb:.1f}MB)\n{check_note(p.stdout)}')
-            if not r.get('ok'):
-                tg_file('sendDocument', 'document', out, chat_id=out_chat(state), caption=f'✅ {label(jid, info)} 완성')
-            if info['caption']: post(state, info['caption'])
-            send_cover(state, jid, info, out.replace('.mp4', '_cover.png'))
             js['status'] = 'done'; js['done_at'] = time.strftime('%Y-%m-%d %H:%M')
-            yt_upload(state, jid, info, out, js)
-            meta_upload(state, jid, info, out, js)
+            js['check'] = check_note(p.stdout)
             state['jobs'][jid] = js
+            if published(js):   # /다시 로 다시 만든 영상(이미 올린 것)은 기다리지 않고 바로 보여 줌
+                send_result(state, jid, info, out, js, '✅ 다시 만들었어요')
+            else:
+                q = state.setdefault('publish_queue', [])
+                if jid not in q: q.append(jid)
+                say(state, f'🎬 {label(jid, info)} 영상 완성! {when_text(state, jid)} 올라가요.\n{js["check"]}')
             say_waiting(state, jobs)
         else:
             js['status'] = 'failed'
@@ -437,7 +438,7 @@ YT_REQ = 'jobs/youtube_request.txt'
 YT_PER_DAY = 2   # 밀린 영상은 하루(한국 날짜) 2편까지만 — 유튜브 채널 자체의 하루 업로드 개수 한도(uploadLimitExceeded, 2026-12-11 약 10편 뒤 걸림) 때문에 새 영상 2편 + 밀린 영상 2편
 
 
-def yt_backlog(state, jobs):
+def yt_backlog(state, jobs, limit=99):
     """jobs/youtube_request.txt 에 적힌 번호(한 줄에 하나)의 완성 영상을 유튜브에 올린다.
     영상 파일이 없으면 저장된 목소리로 다시 렌더링한다. 올린 번호는 파일에서 지우고, 다 올리면 파일도 지운다.
     할당량이 다 차면 멈추고 남은 건 다음 실행 때."""
@@ -453,7 +454,7 @@ def yt_backlog(state, jobs):
         js = state['jobs'].get(jid, {}); info = jobs.get(jid)
         if js.get('youtube') or not info or 'slug' not in info or js.get('status') != 'done':
             left.remove(jid); continue
-        if day['n'] >= YT_PER_DAY or time.time() - START > TIME_BUDGET - 20 * 60: break
+        if sent >= limit or day['n'] >= YT_PER_DAY or time.time() - START > TIME_BUDGET - 20 * 60: break
         out = os.path.join('out', f"동네경제학_{jid}_{info['slug']}.mp4")
         if not os.path.exists(out):
             p = subprocess.run([sys.executable, 'render.py', info['file']], capture_output=True, text=True)
@@ -483,8 +484,121 @@ def yt_backlog(state, jobs):
         open(YT_REQ, 'w', encoding='utf-8').write('\n'.join(left) + '\n')
     else:
         os.remove(YT_REQ)
-    if sent and left: post(state, f'밀린 영상 {sent}편을 유튜브에 올렸어요. 하루 {YT_PER_DAY}편씩 나눠 올려서 남은 {len(left)}편은 내일 이어서 올려요.')
+    if sent and left: post(state, f'밀린 영상은 올리는 시간(12:00·19:30)마다 한 편씩 올려요. 남은 {len(left)}편.')
     elif sent: post(state, '밀린 영상을 유튜브에 다 올렸어요.')
+
+
+# ---------------------------------------------------------------- 정해진 시간에 올리기
+# 2026-12-13 사용자 결정: 사진은 아무 때나 보내고, 영상은 만들어 둔 뒤 매일 한국시간 12:00·19:30에
+# 한 편씩(대기열 순서) 결과 창 알림 + 유튜브·인스타·스레드 업로드. 유튜브 밀린 영상(youtube_request.txt)도
+# 같은 시각에 한 편씩만 → 유튜브는 하루 최대 4편 (채널 하루 업로드 한도 대비).
+SLOTS = [(12, 0), (19, 30)]   # 한국시간
+SLOT_LATE = 4 * 3600          # 봇이 늦게 깨어 이보다 늦으면 그 시각은 건너뛰고 다음 시각에 올림
+PRE_RENDER = 25 * 60          # 영상 파일은 실행이 바뀌면 사라지므로, 올리기 25분 전에 저장된 목소리로 다시 만들어 둠
+KST = 9 * 3600
+
+
+def slot_times(now):
+    """now 앞뒤의 올리는 시각들(epoch 초) — 어제·오늘·내일."""
+    day0 = (int(now + KST) // 86400) * 86400 - KST
+    return [day0 + d * 86400 + h * 3600 + m * 60 for d in (-1, 0, 1) for h, m in SLOTS]
+
+
+def last_slot(now):
+    return max(t for t in slot_times(now) if t <= now)
+
+
+def next_slot(now):
+    return min(t for t in slot_times(now) if t > now)
+
+
+def kst_hm(t):
+    return time.strftime('%H:%M', time.gmtime(t + KST))
+
+
+def when_text(state, jid):
+    """대기열에서 jid 가 올라갈 시각 안내 ("오늘 19:30에" 등)."""
+    q = state.get('publish_queue', [])
+    i = q.index(jid) if jid in q else len(q)
+    now = time.time(); t = next_slot(now)
+    if state.get('last_slot', 0) < last_slot(now) and now - last_slot(now) < SLOT_LATE:
+        t = last_slot(now)   # 지난 시각을 아직 안 올렸으면 곧 올라감
+    for _ in range(i):
+        t = next_slot(t)
+    day = (int(t + KST) // 86400) - (int(now + KST) // 86400)
+    d = {0: '오늘', 1: '내일', 2: '모레'}.get(day, time.strftime('%m/%d', time.gmtime(t + KST)))
+    if t <= now: return '곧'
+    return f'{d} {kst_hm(t)}에' + (f' (앞에 {i}편 대기)' if i else '')
+
+
+def published(js):
+    try:
+        import youtube, meta
+        need = [k for k, on in (('youtube', youtube.enabled()), ('instagram', meta.ig_enabled()), ('threads', meta.th_enabled())) if on]
+    except Exception:
+        need = ['youtube']
+    return bool(need) and all(js.get(k) for k in need)
+
+
+def ensure_video(jid, info):
+    """완성 영상 파일이 없으면(다른 실행에서 만든 것) 저장된 목소리·사진으로 다시 만든다. 경로 또는 None."""
+    out = os.path.join('out', f"동네경제학_{jid}_{info['slug']}.mp4")
+    if os.path.exists(out): return out
+    p = subprocess.run([sys.executable, 'render.py', info['file']] + (['--dummy'] if os.environ.get('DONGNE_DUMMY') else []), capture_output=True, text=True)
+    if p.returncode == 0 and os.path.exists(out): return out
+    print('re-render failed', jid, (p.stdout + p.stderr)[-800:])
+    return None
+
+
+def send_result(state, jid, info, out, js, head='✅'):
+    """결과 창으로 완성 영상·캡션·커버."""
+    mb = os.path.getsize(out) / 1e6
+    cap = f'{head} {label(jid, info)} ({mb:.1f}MB)\n{js.get("check", "")}'.strip()
+    r = tg_file('sendVideo', 'video', out, chat_id=out_chat(state), supports_streaming='true', caption=cap)
+    if not r.get('ok'):
+        tg_file('sendDocument', 'document', out, chat_id=out_chat(state), caption=cap)
+    if info['caption']: post(state, info['caption'])
+    send_cover(state, jid, info, out.replace('.mp4', '_cover.png'))
+
+
+def clean_queue(state, jobs):
+    q = state.setdefault('publish_queue', [])
+    q[:] = [j for j in q if j in jobs and state['jobs'].get(j, {}).get('status') == 'done' and not published(state['jobs'][j])]
+    return q
+
+
+def publish_due(state, jobs):
+    """올리는 시각이 지났으면 대기열 맨 앞 한 편을 올린다. 다음 시각 25분 전엔 영상 파일을 미리 만들어 둔다."""
+    if not state.get('owner'): return
+    now = time.time(); s = last_slot(now)
+    q = clean_queue(state, jobs)
+    if 'last_slot' not in state:   # 처음 켤 때: 이미 지난 시각은 건너뛰고 다음 시각부터
+        state['last_slot'] = s
+    if state['last_slot'] < s:
+        state['last_slot'] = s
+        if now - s > SLOT_LATE:
+            print('slot missed', kst_hm(s)); return
+        if q:
+            jid = q[0]; info = jobs[jid]; js = state['jobs'][jid]
+            out = ensure_video(jid, info)
+            if out:
+                send_result(state, jid, info, out, js, f'✅ {kst_hm(s)} 업로드')
+                yt_upload(state, jid, info, out, js)
+                meta_upload(state, jid, info, out, js)
+            else:
+                post(state, f'❌ {label(jid, info)} 영상 파일을 다시 만들지 못해 이번 시각엔 못 올렸어요. Claude에게 알려 주세요.')
+            q.remove(jid); state['jobs'][jid] = js
+        try:
+            yt_backlog(state, jobs, limit=1)   # 유튜브 밀린 영상도 이 시각에 한 편
+        except Exception as e:
+            print('yt backlog error', repr(e)[:300])
+        persist(state)
+    elif q and next_slot(now) - now < PRE_RENDER and (q[0], s) not in _PRE_TRIED:
+        _PRE_TRIED.add((q[0], s))   # 실패해도 같은 시각엔 한 번만 시도 (올릴 때 한 번 더 시도함)
+        ensure_video(q[0], jobs[q[0]])
+
+
+_PRE_TRIED = set()
 
 
 def meta_upload(state, jid, info, out, js):
@@ -601,6 +715,7 @@ def busy(state):
     p = state.get('proposal') or {}
     if p and not p.get('answer') and now - p.get('at', 0) < 6 * 3600: return True   # 제안 뒤 6시간은 답을 바로 받음
     if any(v.get('status') == 'ready' for v in state['jobs'].values()): return True
+    if state.get('publish_queue'): return True   # 올릴 영상이 있으면 정해진 시각까지 깨어 있음
     # 사진을 기다리는 대본: 알린 뒤 18시간까지만 깨어서 기다림 (그 뒤엔 메시지가 오면 다시 깸)
     if any(v.get('status') == 'waiting' and now - v.get('since', now) < 18 * 3600 for v in state['jobs'].values()): return True
     return now - state.get('last_msg', 0) < IDLE_KEEP
@@ -662,10 +777,7 @@ def main():
         if state.get('owner'):
             announce(state, jobs)
             render_ready(state, jobs)
-            try:
-                yt_backlog(state, jobs)
-            except Exception as e:
-                print('yt backlog error', repr(e)[:300])
+            publish_due(state, jobs)
             try:
                 meta_backlog(state, jobs)
             except Exception as e:
@@ -678,6 +790,7 @@ def main():
                     before = json.dumps(state['jobs'], sort_keys=True)
                     handle_updates(state, jobs, poll=25)
                     render_ready(state, jobs)
+                    publish_due(state, jobs)
                     if json.dumps(state['jobs'], sort_keys=True) != before or time.time() - last_sync > 120:
                         persist(state); last_sync = time.time()
                         jobs = load_jobs(); prune(state, jobs); announce(state, jobs); covers_request(state, jobs); notice(state); proposal(state)
