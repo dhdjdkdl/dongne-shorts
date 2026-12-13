@@ -1,9 +1,10 @@
 {
- "next": 4,
+ "next": 5,
  "used_bg": [
   "blouberg_sunrise_2",
   "ahornsteig",
-  "fictional-city.png"
+  "fictional-city.png",
+  "clear-sky.png"
  ],
  "posts": [
   {
@@ -20,6 +21,7 @@
   }
  ],
  "used_aircraft": [
-  "regional"
+  "regional",
+  "turboprop"
  ]
 }

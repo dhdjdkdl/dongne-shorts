@@ -1,0 +1,77 @@
+{
+  "id": "004",
+  "title": "STOP THAT PLANE!",
+  "model": {
+    "procedural": "airplane",
+    "variant": "turboprop",
+    "livery": [
+      0.02,
+      0.34,
+      0.19
+    ],
+    "length_m": 27.6,
+    "gear_down": false
+  },
+  "background": {
+    "png": "clear-sky.png",
+    "label": "Above the clouds",
+    "source": "AI-generated",
+    "sky_bottom": 0.75,
+    "lighting": {
+      "elevation_deg": 44,
+      "sky_strength": 0.48,
+      "sun_energy": 1.15,
+      "sun_color": [
+        1,
+        0.96,
+        0.9
+      ],
+      "sun_angle_deg": 5,
+      "sun_direction": [
+        0.82,
+        0.58,
+        -0.97
+      ]
+    },
+    "category": "sky",
+    "variation": {
+      "flip": false,
+      "zoom": 1.12,
+      "pan": 0.24,
+      "tone": "haze"
+    }
+  },
+  "motion": {
+    "duration_s": 4.5,
+    "start_s": 0.0,
+    "pass_s": 3.8,
+    "from": [
+      65.4,
+      330,
+      20.1
+    ],
+    "to": [
+      -15.4,
+      -20,
+      10.8
+    ],
+    "target_distance_m": 48,
+    "rotation": {
+      "pitch": [
+        0,
+        2
+      ],
+      "roll": 9,
+      "yaw": [
+        -11,
+        -13
+      ]
+    }
+  },
+  "text": {
+    "top": "STOP THAT PLANE!",
+    "sub": "Tap when it fits the red outline",
+    "perfect": "PERFECT!"
+  },
+  "caption": "One plane, one perfect frame. ✈️\nTap when the plane fits the red outline.\nGot it? Comment \"PERFECT!\"\n\n#PauseChallenge #TimingChallenge #ReflexTest #Aviation"
+}
