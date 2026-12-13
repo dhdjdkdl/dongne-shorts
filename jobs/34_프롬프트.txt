@@ -1,0 +1,15 @@
+[34 무인 사진관은 기계값부터 갚아야 한다?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 34 라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 골목의 무인 사진관) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Camera on the sidewalk at night, looking straight through the wide glass front of one small unstaffed self photo studio on a Korean street. Inside, bright white light shows exactly two (2) photo booths side by side, each with a plain pastel curtain and a small touchscreen beside it, and a wall rack of colorful hair props and headbands. No people. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one brightly lit self photo studio with exactly two curtained photo booths inside, no people.
+✅ 확인: 유리창 너머로 커튼 달린 사진 부스 2개가 보이고, 사람은 없나요? (간판·화면에 글자 없음)
+↻ 틀리면: 밤거리에서 본 무인 사진관 1곳으로, 안에 커튼 달린 사진 부스를 정확히 2개만, 사람 없이 글자 없이 다시 그려줘
+
+──────────────── 2번 (손님 없는 사진 부스 안) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Inside a quiet self photo studio in the afternoon, eye-level view of one photo booth with its pastel curtain pulled open, showing an empty stool and a plain backdrop inside. The booth looks a little worn: slightly faded curtain, a small scuff on the side panel. Prop rack beside it half empty. Dim, empty room, no customers. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one open, empty photo booth that looks slightly old and worn, no people.
+✅ 확인: 커튼이 열린 빈 사진 부스 1개가 조금 낡아 보이고, 손님이 없나요?
+↻ 틀리면: 손님 없는 가게 안, 커튼 열린 조금 낡은 사진 부스 1개만 보이게, 글자 없이 다시 그려줘

@@ -1,0 +1,15 @@
+[33 공유 킥보드는 치우는 데 돈이 더 든다?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 33 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 지하철역 앞에 몰린 킥보드) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Camera standing on a wide sidewalk in the evening, looking at the area right next to a Korean subway station entrance (stairs going down with a glass canopy). Exactly six (6) plain gray shared electric kick scooters stand parked together in a loose cluster on the sidewalk in front of the entrance, kickstands down. No people nearby. Soft streetlight and shop lights. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: six plain gray electric kick scooters crowded together beside a subway entrance, no people.
+✅ 확인: 지하철역 입구 옆에 회색 킥보드 6대가 몰려 서 있고, 사람은 없나요? (킥보드에 글자·로고 없음)
+↻ 틀리면: 지하철역 입구 옆 보도에 글자 없는 회색 킥보드를 정확히 6대만, 사람 없이 다시 그려줘
+
+──────────────── 2번 (밤에 트럭에 싣는 킥보드) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Side view at night on a quiet street: a small white pickup truck with its cargo bed holding exactly four (4) plain gray electric kick scooters lying side by side. One worker in a dark jacket, seen from the side with face small and partly hidden by a cap, lifts a fifth scooter into the bed. Streetlight glow. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: small truck bed with four scooters, one worker loading a fifth scooter, night street.
+✅ 확인: 작은 트럭 짐칸에 킥보드 4대가 실려 있고, 한 사람이 1대를 더 싣고 있나요? (트럭·옷에 글자 없음)
+↻ 틀리면: 밤길에 작은 트럭 짐칸에 킥보드 4대, 모자 쓴 작업자 1명이 1대를 더 싣는 모습으로, 글자 없이 다시 그려줘
