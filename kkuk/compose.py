@@ -147,28 +147,67 @@ def perfect_layer(label, *, city_top=None):
     return layer
 
 
+HOOK_FRAMES = 24      # 첫 0.8초: 윤곽선 깜빡임 + 도발 문구
+BLINK_FRAMES = 4
+
+
+def banner_layer(lines, y_center, *, color=WHITE, size=70):
+    """화면 아래쪽 어두운 상자 안에 짧은 문구 (1~2줄)."""
+    layer = Image.new('RGBA', (W, H))
+    draw = ImageDraw.Draw(layer)
+    faces = [fitting_font(line, size, W - 200, DETAIL_FONT) for line in lines]
+    heights = [face.getbbox(line)[3] - face.getbbox(line)[1] for face, line in zip(faces, lines)]
+    gap = 26
+    total = sum(heights) + gap * (len(lines) - 1)
+    widths = [draw.textlength(line, font=face) for face, line in zip(faces, lines)]
+    box_w = max(widths) + 110
+    top = y_center - total / 2
+    draw.rounded_rectangle(((W - box_w) / 2, top - 45, (W + box_w) / 2, top + total + 45),
+                           radius=36, fill=(15, 15, 20, 215))
+    y = top
+    for face, line, height in zip(faces, lines, heights):
+        draw.text((W // 2, y + height / 2), line, font=face, anchor='mm', fill=color,
+                  stroke_width=3, stroke_fill=INK)
+        y += height + gap
+    return layer
+
+
 def overlays(text, target_image, *, background=None):
     """Keep the challenge text fixed and show the verdict only on the target frame."""
-    base = outline_layer(target_image)
+    outline = outline_layer(target_image)
+    words = Image.new('RGBA', (W, H))
     city_top = None
     entry = background_catalog().get((background or {}).get('png'), {})
     if flag_path := city_flag(entry):
-        outline_bottom = base.getbbox()[3]
+        outline_bottom = outline.getbbox()[3]
         skyline_top = round(entry.get('sky_bottom', 1) * H)
         city_top = max(outline_bottom + 32, min(1014, skyline_top - 134))
-        draw_city_challenge_text(base, text, flag_path, entry['country'])
+        draw_city_challenge_text(words, text, flag_path, entry['country'])
     else:
-        draw_challenge_text(base, text)
+        draw_challenge_text(words, text)
+    base = Image.alpha_composite(outline, words)
     perfect = perfect_layer(text.get('perfect', 'PERFECT!'), city_top=city_top)
-    return {'early': base, 'late': base, 'perfect': Image.alpha_composite(base, perfect)}
+    banner_y = (city_top + 59) if city_top is not None else 1455
+    layers = {'early': base, 'late': base, 'perfect': Image.alpha_composite(base, perfect)}
+    if hook := text.get('hook'):
+        taunt = banner_layer([hook], banner_y, color=(255, 223, 88), size=66)
+        layers['hook_on'] = Image.alpha_composite(base, taunt)
+        layers['hook_off'] = Image.alpha_composite(words, taunt)
+    if cta := text.get('cta'):
+        layers['cta'] = Image.alpha_composite(base, banner_layer(cta.split('\n'), banner_y, size=62))
+    return layers
 
 
-def compose_frame(number, target, background, frames, layers):
+def compose_frame(number, target, background, frames, layers, info=None):
     image = background.copy()
     path = frames / f'obj_{number:03d}.png'
     if path.exists():
         image.alpha_composite(foreground(path))
     verdict = 'early' if number < target else 'late' if number > target else 'perfect'
+    if verdict == 'early' and number < HOOK_FRAMES and 'hook_on' in layers:
+        verdict = 'hook_on' if (number // BLINK_FRAMES) % 2 == 0 else 'hook_off'
+    elif verdict == 'late' and info and number > info['last'] and 'cta' in layers:
+        verdict = 'cta'
     image.alpha_composite(layers[verdict])
     return image
 
@@ -225,7 +264,7 @@ def main():
         background = image.convert('RGBA')
     layers = overlays(viewer_text(job), args.frames / f'obj_{target:03d}.png', background=job['background'])
     if args.preview_frame is not None:
-        compose_frame(args.preview_frame, target, background, args.frames, layers).convert('RGB').save(args.output)
+        compose_frame(args.preview_frame, target, background, args.frames, layers, info).convert('RGB').save(args.output)
         return
 
     repeat_count = job.get('repeat_count', DEFAULT_REPEAT_COUNT)
@@ -244,7 +283,7 @@ def main():
         with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:
             try:
                 for number in range(info['frames']):
-                    image = compose_frame(number, target, background, args.frames, layers)
+                    image = compose_frame(number, target, background, args.frames, layers, info)
                     encoder.stdin.write(image.convert('RGB').tobytes())
             finally:
                 encoder.stdin.close()

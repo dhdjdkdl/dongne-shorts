@@ -5,22 +5,45 @@
     "procedural": "airplane",
     "variant": "narrowbody",
     "length_m": 38,
-    "livery": [0.03, 0.13, 0.72],
+    "livery": [
+      0.03,
+      0.13,
+      0.72
+    ],
     "gear_down": false
   },
-  "background": {"png": "seoul.png"},
+  "background": {
+    "png": "seoul.png"
+  },
   "motion": {
     "duration_s": 4.5,
     "start_s": 0.0,
     "pass_s": 3.8,
-    "from": [47.6, 330, 26],
-    "to": [-14.1, -20, 14],
+    "from": [
+      47.6,
+      330,
+      26
+    ],
+    "to": [
+      -14.1,
+      -20,
+      14
+    ],
     "target_distance_m": 62,
-    "rotation": {"roll": 8},
+    "rotation": {
+      "roll": 8
+    },
     "ease": 0.15,
-    "curve": {"offset_m": 14, "until": 0.77, "bank_deg": 13}
+    "curve": {
+      "offset_m": 14,
+      "until": 0.77,
+      "bank_deg": 13
+    }
   },
-  "text": {},
-  "caption": "Curve-approach test (not for posting). ✈️",
+  "text": {
+    "hook": "ONLY 3% CAN STOP IT",
+    "cta": "How many tries did it take?\nComment a number ↓"
+  },
+  "caption": "Stopped it on try #__? Drop your number. ✈️\nTap when the plane fits the red outline.\nComment your number 👇\n\n#PauseChallenge #TimingChallenge #ReflexTest #Aviation",
   "repeat_count": 3
 }
