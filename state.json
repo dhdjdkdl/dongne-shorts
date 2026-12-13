@@ -169,6 +169,16 @@
    "since": 1797136442.6572795,
    "done_at": "2026-12-13 16:36",
    "check": "🔎 소리 점검 통과 (끝 잡음 없음)"
+  },
+  "33": {
+   "announced": true,
+   "status": "waiting",
+   "since": 1797191632.6248806
+  },
+  "34": {
+   "announced": true,
+   "status": "waiting",
+   "since": 1797191633.6299613
   }
  },
  "owner": 5843377507,
