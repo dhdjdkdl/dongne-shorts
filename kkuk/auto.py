@@ -72,9 +72,9 @@ def new_job():
     background['variation'] = vary_png(background)
     target = aircraft['target_distance_m']
     height_factor = target / 62
-    left = random.choice((-1, 1))
+    side = random.choice((-1, 0, 1))
     approach = random.randint(*aircraft['approach_deg'])
-    side_slope = left * math.tan(math.radians(approach))
+    side_slope = side * math.tan(math.radians(approach))
     # Pass near the middle of the camera view at the selected model's target distance.
     crossing_y = target * .97
     start_x = round((330 - crossing_y) * side_slope, 1)
@@ -90,8 +90,7 @@ def new_job():
             'duration_s': 4.5, 'start_s': 0.0, 'pass_s': 3.8,
             'from': [start_x, 330, round(26 * height_factor, 1)],
             'to': [end_x, -20, round(14 * height_factor, 1)], 'target_distance_m': target,
-            'rotation': {'pitch': [0, 2], 'roll': left * random.randint(6, 10),
-                         'yaw': [-left * (approach - 2), -left * approach]},
+            'rotation': {'roll': side * random.randint(6, 10)},
         },
         'text': CHALLENGE_TEXT,
         'caption': challenge_caption(random.choice(HOOKS)),

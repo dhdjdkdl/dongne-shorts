@@ -199,7 +199,7 @@ def render_region(corners, to_camera, slopes, near, far):
     return left, bottom, right, top
 
 
-def plan_frames(scene, motion, corners, scale, base_yaw, *, sky_bottom=None):
+def plan_frames(scene, motion, corners, scale, base_yaw, *, sky_bottom=None, follow_path=False):
     nf = round(motion['duration_s'] * FPS)
     start, passed = motion['start_s'], motion['pass_s']
     if passed <= start:
@@ -210,9 +210,18 @@ def plan_frames(scene, motion, corners, scale, base_yaw, *, sky_bottom=None):
     view = camera.matrix_world.normalized().inverted()
     plane = [point / -point.z for point in camera.data.view_frame(scene=scene)]
     slopes = tuple(bound(point[axis] for point in plane) for bound in (min, max) for axis in (0, 1))
-    rotation = motion.get('rotation', {'pitch': [-12, 8], 'roll': 8, 'yaw': [20, -50]})
-    pitch_start, pitch_end = rotation['pitch']
-    yaw_start, yaw_end = rotation['yaw']
+    rotation = motion.get('rotation', {})
+    roll = rotation.get('roll', 8)
+    if follow_path:
+        travel = finish - begin
+        if not travel.length_squared:
+            raise ValueError('비행기의 출발점과 도착점은 달라야 해요')
+        # Every procedural airframe has its nose along local -Y. Banking around
+        # local Y preserves the nose direction while keeping the wings mobile.
+        heading = travel.to_track_quat('-Y', 'Z').to_matrix().to_4x4()
+    else:
+        pitch_start, pitch_end = rotation.get('pitch', (-12, 8))
+        yaw_start, yaw_end = rotation.get('yaw', (20, -50))
     frames = {}
     distances = {}
     for frame in range(nf):
@@ -220,12 +229,16 @@ def plan_frames(scene, motion, corners, scale, base_yaw, *, sky_bottom=None):
         if not 0 <= u <= 1:
             continue
         position = begin.lerp(finish, u)
-        angles = Euler((
-            math.radians(pitch_start + (pitch_end - pitch_start) * u),
-            math.radians(rotation['roll'] * math.sin(u * 5)),
-            base_yaw + math.radians(yaw_start + (yaw_end - yaw_start) * u),
-        ))
-        matrix = Matrix.Translation(position) @ angles.to_matrix().to_4x4() @ Matrix.Scale(scale, 4)
+        bank = math.radians(roll * math.sin(u * 5))
+        if follow_path:
+            attitude = heading @ Matrix.Rotation(bank, 4, 'Y')
+        else:
+            attitude = Euler((
+                math.radians(pitch_start + (pitch_end - pitch_start) * u),
+                bank,
+                base_yaw + math.radians(yaw_start + (yaw_end - yaw_start) * u),
+            )).to_matrix().to_4x4()
+        matrix = Matrix.Translation(position) @ attitude @ Matrix.Scale(scale, 4)
         region = render_region(corners, view @ matrix, slopes, camera.data.clip_start, camera.data.clip_end)
         if region is not None:
             frames[frame] = (matrix, region)
@@ -303,7 +316,8 @@ def main():
     scene = make_scene(background, args.assets.resolve())
     root, corners, scale, yaw = load_model(model, args.assets.resolve(), scene)
     frames, info = plan_frames(scene, job['motion'], corners, scale, yaw,
-                              sky_bottom=background.get('sky_bottom'))
+                              sky_bottom=background.get('sky_bottom'),
+                              follow_path=model.get('procedural') == 'airplane')
     (output / 'info.json').write_text(json.dumps(info), encoding='utf-8')
     print(f'{len(frames)}/{info["frames"]} foreground frames, target {info["target_frame"]}', flush=True)
     end = info['frames'] if args.end is None else args.end
