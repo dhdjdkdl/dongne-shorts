@@ -198,15 +198,15 @@ def overlays(text, target_image, *, background=None):
     return layers
 
 
-def compose_frame(number, target, background, frames, layers, info=None):
+def compose_frame(number, target, background, frames, layers, info=None, *, hook=True, cta=True):
     image = background.copy()
     path = frames / f'obj_{number:03d}.png'
     if path.exists():
         image.alpha_composite(foreground(path))
     verdict = 'early' if number < target else 'late' if number > target else 'perfect'
-    if verdict == 'early' and number < HOOK_FRAMES and 'hook_on' in layers:
+    if hook and verdict == 'early' and number < HOOK_FRAMES and 'hook_on' in layers:
         verdict = 'hook_on' if (number // BLINK_FRAMES) % 2 == 0 else 'hook_off'
-    elif verdict == 'late' and info and number > info['last'] and 'cta' in layers:
+    elif cta and verdict == 'late' and info and number > info['last'] and 'cta' in layers:
         verdict = 'cta'
     image.alpha_composite(layers[verdict])
     return image
@@ -237,15 +237,16 @@ def caption_text(job):
     return '\n\n'.join([job_caption(job), *asset_credits(job)]) + '\n'
 
 
-def mux_repeated_video(cycle, wav, output, repeat_count):
-    # Loop the encoded picture and uncompressed audio before the final AAC encode.
-    extra_loops = str(repeat_count - 1)
+def mux_repeated_video(cycles, wav, output):
+    # 바퀴별 영상(첫 바퀴만 도발 문구, 마지막 바퀴만 댓글 문구)을 이어 붙이고 소리는 바퀴 수만큼 반복한다.
+    listing = output.with_suffix('.txt')
+    listing.write_text(''.join(f"file '{path.resolve()}'\n" for path in cycles), encoding='utf-8')
     command = [
         'ffmpeg', '-y', '-loglevel', 'error',
-        '-stream_loop', extra_loops, '-i', str(cycle),
-        '-stream_loop', extra_loops, '-i', str(wav),
+        '-f', 'concat', '-safe', '0', '-i', str(listing),
+        '-stream_loop', str(len(cycles) - 1), '-i', str(wav),
         '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy',
-        '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', str(output),
+        '-c:a', 'aac', '-b:a', '128k', '-shortest', '-movflags', '+faststart', str(output),
     ]
     subprocess.run(command, check=True)
 
@@ -273,23 +274,33 @@ def main():
 
     with TemporaryDirectory(dir=args.output.parent) as tmp:
         wav = Path(tmp) / 'sound.wav'
-        cycle = Path(tmp) / 'cycle.mp4'
         video = Path(tmp) / 'video.mp4'
         audio(wav, info)
-        command = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
-                   '-s', f'{W}x{H}', '-r', str(info['fps']), '-i', '-',
-                   '-c:v', 'libx264', '-preset', 'fast', '-crf', '19', '-pix_fmt', 'yuv420p',
-                   str(cycle)]
-        with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:
-            try:
-                for number in range(info['frames']):
-                    image = compose_frame(number, target, background, args.frames, layers, info)
-                    encoder.stdin.write(image.convert('RGB').tobytes())
-            finally:
-                encoder.stdin.close()
-            if encoder.wait() != 0:
-                raise RuntimeError('FFmpeg 영상 인코딩 실패')
-        mux_repeated_video(cycle, wav, video, repeat_count)
+        encoded = {}
+
+        def encode(hook, cta):
+            if (hook, cta) in encoded:
+                return encoded[hook, cta]
+            cycle = Path(tmp) / f'cycle_{int(hook)}{int(cta)}.mp4'
+            command = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
+                       '-s', f'{W}x{H}', '-r', str(info['fps']), '-i', '-',
+                       '-c:v', 'libx264', '-preset', 'fast', '-crf', '19', '-pix_fmt', 'yuv420p',
+                       str(cycle)]
+            with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:
+                try:
+                    for number in range(info['frames']):
+                        image = compose_frame(number, target, background, args.frames, layers, info,
+                                              hook=hook, cta=cta)
+                        encoder.stdin.write(image.convert('RGB').tobytes())
+                finally:
+                    encoder.stdin.close()
+                if encoder.wait() != 0:
+                    raise RuntimeError('FFmpeg 영상 인코딩 실패')
+            encoded[hook, cta] = cycle
+            return cycle
+
+        cycles = [encode(i == 0, i == repeat_count - 1) for i in range(repeat_count)]
+        mux_repeated_video(cycles, wav, video)
         video.replace(args.output)
     args.output.with_name(args.output.stem + '_캡션.txt').write_text(caption_text(job), encoding='utf-8')
     print('compose done', args.output)
