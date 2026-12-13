@@ -1,5 +1,5 @@
 {
- "offset": 205937282,
+ "offset": 205937283,
  "jobs": {
   "06": {
    "announced": true,
@@ -158,8 +158,10 @@
   },
   "30": {
    "announced": true,
-   "status": "waiting",
-   "since": 1797105292.7182083
+   "status": "done",
+   "since": 1797105292.7182083,
+   "done_at": "2026-12-13 16:14",
+   "check": "🔎 소리 점검 통과 (끝 잡음 없음)"
   },
   "32": {
    "announced": true,
@@ -168,7 +170,7 @@
   }
  },
  "owner": 5843377507,
- "last_msg": 1797177973.2499413,
+ "last_msg": 1797178428.3816476,
  "notice_at": 1797174055.4577177,
  "notify_hint": true,
  "notify": -1006054717788,
@@ -176,6 +178,8 @@
   "date": "2026-12-13",
   "n": 2
  },
- "publish_queue": [],
+ "publish_queue": [
+  "30"
+ ],
  "last_slot": 1797157800
 }
