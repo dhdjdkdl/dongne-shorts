@@ -1,0 +1,26 @@
+{
+  "id": "curve-preview",
+  "title": "STOP THAT PLANE!",
+  "model": {
+    "procedural": "airplane",
+    "variant": "narrowbody",
+    "length_m": 38,
+    "livery": [0.03, 0.13, 0.72],
+    "gear_down": false
+  },
+  "background": {"png": "seoul.png"},
+  "motion": {
+    "duration_s": 4.5,
+    "start_s": 0.0,
+    "pass_s": 3.8,
+    "from": [47.6, 330, 26],
+    "to": [-14.1, -20, 14],
+    "target_distance_m": 62,
+    "rotation": {"roll": 8},
+    "ease": 0.15,
+    "curve": {"offset_m": 14, "until": 0.77, "bank_deg": 13}
+  },
+  "text": {},
+  "caption": "Curve-approach test (not for posting). ✈️",
+  "repeat_count": 3
+}

@@ -64,6 +64,15 @@ def choose_aircraft(used):
     return variant, catalog[variant]
 
 
+def flight_style(side, target):
+    """실제 비행기처럼 자연스러운 변화만 무작위로: 곧게 / 최종 접근선으로 돌아 들어오기, 약한 감속."""
+    style = {'ease': random.choice((0, 0, .1, .2))}
+    if random.random() < .5:
+        sign = side or random.choice((-1, 1))
+        style['curve'] = {'offset_m': sign * random.randint(6, 16), 'until': round((330 - target * .97) / 350, 2), 'bank_deg': random.randint(10, 15)}
+    return style
+
+
 def new_job():
     s = load_state()
     used_aircraft = s.setdefault('used_aircraft', [])
@@ -79,6 +88,8 @@ def new_job():
     crossing_y = target * .97
     start_x = round((330 - crossing_y) * side_slope, 1)
     end_x = round((-20 - crossing_y) * side_slope, 1)
+    # 속도: 4.5초 한 바퀴(영상은 3번 반복) 안에서 정답 시점이 너무 이르거나 늦지 않게
+    pass_s = round(random.uniform(3.5, 4.1), 2)
     n = s['next']
     job = {
         'id': f'{n:03d}',
@@ -87,10 +98,11 @@ def new_job():
                   'length_m': aircraft['length_m'], 'gear_down': False},
         'background': background,
         'motion': {
-            'duration_s': 4.5, 'start_s': 0.0, 'pass_s': 3.8,
+            'duration_s': 4.5, 'start_s': 0.0, 'pass_s': pass_s,
             'from': [start_x, 330, round(26 * height_factor, 1)],
             'to': [end_x, -20, round(14 * height_factor, 1)], 'target_distance_m': target,
             'rotation': {'roll': side * random.randint(6, 10)},
+            **flight_style(side, target),
         },
         'text': CHALLENGE_TEXT,
         'caption': challenge_caption(random.choice(HOOKS)),

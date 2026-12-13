@@ -212,6 +212,20 @@ def plan_frames(scene, motion, corners, scale, base_yaw, *, sky_bottom=None, fol
     slopes = tuple(bound(point[axis] for point in plane) for bound in (min, max) for axis in (0, 1))
     rotation = motion.get('rotation', {})
     roll = rotation.get('roll', 8)
+    # 실제 비행기처럼 자연스러운 변화만: 최종 접근선으로 부드럽게 돌아 들어오기(curve), 살짝 감속(ease).
+    curve = motion.get('curve') or {}
+    offset_m = float(curve.get('offset_m', 0))
+    until = min(max(float(curve.get('until', .8)), .2), 1)
+    ease = min(max(float(motion.get('ease', 0)), 0), .3)
+    max_bank = min(abs(float(curve.get('bank_deg', 12))), 18)
+
+    def path(t):
+        """경로 위치와 진행 방향. 옆 오프셋은 접근선에 합류(until)할 때 0이 되고 기울기도 0이 된다."""
+        k = max(0.0, 1 - t / until)
+        point = begin.lerp(finish, t) + Vector((offset_m * k * k, 0, 0))
+        tangent = (finish - begin) + Vector((-2 * offset_m * k / until if k > 0 else 0, 0, 0))
+        return point, tangent
+
     if follow_path:
         travel = finish - begin
         if not travel.length_squared:
@@ -228,9 +242,16 @@ def plan_frames(scene, motion, corners, scale, base_yaw, *, sky_bottom=None, fol
         u = (frame / FPS - start) / (passed - start)
         if not 0 <= u <= 1:
             continue
-        position = begin.lerp(finish, u)
+        t = u * (1 + ease) - ease * u * u   # 감속: 처음 빠르고 끝에 조금 느림
+        position, tangent = path(t)
         bank = math.radians(roll * math.sin(u * 5))
         if follow_path:
+            if offset_m:
+                # 선회 중엔 도는 쪽으로 기울고, 접근선에 맞춰지며 수평으로 돌아온다 (+Y 축 기울기 = 왼쪽 선회).
+                turn = 1 if offset_m > 0 else -1   # +X(왼쪽)에서 가운데로 펴지는 건 왼쪽 선회
+                level = max(0.0, 1 - t / until)
+                bank = math.radians(turn * max_bank * min(1.0, 3 * level) + roll * .3 * math.sin(u * 5))
+                heading = tangent.to_track_quat('-Y', 'Z').to_matrix().to_4x4()
             attitude = heading @ Matrix.Rotation(bank, 4, 'Y')
         else:
             attitude = Euler((
