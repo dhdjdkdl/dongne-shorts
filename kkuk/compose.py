@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 FONTS = HERE / 'fonts'
 FLAGS = HERE / 'flags'
 W, H = 1080, 1920
-DEFAULT_REPEAT_COUNT = 4
+DEFAULT_REPEAT_COUNT = 3
 INK, WHITE, RED = (20, 18, 24), (255, 255, 255), (235, 30, 40)
 
 
