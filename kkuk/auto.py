@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import meta  # 영상 임시 공개(host/unhost), HTTP, 암호화 도구만 빌려 쓴다
-from reel_job import CHALLENGE_TEXT, asset_credits, background_catalog, challenge_caption, job_caption
+from reel_job import CHALLENGE_TEXT, asset_credits, background_catalog, challenge_caption, job_caption, needs_ai_label
 from telegram_bot import notify as telegram
 
 HERE = Path(__file__).resolve().parent
@@ -130,7 +130,7 @@ def new_job():
                          'yaw': [-left * (approach - 2), -left * approach]},
         },
         'text': CHALLENGE_TEXT,
-        'caption': challenge_caption(random.choice(HOOKS), background),
+        'caption': challenge_caption(random.choice(HOOKS)),
     }
     bg_name = Path(background['png']).stem if background.get('png') else background['polyhaven']
     path = HERE / 'jobs' / f'{n:03d}_비행기_{bg_name}.json'
@@ -204,8 +204,9 @@ def upload(job_path, video):
             uid = os.environ.get('KKUK_IG_USER_ID', '').strip() or '17841464632073897'   # mister.airplane (공개 id)
             base, me = meta.FB, {'username': 'mister.airplane'}
         caption = caption_for_ig(job_caption(job), credits=asset_credits(job))
+        ai_label = {'is_ai_generated': 'true'} if needs_ai_label(job) else {}
         c = meta._post(f'{base}/{uid}/media', media_type='REELS', video_url=url, caption=caption,
-                       share_to_feed='true', access_token=tok)['id']
+                       share_to_feed='true', access_token=tok, **ai_label)['id']
         meta._wait(f'{base}/{c}', tok, 'status_code', ('FINISHED',), ('ERROR', 'EXPIRED'))
         mid = meta._post(f'{base}/{uid}/media_publish', creation_id=c, access_token=tok)['id']
         try: link = meta._get(f'{base}/{mid}', fields='permalink', access_token=tok)['permalink']
