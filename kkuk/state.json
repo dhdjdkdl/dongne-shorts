@@ -23,5 +23,15 @@
  "used_aircraft": [
   "regional",
   "turboprop"
- ]
+ ],
+ "review": {
+  "status": "ready",
+  "id": "004",
+  "job": "004_비행기_clear-sky.json",
+  "video": "꾹멈춰_004_비행기_clear-sky.mp4",
+  "run_id": 49074189156,
+  "publish_at": "2026-12-14T11:00:00+09:00",
+  "job_sha256": "f0cafcf920be1926efdf391e4f111c912f723f06dc5c2ec4ba2f663b327bc4cb",
+  "video_sha256": "ac72f6809f43ecb124c7e96740b081aa3b9c5cd58698ad56ba93fffd9641b0e7"
+ }
 }
