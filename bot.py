@@ -145,30 +145,50 @@ def handle_updates(state, jobs, poll=0):
     for u in ups:
         state['offset'] = u['update_id'] + 1
         state['last_msg'] = time.time()
-        if u.get('my_chat_member') or u.get('channel_post'):
-            on_other_chat(state, u); continue
-        m = u.get('message') or {}
-        chat = m.get('chat', {}).get('id'); text = (m.get('text') or m.get('caption') or '').strip()
-        if not state.get('owner'):
-            if text.startswith('/start'):
-                state['owner'] = chat
-                say(state, '안녕하세요! 동네경제학 제작봇이에요. 이제 이 대화로만 움직여요.\n\n' + HELP)
-            continue
-        if chat != state['owner']:
-            if m.get('chat', {}).get('type') in ('group', 'supergroup'): on_other_chat(state, u)
-            continue
-        if m.get('photo') or (m.get('document') or {}).get('mime_type', '').startswith('image/'):
-            on_photo(state, jobs, m, text)
-        elif text.startswith('/'):
-            on_command(state, jobs, text)
-        elif text and on_proposal_answer(state, text):
-            pass
-        elif text and '빼' in text:
-            on_skip(state, text)
-        elif text:
-            jid = num_job(jobs, text)
-            if jid: start_job(state, jobs, jid)
-            else: say(state, '번호를 알려주세요. 예: "7번 할래" 또는 /시작 07\n(/상태 로 저장된 대본을 볼 수 있어요)')
+        try:   # 한 메시지 처리에서 오류가 나도 같이 온 나머지 메시지(예: 앨범의 다음 사진)는 계속 처리
+            handle_one(state, jobs, u)
+        except Exception as e:
+            print('update error', u.get('update_id'), repr(e)[:300])
+            m = u.get('message') or {}
+            if m.get('photo') or m.get('document'):
+                try: say(state, '⚠️ 사진 한 장을 받다가 오류가 났어요. 그 사진만 다시 보내주세요. (/상태 로 몇 장 받았는지 볼 수 있어요)')
+                except Exception: pass
+
+
+def is_image(m):
+    if m.get('photo'): return True
+    d = m.get('document') or {}
+    return d.get('mime_type', '').startswith('image/') or \
+        os.path.splitext(d.get('file_name', ''))[1].lower() in ('.png', '.jpg', '.jpeg', '.webp')
+
+
+def handle_one(state, jobs, u):
+    if u.get('my_chat_member') or u.get('channel_post'):
+        on_other_chat(state, u); return
+    m = u.get('message') or {}
+    chat = m.get('chat', {}).get('id'); text = (m.get('text') or m.get('caption') or '').strip()
+    if not state.get('owner'):
+        if text.startswith('/start'):
+            state['owner'] = chat
+            say(state, '안녕하세요! 동네경제학 제작봇이에요. 이제 이 대화로만 움직여요.\n\n' + HELP)
+        return
+    if chat != state['owner']:
+        if m.get('chat', {}).get('type') in ('group', 'supergroup'): on_other_chat(state, u)
+        return
+    if is_image(m):
+        on_photo(state, jobs, m, text)
+    elif m.get('document'):
+        say(state, '파일을 받았는데 사진(png·jpg)이 아니라서 못 썼어요. 사진으로 다시 보내주세요.')
+    elif text.startswith('/'):
+        on_command(state, jobs, text)
+    elif text and on_proposal_answer(state, text):
+        pass
+    elif text and '빼' in text:
+        on_skip(state, text)
+    elif text:
+        jid = num_job(jobs, text)
+        if jid: start_job(state, jobs, jid)
+        else: say(state, '번호를 알려주세요. 예: "7번 할래" 또는 /시작 07\n(/상태 로 저장된 대본을 볼 수 있어요)')
 
 
 def on_other_chat(state, u):
@@ -266,7 +286,13 @@ def target_job(state, jobs, text):
 
 
 def on_photo(state, jobs, m, text):
+    # 앨범(여러 장 한 번에)으로 보내면 설명은 첫 장에만 붙는다 → 같은 앨범의 나머지 사진도 그 번호로
+    gid = m.get('media_group_id'); groups = state.setdefault('media_groups', {})
+    if gid and not re.search(r'\d', text or '') and gid in groups: text = groups[gid]['jid']
     jid = target_job(state, jobs, text)
+    if gid and jid:
+        groups[gid] = {'jid': jid, 'at': time.time()}
+        for k in [k for k, v in groups.items() if time.time() - v.get('at', 0) > 86400]: groups.pop(k)
     if jid and state['jobs'].get(jid, {}).get('status') in (None, 'saved'):
         state['jobs'].setdefault(jid, {})['status'] = 'waiting'
     if not jid:
@@ -276,7 +302,15 @@ def on_photo(state, jobs, m, text):
     if not missing:
         say(state, f'{label(jid, info)}: 사진이 이미 다 있어요. 바꾸려면 /사진초기화 {jid} 후 다시 보내주세요.'); return
     fid = m['photo'][-1]['file_id'] if m.get('photo') else m['document']['file_id']
-    download(fid, os.path.join('images', jid, missing[0]))
+    dest = os.path.join('images', jid, missing[0])
+    for i in range(3):   # 텔레그램 일시 오류(502 등)로 사진이 사라지지 않게 세 번까지 다시 받기
+        try:
+            download(fid, dest); break
+        except Exception as e:
+            print('download retry', i, repr(e)[:200])
+            if os.path.exists(dest): os.remove(dest)
+            if i == 2: raise
+            time.sleep(3 * (i + 1))
     n = len(got) + 1
     if n < len(info['need']):
         say(state, f'{label(jid, info)}: 사진 {n}/{len(info["need"])}장 받았어요. {len(info["need"]) - n}장 더 보내주세요.')
