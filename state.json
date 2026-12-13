@@ -1,5 +1,5 @@
 {
- "offset": 205937278,
+ "offset": 205937280,
  "jobs": {
   "06": {
    "announced": true,
@@ -149,8 +149,12 @@
   },
   "29": {
    "announced": true,
-   "status": "waiting",
-   "since": 1797018769.520869
+   "status": "done",
+   "since": 1797018769.520869,
+   "done_at": "2026-12-13 04:32",
+   "youtube": "rHWnSwKn7Zg",
+   "instagram": "https://www.instagram.com/reel/Dg4ByuEBuyU/",
+   "threads": "https://www.threads.com/@town.econ/post/Dg4B5_ihsDb"
   },
   "30": {
    "announced": true,
@@ -164,7 +168,7 @@
   }
  },
  "owner": 5843377507,
- "last_msg": 1797088211.0402553,
+ "last_msg": 1797136284.126976,
  "notice_at": 1797087613.7930088,
  "notify_hint": true,
  "notify": -1006054717788,
