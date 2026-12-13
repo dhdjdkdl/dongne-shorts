@@ -4,10 +4,10 @@
 등록된 배경과 Blender에서 만든 3D 비행기를 합성한다.
 
 ## 자동 업로드 (인스타만)
-- GitHub의 매일 19:07(한국) 예약 실행은 기본 브랜치의 `kkuk.yml`을 사용한다.
+- `kkuk.yml`의 예약 시각은 매일 오전 11시(한국)다. GitHub는 예약 실행에 기본 브랜치의 워크플로를 사용한다.
 - 비밀 `KKUK_IG_TOKEN`(꾹멈춰 인스타 토큰)이 있어야 예약 실행이 돈다. 동네경제학 `IG_TOKEN`·`meta_tokens.enc` 와는 따로다 (꾹멈춰 토큰은 `ig_token.enc`).
 - 작업 번호, 사용한 배경과 게시 링크는 실행한 브랜치의 `kkuk/state.json`에 남긴다.
-- `kkuk-gpt` 버전을 실행하려면 Run workflow의 Branch에서 `kkuk-gpt`를 고른다. job을 비우면 새 작업을 만들고 upload를 체크하면 인스타에도 올린다.
+- `kkuk-gpt` 버전을 실행하려면 Run workflow의 Branch에서 `kkuk-gpt`를 고른다. `action=prepare`에서 job을 비우면 새 작업을 만들고, upload를 체크하면 텔레그램 시안과 게시 예약을 등록한다. `action=daily`는 게시 시각이 지난 시안을 게시하고 다음 시안을 준비한다. 첫 실행에 대기 중인 시안이 없으면 다음 편 시안을 준비한다.
 
 - 작업 파일: `kkuk/jobs/<번호>_<내용>.json` — 3D 모델, 배경, 움직임, 화면 문구, 캡션
 - 실행: Actions 탭 → `kkuk (꾹멈춰 3D 영상)` → Run workflow → 작업 파일 이름 입력 → 끝나면 실행 결과의 Artifacts 에서 mp4·캡션 받기
@@ -46,8 +46,10 @@ CC BY 에셋에는 해당 `model` 또는 `background` 안에 `license`와 `credi
 2. 저장소 폴더에서 `python kkuk/telegram_bot.py chat-id`를 실행한 뒤 숨김 입력창에 새 토큰을 입력한다. 표시된 숫자가 대화 ID다.
 3. GitHub 저장소의 **Settings → Secrets and variables → Actions**에 새 봇 토큰을 `KKUK_TELEGRAM_BOT_TOKEN`, 대화 ID를 `KKUK_TELEGRAM_CHAT_ID`로 등록한다.
 
-게시 옵션을 켜면 완성 MP4와 작업 번호를 먼저 전용 봇 대화로 보낸다. 전송 성공 후 기본 30분 동안 기다렸다가 해당 MP4를 **꾹멈춰 인스타 계정**에 게시한다. GitHub의 Actions 변수 `KKUK_REVIEW_MINUTES`로 1~90분 사이에서 조정할 수 있다. 시안 전송이 실패하면 실행이 게시 단계로 진행되지 않는다.
+오전 11시에 검토를 마친 MP4를 **꾹멈춰 인스타 계정**에 게시한 뒤 다음 편을 렌더링한다. 전용 봇이 다음 편 영상, 작업 번호, 게시 시각, 수정 요청 마감을 보낸다. 기존 영상 파일과 작업이 일치하는지 게시 직전에 확인한다. 시안 전송 실패 또는 게시 보류 상태에서는 그 시안이 게시되지 않는다.
 
-수정할 부분이 있으면 대기 중에 Codex나 Claude에게 작업 번호와 원하는 변경을 알려준다. 에이전트는 메시지에 있는 GitHub 실행 링크의 **시안 검토 대기** 상태를 확인하고 **Cancel workflow**로 먼저 멈춘다. 작업 JSON은 시안을 보내기 전에 브랜치에 저장되므로, 같은 작업을 수정해 새로 실행하면 수정본에 대해 검토 시간이 다시 시작된다.
+수정 요청 마감은 게시 당일 한국 시간 오전 10시 30분이다. 수정할 부분이 있으면 Codex나 Claude에 작업 번호와 변경 내용을 알려준다. 먼저 같은 브랜치에서 `action=hold`, `job=작업 번호`로 보류한다. 수정한 작업 JSON을 올린 뒤 `action=prepare`, `job=같은 작업 파일 이름`, `upload=true`로 실행하면 수정본을 보낸다. 수정본이 오전 10시 30분 전에 준비되면 원래 게시 시각을 사용할 수 있고, 마감 이후에 준비되면 다음 날 오전 11시로 넘어간다.
+
+예약 상태는 `kkuk/state.json`의 `review`에 있다. `publishing`에서 실행이 끊겼으면 인스타 게시 결과를 확인한 뒤 상태를 정리한다.
 
 알림만 확인하려면 Actions에서 실행할 브랜치를 고르고, 작업 이름에 `telegram-test`를 입력한 뒤 `upload`를 끈 상태로 실행한다. 이 모드는 텔레그램 테스트 메시지 한 건을 보낸다.

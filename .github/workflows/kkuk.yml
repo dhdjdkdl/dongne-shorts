@@ -1,25 +1,31 @@
 name: kkuk (꾹멈춰 3D 영상)
 
-# 매일 저녁 7시 7분(한국)에 새 작업을 만든다. 시안 전송과 검토 대기가 끝나면 꾹멈춰 인스타에 올린다.
-# 비밀 KKUK_IG_TOKEN 이 없으면 예약 실행은 아무것도 안 하고 끝난다.
-# 수동 실행: Actions → kkuk → Run workflow. job 을 비우면 새 작업을 만들고, 이름을 넣으면 그 작업만 렌더.
-#           upload 를 끄면 렌더만 하고 결과는 Artifacts 로.
+# 한국 오전 11시에 검토가 끝난 시안을 게시하고, 이어서 다음 편 시안을 만든다.
 on:
   schedule:
-    - cron: "7 10 * * *"
+    - cron: "0 2 * * *"
   workflow_dispatch:
     inputs:
+      action:
+        description: "prepare: 시안 준비, daily: 예약 처리, hold: 게시 보류"
+        type: choice
+        options:
+          - prepare
+          - daily
+          - hold
+        default: prepare
       job:
-        description: "작업 JSON 이름 (비우면 새로 만듦, telegram-test는 알림만 확인)"
+        description: "작업 JSON 이름 또는 보류할 작업 번호 (telegram-test는 알림 테스트)"
         required: false
         default: ""
       upload:
-        description: "인스타에 올리기"
+        description: "prepare에서 텔레그램으로 시안을 보내고 게시 예약하기"
         type: boolean
         default: false
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: kkuk
@@ -51,29 +57,42 @@ jobs:
       KKUK_IG_TOKEN: ${{ secrets.KKUK_IG_TOKEN }}
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - name: 할 일 확인
         id: plan
         env:
-          EVENT: ${{ github.event_name }}
-          WANT_UPLOAD: ${{ inputs.upload }}
-        run: |
-          if [ "$EVENT" = schedule ]; then
-            if [ -z "$KKUK_IG_TOKEN" ]; then echo "KKUK_IG_TOKEN 없음 → 예약 실행 건너뜀"; echo go=false >> "$GITHUB_OUTPUT"; exit 0; fi
-            echo upload=true >> "$GITHUB_OUTPUT"
-          else
-            echo "upload=$WANT_UPLOAD" >> "$GITHUB_OUTPUT"
-          fi
-          echo go=true >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
-        if: steps.plan.outputs.go == 'true'
-      - uses: actions/setup-python@v5
-        if: steps.plan.outputs.go == 'true'
-        with:
-          python-version: "3.11"
-      - name: 작업 파일 정하기
-        if: steps.plan.outputs.go == 'true'
-        env:
+          REVIEW_ACTION: ${{ inputs.action || 'prepare' }}
           REQUESTED_JOB: ${{ inputs.job }}
+          WANT_PREVIEW: ${{ inputs.upload }}
+        run: python kkuk/review.py plan
+      - name: 검토한 영상 받기
+        if: steps.plan.outputs.publish == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: kkuk-video
+          path: reviewed
+          run-id: ${{ steps.plan.outputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: 게시 시안 확인 및 중복 게시 방지 기록
+        if: steps.plan.outputs.publish == 'true'
+        run: |
+          python kkuk/review.py claim reviewed
+          bash kkuk/save_state.sh "$GITHUB_REF_NAME"
+      - name: 검토가 끝난 릴스 게시
+        if: steps.plan.outputs.publish == 'true'
+        env:
+          KKUK_TELEGRAM_BOT_TOKEN: ${{ secrets.KKUK_TELEGRAM_BOT_TOKEN }}
+          KKUK_TELEGRAM_CHAT_ID: ${{ secrets.KKUK_TELEGRAM_CHAT_ID }}
+        run: |
+          python kkuk/review.py publish reviewed
+          bash kkuk/save_state.sh "$GITHUB_REF_NAME"
+      - name: 작업 파일 정하기
+        if: steps.plan.outputs.render == 'true'
+        env:
+          REQUESTED_JOB: ${{ steps.plan.outputs.job }}
         run: |
           if [ -z "$REQUESTED_JOB" ]; then
             python kkuk/auto.py new
@@ -85,53 +104,39 @@ jobs:
             printf 'KKUK_JOB=kkuk/jobs/%s\n' "$REQUESTED_JOB" >> "$GITHUB_ENV"
           fi
       - name: 준비물 설치 (블렌더 bpy, 영상 도구)
-        if: steps.plan.outputs.go == 'true'
+        if: steps.plan.outputs.render == 'true'
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q ffmpeg libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
           python -m pip install -q bpy==4.5.16 pillow numpy opencv-python-headless
       - name: 3D 모델·배경 내려받기
-        if: steps.plan.outputs.go == 'true'
+        if: steps.plan.outputs.render == 'true'
         run: python kkuk/fetch_assets.py "$KKUK_JOB" assets
       - name: 장면 렌더링 (블렌더)
-        if: steps.plan.outputs.go == 'true'
+        if: steps.plan.outputs.render == 'true'
         run: python kkuk/scene.py "$KKUK_JOB" assets frames
       - name: 윤곽선·판정·소리 합치기
-        if: steps.plan.outputs.go == 'true'
+        if: steps.plan.outputs.render == 'true'
         run: |
           mkdir -p out
           name=$(basename -- "$KKUK_JOB" .json)
           python kkuk/compose.py "$KKUK_JOB" frames "out/꾹멈춰_${name}.mp4"
           echo "KKUK_OUT=out/꾹멈춰_${name}.mp4" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
-        if: steps.plan.outputs.go == 'true'
+        if: steps.plan.outputs.render == 'true'
         with:
           name: kkuk-video
           path: out/
           if-no-files-found: error
       - name: 시안 작업 저장
-        if: steps.plan.outputs.go == 'true' && steps.plan.outputs.upload == 'true'
+        if: steps.plan.outputs.preview == 'true'
         run: bash kkuk/save_state.sh "$GITHUB_REF_NAME"
       - name: 텔레그램으로 릴스 시안 보내기
-        id: preview
-        if: steps.plan.outputs.go == 'true' && steps.plan.outputs.upload == 'true'
+        if: steps.plan.outputs.preview == 'true'
         env:
           KKUK_TELEGRAM_BOT_TOKEN: ${{ secrets.KKUK_TELEGRAM_BOT_TOKEN }}
           KKUK_TELEGRAM_CHAT_ID: ${{ secrets.KKUK_TELEGRAM_CHAT_ID }}
-          KKUK_REVIEW_MINUTES: ${{ vars.KKUK_REVIEW_MINUTES || '30' }}
-        run: python kkuk/auto.py preview "$KKUK_JOB" "$KKUK_OUT"
-      - name: 시안 검토 대기
-        id: review
-        if: success() && steps.preview.outcome == 'success'
-        env:
-          REVIEW_SECONDS: ${{ steps.preview.outputs.seconds }}
-        run: sleep "$REVIEW_SECONDS"
-      - name: 인스타 릴스 올리기 (꾹멈춰 계정만)
-        if: success() && steps.review.outcome == 'success'
-        env:
-          KKUK_TELEGRAM_BOT_TOKEN: ${{ secrets.KKUK_TELEGRAM_BOT_TOKEN }}
-          KKUK_TELEGRAM_CHAT_ID: ${{ secrets.KKUK_TELEGRAM_CHAT_ID }}
-        run: python kkuk/auto.py upload "$KKUK_JOB" "$KKUK_OUT"
+        run: python kkuk/review.py preview "$KKUK_JOB" "$KKUK_OUT"
       - name: 기록 저장 (kkuk 폴더만)
-        if: always() && steps.plan.outputs.go == 'true'
+        if: always() && steps.plan.outcome == 'success'
         run: bash kkuk/save_state.sh "$GITHUB_REF_NAME"
