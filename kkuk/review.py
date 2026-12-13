@@ -8,6 +8,7 @@ from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 
 import auto
+from reel_job import job_caption
 from telegram_bot import send_preview
 
 
@@ -54,6 +55,8 @@ def hold(job):
 
 def plan(action, job, queue_preview):
     flags = {'render': 'false', 'preview': 'false', 'publish': 'false'}
+    if action == 'preview-only':
+        return flags | {'render': 'true', 'send_only': 'true', 'job': job_file(job).name}
     if action == 'hold':
         hold(job)
         return flags
@@ -87,6 +90,13 @@ def plan(action, job, queue_preview):
 def sha256(path):
     with path.open('rb') as source:
         return hashlib.file_digest(source, 'sha256').hexdigest()
+
+
+def send_only(job_path, video):
+    job = json.loads(Path(job_path).read_text(encoding='utf-8'))
+    title = job_caption(job).partition('\n')[0] or job['title']
+    receipt = send_preview(video, f'{title}\n✈️ Mr. Airplane 검토용 시안 · 게시 예약 없음')
+    print(f'텔레그램 영상 시안 전송 확인 · 메시지 {receipt["message_id"]}')
 
 
 def preview(job_path, video):
@@ -164,12 +174,14 @@ def main():
                 output.write(f'{key}={value}\n')
     elif command == 'preview':
         preview(*sys.argv[2:])
+    elif command == 'send-only':
+        send_only(*sys.argv[2:])
     elif command == 'claim':
         claim(sys.argv[2])
     elif command == 'publish':
         publish(sys.argv[2])
     else:
-        raise SystemExit('사용법: review.py plan | preview <job.json> <video.mp4> | claim <dir> | publish <dir>')
+        raise SystemExit('사용법: review.py plan | preview <job.json> <video.mp4> | send-only <job.json> <video.mp4> | claim <dir> | publish <dir>')
 
 
 if __name__ == '__main__':

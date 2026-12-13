@@ -7,10 +7,11 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "prepare: 시안 준비, daily: 예약 처리, hold: 게시 보류"
+        description: "prepare: 시안 준비, preview-only: 텔레그램 시안만 전송, daily: 예약 처리, hold: 게시 보류"
         type: choice
         options:
           - prepare
+          - preview-only
           - daily
           - hold
         default: prepare
@@ -54,7 +55,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
-      KKUK_IG_TOKEN: ${{ secrets.KKUK_IG_TOKEN }}
+      KKUK_IG_TOKEN: ${{ inputs.action != 'preview-only' && secrets.KKUK_IG_TOKEN || '' }}
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
@@ -123,7 +124,7 @@ jobs:
           python kkuk/compose.py "$KKUK_JOB" frames "out/꾹멈춰_${name}.mp4"
           echo "KKUK_OUT=out/꾹멈춰_${name}.mp4" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
-        if: steps.plan.outputs.render == 'true'
+        if: steps.plan.outputs.render == 'true' && steps.plan.outputs.send_only != 'true'
         with:
           name: kkuk-video
           path: out/
@@ -137,6 +138,12 @@ jobs:
           KKUK_TELEGRAM_BOT_TOKEN: ${{ secrets.KKUK_TELEGRAM_BOT_TOKEN }}
           KKUK_TELEGRAM_CHAT_ID: ${{ secrets.KKUK_TELEGRAM_CHAT_ID }}
         run: python kkuk/review.py preview "$KKUK_JOB" "$KKUK_OUT"
+      - name: 게시 예약 없이 텔레그램 시안 보내기
+        if: steps.plan.outputs.send_only == 'true'
+        env:
+          KKUK_TELEGRAM_BOT_TOKEN: ${{ secrets.KKUK_TELEGRAM_BOT_TOKEN }}
+          KKUK_TELEGRAM_CHAT_ID: ${{ secrets.KKUK_TELEGRAM_CHAT_ID }}
+        run: python kkuk/review.py send-only "$KKUK_JOB" "$KKUK_OUT"
       - name: 기록 저장 (kkuk 폴더만)
-        if: always() && steps.plan.outcome == 'success'
+        if: always() && steps.plan.outcome == 'success' && steps.plan.outputs.send_only != 'true'
         run: bash kkuk/save_state.sh "$GITHUB_REF_NAME"

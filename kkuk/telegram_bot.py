@@ -70,7 +70,7 @@ def send_preview(video_path, text):
     video = Path(video_path)
     if video.stat().st_size > 50_000_000:
         raise RuntimeError('텔레그램 시안 영상은 50MB 이하여야 해요')
-    call_telegram(token, 'sendVideo', {
+    return call_telegram(token, 'sendVideo', {
         'chat_id': chat, 'caption': text, 'supports_streaming': 'true',
     }, video=video.read_bytes())
 
