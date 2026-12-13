@@ -24,7 +24,7 @@ CC BY 에셋에는 해당 `model` 또는 `background` 안에 `license`와 `credi
 
 ## 배경 PNG
 
-새 작업의 절반은 Poly Haven 무료(CC0) HDRI(도시 경관 60%, 하늘 40%, 안 쓴 것 먼저, 회전 무작위), 나머지는 등록된 PNG다. PNG에는 `background.variation`(좌우 뒤집기·확대·좌우 위치·색감 warm/cool/dusk/haze)을 무작위로 넣어 같은 그림도 매번 다르게 보이게 한다. 실제 도시(real_city)는 뒤집지 않는다.
+새 자동 작업은 저장소에 등록한 PNG 배경만 사용한다. `background.variation`(좌우 뒤집기·확대·좌우 위치·색감 warm/cool/dusk/haze)을 무작위로 넣어 같은 그림도 매번 다르게 보이게 한다. 실제 도시(real_city)는 뒤집지 않는다.
 
 자동 제작은 먼저 최근 덜 사용한 기체를 고르고, `kkuk/aircraft.json`에 등록된 그 기체의 `backgrounds` 후보에서 덜 사용한 조합을 고른다. 동률이면 전체 영상에서 덜 쓴 배경을 먼저 고른다. 가능한 경우 직전 편과 다른 배경을 사용한다. `approach_deg`는 기체별 비스듬한 접근 각도 범위다. 서울과 뉴욕은 실제 랜드마크를 반영한 생성 이미지다. 캡션에는 작업에 등록한 `credit`을 붙인다.
 
