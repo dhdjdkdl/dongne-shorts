@@ -5,17 +5,53 @@ Usage: python scene.py JOB ASSET_DIR OUT_DIR [START END]
 import argparse
 import json
 import math
+from itertools import product
 from pathlib import Path
 
 import bpy
 from mathutils import Euler, Matrix, Vector
+from PIL import Image, ImageOps
 
 import airplane
+from aircraft_models import BUILDERS
+from reel_job import background_details
 
 
 FPS, WIDTH, HEIGHT = 30, 1080, 1920
 CAMERA_POSITION = (0, 0, 1.6)
 FULL_FRAME = (0.0, 0.0, 1.0, 1.0)
+
+
+TONES = {  # 같은 PNG도 매번 다른 느낌이 나게 하는 색감 (곱할 RGB 비율)
+    'warm': (1.06, 1.0, .9), 'cool': (.93, .98, 1.07), 'dusk': (1.08, .93, .88), 'haze': (1.0, 1.0, 1.0),
+}
+
+
+def vary_plate(plate, background):
+    """job의 background.variation(뒤집기·확대·색감)을 PNG에 적용하고, 바뀐 sky_bottom·햇빛 방향을 돌려준다."""
+    var = background.get('variation') or {}
+    if var.get('flip'):
+        plate = ImageOps.mirror(plate)
+        light = dict(background.get('lighting', {}))
+        if 'sun_direction' in light:
+            x, y, z = light['sun_direction']
+            light['sun_direction'] = [-x, y, z]
+            background = background | {'lighting': light}
+    zoom = float(var.get('zoom', 1))
+    if zoom > 1:  # 위쪽을 기준으로 확대하고 좌우는 pan(0~1) 위치를 보여 준다
+        w, h = plate.size
+        cw, ch = round(w / zoom), round(h / zoom)
+        left = round((w - cw) * min(max(float(var.get('pan', .5)), 0), 1))
+        plate = plate.crop((left, 0, left + cw, ch))
+        if background.get('sky_bottom'):
+            background = background | {'sky_bottom': min(1.0, background['sky_bottom'] * zoom)}
+    tone = TONES.get(var.get('tone'))
+    if tone:
+        r, g, b = plate.split()
+        plate = Image.merge('RGB', [c.point(lambda v, k=k: min(255, round(v * k))) for c, k in zip((r, g, b), tone)])
+        if var.get('tone') == 'haze':
+            plate = Image.blend(plate, Image.new('RGB', plate.size, (222, 226, 232)), .12)
+    return plate, background
 
 
 def make_scene(background, asset_dir):
@@ -39,19 +75,38 @@ def make_scene(background, asset_dir):
     scene.view_settings.view_transform = 'AgX'
     scene.view_settings.look = 'AgX - Medium High Contrast'
 
-    world = bpy.data.worlds.new('HDRI')
+    world = bpy.data.worlds.new('Environment')
     scene.world = world
     world.use_nodes = True
     nodes = world.node_tree.nodes
     links = world.node_tree.links
-    environment = nodes.new('ShaderNodeTexEnvironment')
-    environment.image = bpy.data.images.load(str(asset_dir / 'bg.hdr'))
-    mapping = nodes.new('ShaderNodeMapping')
-    coordinates = nodes.new('ShaderNodeTexCoord')
-    mapping.inputs['Rotation'].default_value[2] = math.radians(background.get('rotation_deg', 0))
-    links.new(coordinates.outputs['Generated'], mapping.inputs['Vector'])
-    links.new(mapping.outputs['Vector'], environment.inputs['Vector'])
-    links.new(environment.outputs['Color'], nodes['Background'].inputs['Color'])
+    sky = nodes['Background']
+    if background.get('png'):
+        # Match the model's light to the still image supplying the plate.
+        lighting = background.get('lighting', {})
+        atmosphere = nodes.new('ShaderNodeTexSky')
+        atmosphere.sky_type = 'NISHITA'
+        atmosphere.sun_disc = False
+        atmosphere.sun_elevation = math.radians(lighting.get('elevation_deg', 36))
+        atmosphere.sun_rotation = math.radians(215)
+        sky.inputs['Strength'].default_value = lighting.get('sky_strength', .32)
+        links.new(atmosphere.outputs['Color'], sky.inputs['Color'])
+        bpy.ops.object.light_add(type='SUN')
+        sun = bpy.context.object
+        sun.data.energy = lighting.get('sun_energy', 1.65)
+        sun.data.color = lighting.get('sun_color', (1, .91, .78))
+        sun.data.angle = math.radians(lighting.get('sun_angle_deg', 1.5))
+        direction = Vector(lighting.get('sun_direction', (.82, .58, -.72)))
+        sun.rotation_euler = direction.to_track_quat('-Z', 'Y').to_euler()
+    else:
+        environment = nodes.new('ShaderNodeTexEnvironment')
+        environment.image = bpy.data.images.load(str(asset_dir / 'bg.hdr'))
+        mapping = nodes.new('ShaderNodeMapping')
+        coordinates = nodes.new('ShaderNodeTexCoord')
+        mapping.inputs['Rotation'].default_value[2] = math.radians(background.get('rotation_deg', 0))
+        links.new(coordinates.outputs['Generated'], mapping.inputs['Vector'])
+        links.new(mapping.outputs['Vector'], environment.inputs['Vector'])
+        links.new(environment.outputs['Color'], sky.inputs['Color'])
 
     bpy.ops.object.camera_add(location=CAMERA_POSITION)
     camera = bpy.context.object
@@ -66,12 +121,17 @@ def make_scene(background, asset_dir):
 
 def load_model(model, asset_dir, scene):
     if model.get('procedural') == 'airplane':
-        objects = airplane.build(tuple(model.get('livery', (.05, .18, .55))))
+        variant = model.get('variant', 'narrowbody')
+        builder = airplane.build if variant == 'narrowbody' else BUILDERS.get(variant)
+        if builder is None:
+            raise ValueError(f'등록된 비행기 종류가 아니에요: {variant}')
+        objects = builder(tuple(model.get('livery', (.05, .18, .55))), gear_down=model.get('gear_down', True))
     else:
         camera = scene.camera
+        existing = set(scene.objects)
         bpy.ops.import_scene.gltf(filepath=str(asset_dir / 'model.glb'))
         scene.camera = camera
-        objects = [obj for obj in scene.objects if obj != camera]
+        objects = [obj for obj in scene.objects if obj not in existing]
         for obj in objects:
             if obj.type == 'LIGHT' or (
                 obj.type == 'MESH' and any(name in obj.name for name in model.get('remove_parts', []))
@@ -86,7 +146,12 @@ def load_model(model, asset_dir, scene):
     corners = []
     for obj in meshes:
         evaluated = obj.evaluated_get(depsgraph)
-        corners.extend(evaluated.matrix_world @ Vector(corner) for corner in evaluated.bound_box)
+        bounds = evaluated.bound_box
+        if radius := obj.get('propeller_radius'):
+            # Account for the swept area when the blades rotate between frames.
+            depths = [corner[1] for corner in bounds]
+            bounds = product((-radius, radius), (min(depths), max(depths)), (-radius, radius))
+        corners.extend(evaluated.matrix_world @ Vector(corner) for corner in bounds)
     bounds = [Vector([bound(point[i] for point in corners) for i in range(3)]) for bound in (min, max)]
     size = bounds[1] - bounds[0]
     center = (bounds[0] + bounds[1]) / 2
@@ -134,7 +199,7 @@ def render_region(corners, to_camera, slopes, near, far):
     return left, bottom, right, top
 
 
-def plan_frames(scene, motion, corners, scale, base_yaw):
+def plan_frames(scene, motion, corners, scale, base_yaw, *, sky_bottom=None, follow_path=False):
     nf = round(motion['duration_s'] * FPS)
     start, passed = motion['start_s'], motion['pass_s']
     if passed <= start:
@@ -145,9 +210,18 @@ def plan_frames(scene, motion, corners, scale, base_yaw):
     view = camera.matrix_world.normalized().inverted()
     plane = [point / -point.z for point in camera.data.view_frame(scene=scene)]
     slopes = tuple(bound(point[axis] for point in plane) for bound in (min, max) for axis in (0, 1))
-    rotation = motion.get('rotation', {'pitch': [-12, 8], 'roll': 8, 'yaw': [20, -50]})
-    pitch_start, pitch_end = rotation['pitch']
-    yaw_start, yaw_end = rotation['yaw']
+    rotation = motion.get('rotation', {})
+    roll = rotation.get('roll', 8)
+    if follow_path:
+        travel = finish - begin
+        if not travel.length_squared:
+            raise ValueError('비행기의 출발점과 도착점은 달라야 해요')
+        # Every procedural airframe has its nose along local -Y. Banking around
+        # local Y preserves the nose direction while keeping the wings mobile.
+        heading = travel.to_track_quat('-Y', 'Z').to_matrix().to_4x4()
+    else:
+        pitch_start, pitch_end = rotation.get('pitch', (-12, 8))
+        yaw_start, yaw_end = rotation.get('yaw', (20, -50))
     frames = {}
     distances = {}
     for frame in range(nf):
@@ -155,12 +229,16 @@ def plan_frames(scene, motion, corners, scale, base_yaw):
         if not 0 <= u <= 1:
             continue
         position = begin.lerp(finish, u)
-        angles = Euler((
-            math.radians(pitch_start + (pitch_end - pitch_start) * u),
-            math.radians(rotation['roll'] * math.sin(u * 5)),
-            base_yaw + math.radians(yaw_start + (yaw_end - yaw_start) * u),
-        ))
-        matrix = Matrix.Translation(position) @ angles.to_matrix().to_4x4() @ Matrix.Scale(scale, 4)
+        bank = math.radians(roll * math.sin(u * 5))
+        if follow_path:
+            attitude = heading @ Matrix.Rotation(bank, 4, 'Y')
+        else:
+            attitude = Euler((
+                math.radians(pitch_start + (pitch_end - pitch_start) * u),
+                bank,
+                base_yaw + math.radians(yaw_start + (yaw_end - yaw_start) * u),
+            )).to_matrix().to_4x4()
+        matrix = Matrix.Translation(position) @ attitude @ Matrix.Scale(scale, 4)
         region = render_region(corners, view @ matrix, slopes, camera.data.clip_start, camera.data.clip_end)
         if region is not None:
             frames[frame] = (matrix, region)
@@ -170,6 +248,14 @@ def plan_frames(scene, motion, corners, scale, base_yaw):
     target = min(distances, key=distances.get)
     if target not in frames:
         raise ValueError(f'정답 프레임 {target}에서 모델이 화면 밖에 있어요')
+    if sky_bottom is not None:
+        if not 0 < sky_bottom <= 1:
+            raise ValueError('sky_bottom은 화면 위에서부터의 비율로 지정하세요 (0 초과, 1 이하)')
+        left, bottom, right, top = frames[target][1]
+        if left <= 0 or right >= 1 or bottom <= 0 or top >= 1:
+            raise ValueError(f'정답 프레임 {target}에서 모델의 윤곽이 화면 끝에 닿아요')
+        if 1 - bottom > sky_bottom:
+            raise ValueError(f'정답 프레임 {target}에서 모델이 배경의 하늘 영역을 벗어나요')
     return frames, {
         'target_frame': target, 'frames': nf, 'first': min(frames), 'last': max(frames), 'fps': FPS,
     }
@@ -196,11 +282,14 @@ def render_frames(scene, root, frames, output, start, end, settings):
     render.use_crop_to_border = False
     scene.cycles.samples = settings.get('samples', 10)
     scene.cycles.use_denoising = True
+    propellers = [obj for obj in scene.objects if obj.get('propeller_direction')]
     for frame, (matrix, region) in frames.items():
         path = output / f'obj_{frame:03d}.png'
         if not start <= frame < end or path.exists():
             continue
         root.matrix_world = matrix
+        for obj in propellers:
+            obj.rotation_euler.y = math.radians(frame * 47 % 360) * obj['propeller_direction']
         render.use_border = region != FULL_FRAME
         render.border_min_x, render.border_min_y, render.border_max_x, render.border_max_y = region
         render.filepath = str(path)
@@ -216,11 +305,19 @@ def main():
     parser.add_argument('end', type=int, nargs='?')
     args = parser.parse_args()
     job = json.loads(args.job.read_text(encoding='utf-8'))
+    background = background_details(job['background'])
+    model = {'gear_down': not background.get('png')} | job['model']
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
-    scene = make_scene(job['background'], args.assets.resolve())
-    root, corners, scale, yaw = load_model(job['model'], args.assets.resolve(), scene)
-    frames, info = plan_frames(scene, job['motion'], corners, scale, yaw)
+    if background.get('png'):
+        with Image.open(args.assets / 'bg.png') as plate:
+            plate, background = vary_plate(plate.convert('RGB'), background)
+            ImageOps.fit(plate, (WIDTH, HEIGHT), Image.Resampling.LANCZOS).save(output / 'bg.png')
+    scene = make_scene(background, args.assets.resolve())
+    root, corners, scale, yaw = load_model(model, args.assets.resolve(), scene)
+    frames, info = plan_frames(scene, job['motion'], corners, scale, yaw,
+                              sky_bottom=background.get('sky_bottom'),
+                              follow_path=model.get('procedural') == 'airplane')
     (output / 'info.json').write_text(json.dumps(info), encoding='utf-8')
     print(f'{len(frames)}/{info["frames"]} foreground frames, target {info["target_frame"]}', flush=True)
     end = info['frames'] if args.end is None else args.end

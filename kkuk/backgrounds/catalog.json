@@ -1,0 +1,77 @@
+{
+  "fictional_city": [
+    {
+      "png": "fictional-city.png", "label": "Fictional city", "source": "AI-generated", "sky_bottom": 0.575,
+      "lighting": {
+        "elevation_deg": 20, "sky_strength": 0.36, "sun_energy": 1.35,
+        "sun_color": [1, 0.81, 0.62], "sun_angle_deg": 2.4, "sun_direction": [0.82, 0.58, -0.37]
+      }
+    }
+  ],
+  "real_city": [
+    {
+      "png": "seoul.png", "label": "Seoul, South Korea", "country": "SOUTH KOREA", "flag": "kr.png",
+      "caption_flag": "🇰🇷", "source": "AI-generated", "sky_bottom": 0.53
+    },
+    {
+      "png": "new-york.png", "label": "New York City, USA", "country": "USA", "flag": "us.png",
+      "caption_flag": "🇺🇸", "caption_place": "New York, USA",
+      "source": "AI-generated", "sky_bottom": 0.595
+    },
+    {
+      "png": "paris.png", "label": "Paris, France", "country": "FRANCE", "flag": "fr.png",
+      "caption_flag": "🇫🇷", "source": "AI-generated", "sky_bottom": 0.68,
+      "lighting": {"elevation_deg": 23, "sun_color": [1, 0.83, 0.66]}
+    },
+    {
+      "png": "san-francisco.png", "label": "San Francisco, USA", "country": "USA", "flag": "us.png",
+      "caption_flag": "🇺🇸", "source": "AI-generated", "sky_bottom": 0.72,
+      "lighting": {"sky_strength": 0.42, "sun_energy": 1.25, "sun_angle_deg": 3}
+    },
+    {
+      "png": "sydney.png", "label": "Sydney, Australia", "country": "AUSTRALIA", "flag": "au.png",
+      "caption_flag": "🇦🇺", "source": "AI-generated", "sky_bottom": 0.63
+    },
+    {
+      "png": "london.png", "label": "London, United Kingdom", "country": "UNITED KINGDOM", "flag": "gb.png",
+      "caption_flag": "🇬🇧", "caption_place": "London, UK",
+      "source": "AI-generated", "sky_bottom": 0.67,
+      "lighting": {"sky_strength": 0.46, "sun_energy": 0.95, "sun_color": [0.96, 0.97, 1], "sun_angle_deg": 5}
+    },
+    {
+      "png": "tokyo.png", "label": "Tokyo, Japan", "country": "JAPAN", "flag": "jp.png",
+      "caption_flag": "🇯🇵", "source": "AI-generated", "sky_bottom": 0.64,
+      "lighting": {"sun_color": [0.96, 0.98, 1]}
+    },
+    {
+      "png": "dubai.png", "label": "Dubai, United Arab Emirates", "country": "UAE", "flag": "ae.png",
+      "caption_flag": "🇦🇪", "caption_place": "Dubai, UAE",
+      "source": "AI-generated", "sky_bottom": 0.62,
+      "lighting": {"elevation_deg": 25, "sun_color": [1, 0.83, 0.65], "sun_angle_deg": 3}
+    },
+    {
+      "png": "singapore.png", "label": "Singapore", "country": "SINGAPORE", "flag": "sg.png",
+      "caption_flag": "🇸🇬", "source": "AI-generated", "sky_bottom": 0.69
+    },
+    {
+      "png": "rio-de-janeiro.png", "label": "Rio de Janeiro, Brazil", "country": "BRAZIL", "flag": "br.png",
+      "caption_flag": "🇧🇷", "source": "AI-generated", "sky_bottom": 0.67
+    }
+  ],
+  "sky": [
+    {
+      "png": "clear-sky.png", "label": "Above the clouds", "source": "AI-generated", "sky_bottom": 0.75,
+      "lighting": {
+        "elevation_deg": 44, "sky_strength": 0.48, "sun_energy": 1.15,
+        "sun_color": [1, 0.96, 0.9], "sun_angle_deg": 5, "sun_direction": [0.82, 0.58, -0.97]
+      }
+    },
+    {
+      "png": "open-sky.png", "label": "Open sky", "source": "AI-generated", "sky_bottom": 0.77,
+      "lighting": {
+        "elevation_deg": 49, "sky_strength": 0.38, "sun_energy": 1.8,
+        "sun_color": [0.96, 0.98, 1], "sun_angle_deg": 1.3, "sun_direction": [0.82, 0.58, -1.16]
+      }
+    }
+  ]
+}

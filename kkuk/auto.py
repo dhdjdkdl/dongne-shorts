@@ -1,37 +1,26 @@
 """꾹멈춰 자동화: 새 작업 만들기(new) · 인스타 릴스 올리기(upload).
 
-- new: kkuk/state.json 을 보고 다음 번호 작업 파일을 kkuk/jobs/ 에 만든다.
-  배경은 Poly Haven 하늘 HDRI 중 아직 안 쓴 것(API가 안 되면 아래 FALLBACK 목록), 비행기 색·날아오는 각도·캡션 첫 줄은 무작위.
+- new: kkuk/state.json 을 보고 덜 사용한 기체와 그 기체에 어울리는 배경으로 다음 작업을 만든다.
 - upload: 완성 영상을 꾹멈춰 인스타 계정(비밀 KKUK_IG_TOKEN)에만 릴스로 올린다. 스레드에는 안 올린다.
   동네경제학 토큰(IG_TOKEN, meta_tokens.enc)은 건드리지 않는다. 꾹멈춰 토큰은 7일마다 연장해 kkuk/ig_token.enc 에 암호화 보관.
-  결과는 텔레그램 결과 창(동네경제학 봇과 같은 창)으로 알린다.
+  결과는 Mr. Airplane 전용 텔레그램 봇으로 알린다.
 """
-import json, os, random, sys, time, urllib.parse, urllib.request
+import json, math, os, random, sys, time
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import meta  # 영상 임시 공개(host/unhost), HTTP, 암호화 도구만 빌려 쓴다
+from reel_job import CHALLENGE_TEXT, asset_credits, background_catalog, challenge_caption, job_caption, needs_ai_label
+from telegram_bot import notify as telegram
 
 HERE = Path(__file__).resolve().parent
 STATE = HERE / 'state.json'
 TOK_FILE = HERE / 'ig_token.enc'
-THREE = 'https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/equirectangular/'
-# Poly Haven API 가 안 될 때 쓸 배경 (three.js 저장소에 작은 사본이 있는 것만)
-FALLBACK = {
-    'blouberg_sunrise_2': 'blouberg_sunrise_2_1k.hdr',
-    'venice_sunset': 'venice_sunset_1k.hdr',
-    'quarry_01': 'quarry_01_1k.hdr',
-    'spruit_sunrise': 'spruit_sunrise_1k.hdr',
-    'pedestrian_overpass': 'pedestrian_overpass_1k.hdr',
-    'san_giuseppe_bridge': 'san_giuseppe_bridge_2k.hdr',
-}
-LIVERIES = [  # 꼬리·띠 색
-    [0.05, 0.18, 0.55], [0.75, 0.05, 0.08], [0.02, 0.45, 0.30], [0.95, 0.45, 0.02],
-    [0.35, 0.10, 0.55], [0.02, 0.55, 0.75], [0.10, 0.10, 0.12], [0.85, 0.65, 0.05],
-]
-HOOKS = ['상위 1%만 멈출 수 있다 ✈️', '한 번에 멈추면 진짜 고수 ✈️', '이거 멈추는 사람 거의 없음 ✈️',
-         '몇 번 만에 성공했어? ✈️', '눈 깜빡이면 놓친다 ✈️']
-TAGS = '#반사신경 #타이밍게임 #멈춰챌린지 #반사신경테스트 #pausechallenge'
+AIRCRAFT = HERE / 'aircraft.json'
+HOOKS = ['Can you stop it on the first try? ✈️', 'How many tries will it take? ✈️',
+         'Can you catch the perfect frame? ✈️', 'How good is your timing? ✈️',
+         'One plane, one perfect frame. ✈️']
 
 
 def load_state():
@@ -42,45 +31,77 @@ def save_state(s):
     STATE.write_text(json.dumps(s, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
 
 
-def _sky_pool():
-    """Poly Haven 하늘·야외 HDRI 이름들. 밤·실내는 뺀다 (비행기가 안 보임)."""
-    try:
-        req = urllib.request.Request('https://api.polyhaven.com/assets?t=hdris', headers={'User-Agent': 'kkuk-bot'})
-        data = json.load(urllib.request.urlopen(req, timeout=30))
-        names = [k for k, v in data.items() if {'skies', 'outdoor'} & set(v.get('categories', []))
-                 and not {'night', 'indoor', 'studio'} & set(v.get('categories', []))]
-        if names: return names, True
-    except Exception as e:
-        print('polyhaven api 실패, 기본 목록 사용:', repr(e)[:200])
-    return list(FALLBACK), False
+def choose_background(variant, allowed, used_aircraft, used_bg):
+    registered = background_catalog()
+    if not allowed or any(name not in registered for name in allowed):
+        raise ValueError(f'{variant}: aircraft.json의 배경 후보를 등록된 PNG 파일로 지정하세요')
+    recent = used_bg[-1] if used_bg else None
+    candidates = [name for name in allowed if name != recent] or allowed
+
+    # Older states have background entries from before aircraft history was added.
+    paired = zip(reversed(used_aircraft), reversed(used_bg))
+    pair_uses = Counter(name for aircraft, name in paired if aircraft == variant)
+    total_uses = Counter(used_bg)
+    chosen = min(candidates, key=lambda name: (pair_uses[name], total_uses[name]))
+    return registered[chosen]
+
+
+def vary_png(background):
+    """같은 PNG도 매번 다르게: 좌우 뒤집기(실제 도시는 제외), 확대·좌우 위치, 색감."""
+    real = background.get('category') == 'real_city'
+    zoom = random.choice((1.0, 1.06, 1.12))
+    return {'flip': (not real) and random.random() < .5, 'zoom': zoom,
+            'pan': round(random.random(), 2) if zoom > 1 else .5,
+            'tone': random.choice((None, 'warm', 'cool', 'dusk', 'haze'))}
+
+
+def choose_aircraft(used):
+    catalog = json.loads(AIRCRAFT.read_text(encoding='utf-8'))
+    recent = used[-1] if used else None
+    candidates = [key for key in catalog if key != recent] or list(catalog)
+    fewest = min(used.count(key) for key in candidates)
+    variant = random.choice([key for key in candidates if used.count(key) == fewest])
+    return variant, catalog[variant]
 
 
 def new_job():
     s = load_state()
-    names, online = _sky_pool()
-    fresh = [n for n in names if n not in s['used_bg']] or names
-    bg = random.choice(fresh)
+    used_aircraft = s.setdefault('used_aircraft', [])
+    variant, aircraft = choose_aircraft(used_aircraft)
+    background = choose_background(variant, aircraft.get('backgrounds'), used_aircraft, s['used_bg'])
+    background['variation'] = vary_png(background)
+    target = aircraft['target_distance_m']
+    height_factor = target / 62
+    side = random.choice((-1, 0, 1))
+    approach = random.randint(*aircraft['approach_deg'])
+    side_slope = side * math.tan(math.radians(approach))
+    # Pass near the middle of the camera view at the selected model's target distance.
+    crossing_y = target * .97
+    start_x = round((330 - crossing_y) * side_slope, 1)
+    end_x = round((-20 - crossing_y) * side_slope, 1)
     n = s['next']
     job = {
         'id': f'{n:03d}',
-        'title': '비행기가 선에 딱 들어올 때',
-        'model': {'procedural': 'airplane', 'livery': random.choice(LIVERIES), 'length_m': 38},
-        'background': {'polyhaven': bg, 'rotation_deg': random.randrange(0, 360, 15)},
+        'title': CHALLENGE_TEXT['top'],
+        'model': {'procedural': 'airplane', 'variant': variant, 'livery': aircraft['livery'],
+                  'length_m': aircraft['length_m'], 'gear_down': False},
+        'background': background,
         'motion': {
             'duration_s': 4.5, 'start_s': 0.0, 'pass_s': 3.8,
-            'from': [random.choice([-1, 1]) * random.randint(0, 14), 330, random.randint(10, 26)],
-            'to': [0, -20, 6], 'target_distance_m': 55.0,
-            'rotation': {'pitch': [-3, -3], 'roll': random.choice([-4, -3, 3, 4]), 'yaw': [2, -2]},
+            'from': [start_x, 330, round(26 * height_factor, 1)],
+            'to': [end_x, -20, round(14 * height_factor, 1)], 'target_distance_m': target,
+            'rotation': {'roll': side * random.randint(6, 10)},
         },
-        'text': {'perfect': 'PERFECT!'},
-        'caption': f'{random.choice(HOOKS)}\n비행기가 빨간 선에 딱 들어올 때 화면을 꾹 눌러 보세요.\n'
-                   f'성공하면 댓글에 "꾹" 남기기!\n\n{TAGS}\n\n배경: Poly Haven (CC0)',
+        'text': CHALLENGE_TEXT,
+        'caption': challenge_caption(random.choice(HOOKS)),
     }
-    if bg in FALLBACK: job['background']['fallback_url'] = THREE + FALLBACK[bg]
-    path = HERE / 'jobs' / f'{n:03d}_비행기_{bg}.json'
-    path.write_text(json.dumps(job, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    bg_name = Path(background['png']).stem
+    path = HERE / 'jobs' / f'{n:03d}_비행기_{bg_name}.json'
+    with path.open('x', encoding='utf-8') as output:
+        output.write(json.dumps(job, ensure_ascii=False, indent=2) + '\n')
     s['next'] = n + 1
-    s['used_bg'].append(bg)
+    s['used_bg'].append(background['png'])
+    used_aircraft.append(variant)
     save_state(s)
     print(path.name)
     return path
@@ -113,23 +134,7 @@ def token(say):
     return t['ig']
 
 
-def telegram(text):
-    tok = os.environ.get('TELEGRAM_BOT_TOKEN', '').strip()
-    try:
-        st = json.load(open(HERE.parent / 'state.json', encoding='utf-8'))
-        chat = st.get('notify') or st.get('owner')
-    except Exception:
-        chat = None
-    print(text)
-    if not (tok and chat): return
-    try:
-        urllib.request.urlopen(f'https://api.telegram.org/bot{tok}/sendMessage',
-                               urllib.parse.urlencode({'chat_id': chat, 'text': text}).encode(), timeout=30)
-    except Exception as e:
-        print('telegram 실패', repr(e)[:200])
-
-
-def caption_for_ig(caption, limit=5):
+def caption_for_ig(caption, limit=5, *, credits=()):
     """해시태그 5개까지 (인스타 제한)."""
     tags = []
     for w in caption.split():
@@ -137,9 +142,15 @@ def caption_for_ig(caption, limit=5):
     lines = [l for l in caption.splitlines() if not l.strip().startswith('#')]
     body = '\n'.join(lines).strip()
     credit = ''
-    if body.splitlines() and body.splitlines()[-1].startswith('배경:'):
-        credit = body.splitlines()[-1]; body = '\n'.join(body.splitlines()[:-1]).rstrip()
-    return '\n\n'.join(x for x in (body, ' '.join(tags[:limit]), credit) if x)[:2200]
+    body_lines = body.splitlines()
+    if body_lines and body_lines[-1].startswith(('Background:', '배경:')):
+        credit = body_lines.pop()
+        body = '\n'.join(body_lines).rstrip()
+    footer = '\n\n'.join(x for x in (' '.join(tags[:limit]), credit, *credits) if x)
+    if not footer:
+        return body[:2200]
+    body = body[:max(0, 2198 - len(footer))].rstrip()
+    return '\n\n'.join(x for x in (body, footer) if x)[:2200]
 
 
 def upload(job_path, video):
@@ -155,8 +166,10 @@ def upload(job_path, video):
         else:
             uid = os.environ.get('KKUK_IG_USER_ID', '').strip() or '17841464632073897'   # mister.airplane (공개 id)
             base, me = meta.FB, {'username': 'mister.airplane'}
-        c = meta._post(f'{base}/{uid}/media', media_type='REELS', video_url=url, caption=caption_for_ig(job['caption']),
-                       share_to_feed='true', access_token=tok)['id']
+        caption = caption_for_ig(job_caption(job), credits=asset_credits(job))
+        ai_label = {'is_ai_generated': 'true'} if needs_ai_label(job) else {}
+        c = meta._post(f'{base}/{uid}/media', media_type='REELS', video_url=url, caption=caption,
+                       share_to_feed='true', access_token=tok, **ai_label)['id']
         meta._wait(f'{base}/{c}', tok, 'status_code', ('FINISHED',), ('ERROR', 'EXPIRED'))
         mid = meta._post(f'{base}/{uid}/media_publish', creation_id=c, access_token=tok)['id']
         try: link = meta._get(f'{base}/{mid}', fields='permalink', access_token=tok)['permalink']
@@ -167,9 +180,12 @@ def upload(job_path, video):
     finally:
         meta.unhost(asset)
     s = load_state()
-    s['posts'].append({'id': job['id'], 'bg': job['background'].get('polyhaven'), 'link': link, 'at': time.strftime('%Y-%m-%d %H:%M')})
+    background = job['background']
+    s['posts'].append({'id': job['id'], 'bg': background.get('png') or background.get('polyhaven'),
+                       'link': link, 'at': time.strftime('%Y-%m-%d %H:%M')})
     save_state(s)
     telegram(f'✈️ Mr. Airplane {job["id"]} 인스타 릴스 올림\n{link}')
+    return link
 
 
 if __name__ == '__main__':

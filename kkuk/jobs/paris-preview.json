@@ -1,0 +1,25 @@
+{
+  "id": "paris-preview",
+  "title": "Paris, France",
+  "model": {
+    "procedural": "airplane",
+    "variant": "narrowbody",
+    "length_m": 38,
+    "livery": [0.03, 0.13, 0.72],
+    "gear_down": false
+  },
+  "background": {"png": "paris.png"},
+  "motion": {
+    "duration_s": 4.5,
+    "start_s": 0.0,
+    "pass_s": 3.8,
+    "from": [-45, 330, 26],
+    "to": [12, -20, 14],
+    "target_distance_m": 62,
+    "rotation": {"roll": -10}
+  },
+  "text": {},
+  "caption": "A jet over Paris at golden hour. ✈️\nTap when the plane fits the red outline.\nGot it? Comment \"PERFECT!\"\n\n#Aviation #Airplane #France #PauseChallenge",
+  "repeat_count": 3,
+  "render": {"foreground_percent": 67, "samples": 12}
+}

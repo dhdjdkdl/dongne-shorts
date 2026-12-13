@@ -12,20 +12,84 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from reel_job import asset_credits, background_catalog, job_caption, viewer_text
 
-FONTS = Path(__file__).resolve().parent / 'fonts'
+
+HERE = Path(__file__).resolve().parent
+FONTS = HERE / 'fonts'
+FLAGS = HERE / 'flags'
+CHALLENGE_FONT = FONTS / 'BlackHanSans-Regular.ttf'
+DETAIL_FONT = FONTS / 'LiberationSans-Bold.ttf'
 W, H = 1080, 1920
+DEFAULT_REPEAT_COUNT = 3
 INK, WHITE, RED = (20, 18, 24), (255, 255, 255), (235, 30, 40)
 
 
-def font(size):
-    return ImageFont.truetype(str(FONTS / 'BlackHanSans-Regular.ttf'), size)
+def font(size, font_path=CHALLENGE_FONT):
+    return ImageFont.truetype(str(font_path), size)
 
 
 def centered_text(draw, y, text, face, color, stroke=0):
     width = draw.textlength(text, font=face)
     draw.text(((W - width) / 2, y), text, font=face, fill=color,
               stroke_width=stroke, stroke_fill=INK)
+
+
+def fitting_font(text, size, available_width, font_path=CHALLENGE_FONT):
+    face = font(size, font_path)
+    width = face.getlength(text)
+    if width <= available_width:
+        return face
+    return font(max(1, math.floor(size * available_width / width)), font_path)
+
+
+def city_flag(entry):
+    if entry.get('category') != 'real_city' or not (name := entry.get('flag')):
+        return None
+    path = FLAGS / name
+    if Path(name).name != name or path.suffix.lower() != '.png' or not path.is_file():
+        raise ValueError(f'등록한 국기 PNG를 kkuk/flags에서 찾을 수 없어요: {name}')
+    return path
+
+
+def draw_challenge_text(base, text):
+    draw = ImageDraw.Draw(base)
+    if headline := text.get('top'):
+        face = fitting_font(headline, 88, W - 96)
+        width = round(draw.textlength(headline, font=face))
+        left = (W - width) // 2
+        draw.text((left, 200), headline, font=face, fill=WHITE, stroke_width=7, stroke_fill=INK)
+    if instruction := text.get('sub'):
+        face = fitting_font(instruction, 54, W - 96)
+        centered_text(draw, 307, instruction, face, (255, 225, 70), 5)
+
+
+def draw_city_challenge_text(base, text, flag_path, country):
+    draw = ImageDraw.Draw(base)
+    outline = (14, 27, 48)
+    white = (249, 252, 255)
+    if headline := text.get('top'):
+        face = fitting_font(headline, 97, W - 166)
+        shadow = (*outline, 125)
+        draw.text((W // 2, 269), headline, font=face, anchor='mm', fill=shadow,
+                  stroke_width=7, stroke_fill=shadow)
+        draw.text((W // 2, 265), headline, font=face, anchor='mm', fill=white,
+                  stroke_width=5, stroke_fill=outline)
+    if instruction := text.get('sub'):
+        font_path = DETAIL_FONT if instruction.isascii() else CHALLENGE_FONT
+        face = fitting_font(instruction, 42, W - 166, font_path)
+        draw.text((W // 2, 353), instruction, font=face, anchor='mm',
+                  fill=(255, 223, 88), stroke_width=3, stroke_fill=outline)
+    with Image.open(flag_path) as source:
+        flag = source.convert('RGBA')
+    flag = flag.resize((58, round(58 * flag.height / flag.width)), Image.Resampling.LANCZOS)
+    face = font(35, DETAIL_FONT)
+    width = flag.width + 16 + round(draw.textlength(country, font=face))
+    left, y = (W - width) // 2, 443
+    draw.rounded_rectangle((left - 20, y - 32, left + width + 20, y + 32), radius=16,
+                           fill=(12, 29, 51, 232), outline=(255, 255, 255, 100), width=2)
+    base.alpha_composite(flag, (left, y - flag.height // 2))
+    draw.text((left + flag.width + 16, y), country, font=face, anchor='lm', fill=white)
 
 
 def foreground(path):
@@ -62,21 +126,41 @@ def outline_layer(path):
     return layer
 
 
-def overlays(text, target_image):
-    """화면 문구는 없이 빨간 윤곽선만. 딱 맞는 프레임에만 PERFECT! 를 띄운다."""
-    base = outline_layer(target_image)
-    results = {'early': base, 'late': base}
+def perfect_layer(label, *, city_top=None):
     layer = Image.new('RGBA', (W, H))
     draw = ImageDraw.Draw(layer)
+    if city_top is not None:
+        face = fitting_font(label, 95, W - 166)
+        width = draw.textlength(label, font=face)
+        left = (W - width) / 2 - 43
+        draw.rounded_rectangle((left, city_top, W - left, city_top + 118), radius=28,
+                               outline=(255, 156, 191, 225), fill=(17, 25, 43, 236), width=3)
+        draw.text((W // 2, city_top + 57), label, font=face, anchor='mm', fill=(255, 115, 160))
+        return layer
+
     face = font(110)
-    label = text.get('perfect', 'PERFECT!')
     width = draw.textlength(label, font=face)
     draw.rounded_rectangle([(W - width) / 2 - 55, 1370, (W + width) / 2 + 55, 1540],
                            radius=40, fill=(15, 15, 20, 200))
     _, top, _, bottom = face.getbbox(label)
     centered_text(draw, 1455 - (top + bottom) / 2, label, face, (255, 79, 139))
-    results['perfect'] = Image.alpha_composite(base, layer)
-    return results
+    return layer
+
+
+def overlays(text, target_image, *, background=None):
+    """Keep the challenge text fixed and show the verdict only on the target frame."""
+    base = outline_layer(target_image)
+    city_top = None
+    entry = background_catalog().get((background or {}).get('png'), {})
+    if flag_path := city_flag(entry):
+        outline_bottom = base.getbbox()[3]
+        skyline_top = round(entry.get('sky_bottom', 1) * H)
+        city_top = max(outline_bottom + 32, min(1014, skyline_top - 134))
+        draw_city_challenge_text(base, text, flag_path, entry['country'])
+    else:
+        draw_challenge_text(base, text)
+    perfect = perfect_layer(text.get('perfect', 'PERFECT!'), city_top=city_top)
+    return {'early': base, 'late': base, 'perfect': Image.alpha_composite(base, perfect)}
 
 
 def compose_frame(number, target, background, frames, layers):
@@ -111,9 +195,20 @@ def audio(path, info):
 
 
 def caption_text(job):
-    caption = job['caption'].rstrip()
-    credits = [asset['credit'].strip() for asset in (job['model'], job['background']) if asset.get('credit')]
-    return '\n\n'.join([caption, *credits]) + '\n'
+    return '\n\n'.join([job_caption(job), *asset_credits(job)]) + '\n'
+
+
+def mux_repeated_video(cycle, wav, output, repeat_count):
+    # Loop the encoded picture and uncompressed audio before the final AAC encode.
+    extra_loops = str(repeat_count - 1)
+    command = [
+        'ffmpeg', '-y', '-loglevel', 'error',
+        '-stream_loop', extra_loops, '-i', str(cycle),
+        '-stream_loop', extra_loops, '-i', str(wav),
+        '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy',
+        '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', str(output),
+    ]
+    subprocess.run(command, check=True)
 
 
 def main():
@@ -128,19 +223,24 @@ def main():
     target = info['target_frame']
     with Image.open(args.frames / 'bg.png') as image:
         background = image.convert('RGBA')
-    layers = overlays(job['text'], args.frames / f'obj_{target:03d}.png')
+    layers = overlays(viewer_text(job), args.frames / f'obj_{target:03d}.png', background=job['background'])
     if args.preview_frame is not None:
         compose_frame(args.preview_frame, target, background, args.frames, layers).convert('RGB').save(args.output)
         return
 
+    repeat_count = job.get('repeat_count', DEFAULT_REPEAT_COUNT)
+    if type(repeat_count) is not int or repeat_count < 1:
+        raise ValueError('repeat_count must be a positive integer')
+
     with TemporaryDirectory(dir=args.output.parent) as tmp:
         wav = Path(tmp) / 'sound.wav'
+        cycle = Path(tmp) / 'cycle.mp4'
         video = Path(tmp) / 'video.mp4'
         audio(wav, info)
         command = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
-                   '-s', f'{W}x{H}', '-r', str(info['fps']), '-i', '-', '-i', str(wav),
+                   '-s', f'{W}x{H}', '-r', str(info['fps']), '-i', '-',
                    '-c:v', 'libx264', '-preset', 'fast', '-crf', '19', '-pix_fmt', 'yuv420p',
-                   '-c:a', 'aac', '-b:a', '128k', '-shortest', '-movflags', '+faststart', str(video)]
+                   str(cycle)]
         with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:
             try:
                 for number in range(info['frames']):
@@ -150,6 +250,7 @@ def main():
                 encoder.stdin.close()
             if encoder.wait() != 0:
                 raise RuntimeError('FFmpeg 영상 인코딩 실패')
+        mux_repeated_video(cycle, wav, video, repeat_count)
         video.replace(args.output)
     args.output.with_name(args.output.stem + '_캡션.txt').write_text(caption_text(job), encoding='utf-8')
     print('compose done', args.output)
