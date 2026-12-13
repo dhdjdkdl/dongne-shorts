@@ -18,9 +18,11 @@ HERE = Path(__file__).resolve().parent
 STATE = HERE / 'state.json'
 TOK_FILE = HERE / 'ig_token.enc'
 AIRCRAFT = HERE / 'aircraft.json'
-HOOKS = ['Can you stop it on the first try? ✈️', 'How many tries will it take? ✈️',
-         'Can you catch the perfect frame? ✈️', 'How good is your timing? ✈️',
-         'One plane, one perfect frame. ✈️']
+# 댓글 유도: 숫자 하나만 쓰면 되게. 가끔 친구 태그 문구를 섞는다.
+CAPTION_HOOK = 'Stopped it on try #__? Drop your number. ✈️'
+CAPTION_CTAS = ['Comment your number 👇'] * 3 + ["Tag a friend who can't stop it 👀"]
+SCREEN_HOOKS = ['ONLY 3% CAN STOP IT', 'MOST PEOPLE MISS THIS', 'CAN YOU DO IT FIRST TRY?', 'BET YOU CAN\'T STOP IT']
+SCREEN_CTAS = ['How many tries did it take?\nComment a number ↓'] * 3 + ["Tag a friend who\ncan't stop it ↓"]
 
 
 def load_state():
@@ -104,8 +106,8 @@ def new_job():
             'rotation': {'roll': side * random.randint(6, 10)},
             **flight_style(side, target),
         },
-        'text': CHALLENGE_TEXT,
-        'caption': challenge_caption(random.choice(HOOKS)),
+        'text': CHALLENGE_TEXT | {'hook': random.choice(SCREEN_HOOKS), 'cta': random.choice(SCREEN_CTAS)},
+        'caption': challenge_caption(CAPTION_HOOK, random.choice(CAPTION_CTAS)),
     }
     bg_name = Path(background['png']).stem
     path = HERE / 'jobs' / f'{n:03d}_비행기_{bg_name}.json'

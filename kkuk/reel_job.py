@@ -30,9 +30,13 @@ def viewer_text(job):
     return defaults | job['text']
 
 
-def challenge_caption(hook):
+def legacy_challenge_caption(hook):
     return (f'{hook}\nTap when the plane fits the red outline.\n'
             f'Got it? Comment "PERFECT!"\n\n{TAGS}')
+
+
+def challenge_caption(hook, cta='Comment your number 👇'):
+    return f'{hook}\nTap when the plane fits the red outline.\n{cta}\n\n{TAGS}'
 
 
 def normalize_challenge_caption(caption):
@@ -42,9 +46,9 @@ def normalize_challenge_caption(caption):
     # Older automatically generated jobs used this exact instruction and CTA.
     if lines[1:3] == ['비행기가 빨간 선에 딱 들어올 때 화면을 꾹 눌러 보세요.',
                      '성공하면 댓글에 "꾹" 남기기!']:
-        return challenge_caption('Can you stop it on the first try? ✈️')
+        return legacy_challenge_caption('Can you stop it on the first try? ✈️')
     body, _, footer = caption.rpartition('\n\nBackground: ')
-    if body == challenge_caption(lines[0]) and '\n' not in footer:
+    if body == legacy_challenge_caption(lines[0]) and '\n' not in footer:
         if footer == 'Poly Haven (CC0)' or footer.startswith('AI-generated · '):
             return body
     return caption

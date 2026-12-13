@@ -147,28 +147,67 @@ def perfect_layer(label, *, city_top=None):
     return layer
 
 
+HOOK_FRAMES = 24      # 첫 0.8초: 윤곽선 깜빡임 + 도발 문구
+BLINK_FRAMES = 4
+
+
+def banner_layer(lines, y_center, *, color=WHITE, size=70):
+    """화면 아래쪽 어두운 상자 안에 짧은 문구 (1~2줄)."""
+    layer = Image.new('RGBA', (W, H))
+    draw = ImageDraw.Draw(layer)
+    faces = [fitting_font(line, size, W - 200, DETAIL_FONT) for line in lines]
+    heights = [face.getbbox(line)[3] - face.getbbox(line)[1] for face, line in zip(faces, lines)]
+    gap = 26
+    total = sum(heights) + gap * (len(lines) - 1)
+    widths = [draw.textlength(line, font=face) for face, line in zip(faces, lines)]
+    box_w = max(widths) + 110
+    top = y_center - total / 2
+    draw.rounded_rectangle(((W - box_w) / 2, top - 45, (W + box_w) / 2, top + total + 45),
+                           radius=36, fill=(15, 15, 20, 215))
+    y = top
+    for face, line, height in zip(faces, lines, heights):
+        draw.text((W // 2, y + height / 2), line, font=face, anchor='mm', fill=color,
+                  stroke_width=3, stroke_fill=INK)
+        y += height + gap
+    return layer
+
+
 def overlays(text, target_image, *, background=None):
     """Keep the challenge text fixed and show the verdict only on the target frame."""
-    base = outline_layer(target_image)
+    outline = outline_layer(target_image)
+    words = Image.new('RGBA', (W, H))
     city_top = None
     entry = background_catalog().get((background or {}).get('png'), {})
     if flag_path := city_flag(entry):
-        outline_bottom = base.getbbox()[3]
+        outline_bottom = outline.getbbox()[3]
         skyline_top = round(entry.get('sky_bottom', 1) * H)
         city_top = max(outline_bottom + 32, min(1014, skyline_top - 134))
-        draw_city_challenge_text(base, text, flag_path, entry['country'])
+        draw_city_challenge_text(words, text, flag_path, entry['country'])
     else:
-        draw_challenge_text(base, text)
+        draw_challenge_text(words, text)
+    base = Image.alpha_composite(outline, words)
     perfect = perfect_layer(text.get('perfect', 'PERFECT!'), city_top=city_top)
-    return {'early': base, 'late': base, 'perfect': Image.alpha_composite(base, perfect)}
+    banner_y = (city_top + 59) if city_top is not None else 1455
+    layers = {'early': base, 'late': base, 'perfect': Image.alpha_composite(base, perfect)}
+    if hook := text.get('hook'):
+        taunt = banner_layer([hook], banner_y, color=(255, 223, 88), size=66)
+        layers['hook_on'] = Image.alpha_composite(base, taunt)
+        layers['hook_off'] = Image.alpha_composite(words, taunt)
+    if cta := text.get('cta'):
+        layers['cta'] = Image.alpha_composite(base, banner_layer(cta.split('\n'), banner_y, size=62))
+    return layers
 
 
-def compose_frame(number, target, background, frames, layers):
+def compose_frame(number, target, background, frames, layers, info=None, *, hook=True, cta=True):
     image = background.copy()
     path = frames / f'obj_{number:03d}.png'
     if path.exists():
         image.alpha_composite(foreground(path))
     verdict = 'early' if number < target else 'late' if number > target else 'perfect'
+    if hook and verdict == 'early' and number < HOOK_FRAMES and 'hook_on' in layers:
+        verdict = 'hook_on' if (number // BLINK_FRAMES) % 2 == 0 else 'hook_off'
+    elif cta and verdict == 'late' and info and number > info['last'] and 'cta' in layers:
+        verdict = 'cta'
     image.alpha_composite(layers[verdict])
     return image
 
@@ -198,15 +237,16 @@ def caption_text(job):
     return '\n\n'.join([job_caption(job), *asset_credits(job)]) + '\n'
 
 
-def mux_repeated_video(cycle, wav, output, repeat_count):
-    # Loop the encoded picture and uncompressed audio before the final AAC encode.
-    extra_loops = str(repeat_count - 1)
+def mux_repeated_video(cycles, wav, output):
+    # 바퀴별 영상(첫 바퀴만 도발 문구, 마지막 바퀴만 댓글 문구)을 이어 붙이고 소리는 바퀴 수만큼 반복한다.
+    listing = output.with_suffix('.txt')
+    listing.write_text(''.join(f"file '{path.resolve()}'\n" for path in cycles), encoding='utf-8')
     command = [
         'ffmpeg', '-y', '-loglevel', 'error',
-        '-stream_loop', extra_loops, '-i', str(cycle),
-        '-stream_loop', extra_loops, '-i', str(wav),
+        '-f', 'concat', '-safe', '0', '-i', str(listing),
+        '-stream_loop', str(len(cycles) - 1), '-i', str(wav),
         '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy',
-        '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', str(output),
+        '-c:a', 'aac', '-b:a', '128k', '-shortest', '-movflags', '+faststart', str(output),
     ]
     subprocess.run(command, check=True)
 
@@ -225,7 +265,7 @@ def main():
         background = image.convert('RGBA')
     layers = overlays(viewer_text(job), args.frames / f'obj_{target:03d}.png', background=job['background'])
     if args.preview_frame is not None:
-        compose_frame(args.preview_frame, target, background, args.frames, layers).convert('RGB').save(args.output)
+        compose_frame(args.preview_frame, target, background, args.frames, layers, info).convert('RGB').save(args.output)
         return
 
     repeat_count = job.get('repeat_count', DEFAULT_REPEAT_COUNT)
@@ -234,23 +274,33 @@ def main():
 
     with TemporaryDirectory(dir=args.output.parent) as tmp:
         wav = Path(tmp) / 'sound.wav'
-        cycle = Path(tmp) / 'cycle.mp4'
         video = Path(tmp) / 'video.mp4'
         audio(wav, info)
-        command = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
-                   '-s', f'{W}x{H}', '-r', str(info['fps']), '-i', '-',
-                   '-c:v', 'libx264', '-preset', 'fast', '-crf', '19', '-pix_fmt', 'yuv420p',
-                   str(cycle)]
-        with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:
-            try:
-                for number in range(info['frames']):
-                    image = compose_frame(number, target, background, args.frames, layers)
-                    encoder.stdin.write(image.convert('RGB').tobytes())
-            finally:
-                encoder.stdin.close()
-            if encoder.wait() != 0:
-                raise RuntimeError('FFmpeg 영상 인코딩 실패')
-        mux_repeated_video(cycle, wav, video, repeat_count)
+        encoded = {}
+
+        def encode(hook, cta):
+            if (hook, cta) in encoded:
+                return encoded[hook, cta]
+            cycle = Path(tmp) / f'cycle_{int(hook)}{int(cta)}.mp4'
+            command = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
+                       '-s', f'{W}x{H}', '-r', str(info['fps']), '-i', '-',
+                       '-c:v', 'libx264', '-preset', 'fast', '-crf', '19', '-pix_fmt', 'yuv420p',
+                       str(cycle)]
+            with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:
+                try:
+                    for number in range(info['frames']):
+                        image = compose_frame(number, target, background, args.frames, layers, info,
+                                              hook=hook, cta=cta)
+                        encoder.stdin.write(image.convert('RGB').tobytes())
+                finally:
+                    encoder.stdin.close()
+                if encoder.wait() != 0:
+                    raise RuntimeError('FFmpeg 영상 인코딩 실패')
+            encoded[hook, cta] = cycle
+            return cycle
+
+        cycles = [encode(i == 0, i == repeat_count - 1) for i in range(repeat_count)]
+        mux_repeated_video(cycles, wav, video)
         video.replace(args.output)
     args.output.with_name(args.output.stem + '_캡션.txt').write_text(caption_text(job), encoding='utf-8')
     print('compose done', args.output)
