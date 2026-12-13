@@ -3,16 +3,35 @@ import argparse
 import getpass
 import json
 import os
+import secrets
 import urllib.parse
 import urllib.request
+from pathlib import Path
 from urllib.error import HTTPError
 
 
-def call_telegram(token, method, fields):
+def call_telegram(token, method, fields, *, video=None):
     endpoint = f'https://api.telegram.org/bot{token}/{method}'
-    payload = urllib.parse.urlencode(fields).encode()
+    if video is None:
+        request = urllib.request.Request(endpoint, data=urllib.parse.urlencode(fields).encode())
+    else:
+        boundary = secrets.token_hex(16)
+        parts = [
+            (f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n'
+             f'{value}\r\n').encode('utf-8')
+            for name, value in fields.items()
+        ]
+        parts.extend((
+            (f'--{boundary}\r\nContent-Disposition: form-data; name="video"; filename="preview.mp4"\r\n'
+             'Content-Type: video/mp4\r\n\r\n').encode(),
+            video,
+            f'\r\n--{boundary}--\r\n'.encode(),
+        ))
+        request = urllib.request.Request(endpoint, data=b''.join(parts), headers={
+            'Content-Type': f'multipart/form-data; boundary={boundary}',
+        })
     try:
-        with urllib.request.urlopen(endpoint, data=payload, timeout=20) as response:
+        with urllib.request.urlopen(request, timeout=90 if video is not None else 20) as response:
             reply = json.load(response)
     except HTTPError as error:
         # Keep the operation and status, without the URL or response body.
@@ -42,6 +61,18 @@ def notify(text):
         call_telegram(token, 'sendMessage', {'chat_id': chat, 'text': text})
     except RuntimeError as error:
         print(error)
+
+
+def send_preview(video_path, text):
+    token, chat = configured_chat()
+    if not token or not chat:
+        raise RuntimeError('시안을 받으려면 KKUK_TELEGRAM_BOT_TOKEN과 KKUK_TELEGRAM_CHAT_ID를 등록하세요')
+    video = Path(video_path)
+    if video.stat().st_size > 50_000_000:
+        raise RuntimeError('텔레그램 시안 영상은 50MB 이하여야 해요')
+    call_telegram(token, 'sendVideo', {
+        'chat_id': chat, 'caption': text, 'supports_streaming': 'true',
+    }, video=video.read_bytes())
 
 
 def main():

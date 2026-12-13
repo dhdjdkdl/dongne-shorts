@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import meta  # 영상 임시 공개(host/unhost), HTTP, 암호화 도구만 빌려 쓴다
 from reel_job import CHALLENGE_TEXT, asset_credits, background_catalog, challenge_caption, job_caption, needs_ai_label
-from telegram_bot import notify as telegram
+from telegram_bot import notify as telegram, send_preview
 
 HERE = Path(__file__).resolve().parent
 STATE = HERE / 'state.json'
@@ -154,6 +154,31 @@ def caption_for_ig(caption, limit=5, *, credits=()):
     return '\n\n'.join(x for x in (body, footer) if x)[:2200]
 
 
+def preview(job_path, video):
+    if not _seed():
+        raise SystemExit('자동 게시 시안을 보내려면 KKUK_IG_TOKEN을 등록하세요')
+    try:
+        minutes = int(os.environ.get('KKUK_REVIEW_MINUTES', '30'))
+    except ValueError:
+        raise SystemExit('KKUK_REVIEW_MINUTES를 분 단위 정수로 지정하세요') from None
+    if not 1 <= minutes <= 90:
+        raise SystemExit('KKUK_REVIEW_MINUTES는 1~90분으로 지정하세요')
+    job = json.loads(Path(job_path).read_text(encoding='utf-8'))
+    message = (f'✈️ Mr. Airplane 시안 #{job["id"]}\n'
+               f'전송 후 {minutes}분 동안 수정 요청이 없으면 이 영상이 인스타에 게시돼요.\n'
+               '수정하려면 기다리는 동안 Codex나 Claude에 작업 번호와 고칠 부분을 알려주세요.')
+    if run_id := os.environ.get('GITHUB_RUN_ID'):
+        message += f'\n{os.environ["GITHUB_SERVER_URL"]}/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/{run_id}'
+    try:
+        send_preview(video, message)
+    except (OSError, RuntimeError) as error:
+        raise SystemExit(str(error)) from None
+    if output := os.environ.get('GITHUB_OUTPUT'):
+        with Path(output).open('a', encoding='utf-8') as handle:
+            handle.write(f'seconds={minutes * 60}\n')
+    print(f'텔레그램에 시안을 보냈어요. 검토 대기 {minutes}분.')
+
+
 def upload(job_path, video):
     job = json.loads(Path(job_path).read_text(encoding='utf-8'))
     tok = token(telegram)
@@ -196,5 +221,7 @@ if __name__ == '__main__':
             open(gh, 'a').write(f'KKUK_JOB=kkuk/jobs/{p.name}\n')
     elif cmd == 'upload':
         upload(sys.argv[2], sys.argv[3])
+    elif cmd == 'preview':
+        preview(sys.argv[2], sys.argv[3])
     else:
-        sys.exit('사용법: auto.py new | upload <job.json> <video.mp4>')
+        sys.exit('사용법: auto.py new | preview <job.json> <video.mp4> | upload <job.json> <video.mp4>')
