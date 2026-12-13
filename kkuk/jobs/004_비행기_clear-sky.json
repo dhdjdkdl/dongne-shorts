@@ -57,21 +57,21 @@
     ],
     "target_distance_m": 48,
     "rotation": {
-      "pitch": [
-        0,
-        2
-      ],
-      "roll": 9,
-      "yaw": [
-        -11,
-        -13
-      ]
+      "roll": 9
+    },
+    "ease": 0.1,
+    "curve": {
+      "offset_m": 10,
+      "until": 0.81,
+      "bank_deg": 12
     }
   },
   "text": {
     "top": "STOP THAT PLANE!",
     "sub": "Tap when it fits the red outline",
-    "perfect": "PERFECT!"
+    "perfect": "PERFECT!",
+    "hook": "ONLY 3% CAN STOP IT",
+    "cta": "How many tries did it take?\nComment a number ↓"
   },
-  "caption": "One plane, one perfect frame. ✈️\nTap when the plane fits the red outline.\nGot it? Comment \"PERFECT!\"\n\n#PauseChallenge #TimingChallenge #ReflexTest #Aviation"
+  "caption": "Stopped it on try #__? Drop your number. ✈️\nTap when the plane fits the red outline.\nComment your number 👇\n\n#PauseChallenge #TimingChallenge #ReflexTest #Aviation"
 }
