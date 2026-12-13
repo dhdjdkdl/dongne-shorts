@@ -35,9 +35,8 @@ def challenge_caption(hook):
             f'Got it? Comment "PERFECT!"\n\n{TAGS}')
 
 
-def job_caption(job):
-    caption = job['caption'].rstrip()
-    if job['model'].get('procedural') != 'airplane' or not caption:
+def normalize_challenge_caption(caption):
+    if not caption:
         return caption
     lines = caption.splitlines()
     # Older automatically generated jobs used this exact instruction and CTA.
@@ -49,6 +48,23 @@ def job_caption(job):
         if footer == 'Poly Haven (CC0)' or footer.startswith('AI-generated · '):
             return body
     return caption
+
+
+def job_caption(job):
+    caption = job['caption'].rstrip()
+    if job['model'].get('procedural') != 'airplane':
+        return caption
+
+    background = background_catalog().get(job['background'].get('png'), {})
+    flag = background.get('caption_flag')
+    if not flag:
+        return normalize_challenge_caption(caption)
+
+    place = background.get('caption_place', background['label'])
+    title = f'{flag} {place}'
+    first_line, _, remainder = caption.partition('\n')
+    body = remainder.lstrip('\r\n') if first_line.rstrip() == title else caption
+    return '\n\n'.join(part for part in (title, normalize_challenge_caption(body)) if part)
 
 
 def needs_ai_label(job):
