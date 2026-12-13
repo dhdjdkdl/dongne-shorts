@@ -19,6 +19,7 @@ HERE = Path(__file__).resolve().parent
 FONTS = HERE / 'fonts'
 FLAGS = HERE / 'flags'
 W, H = 1080, 1920
+DEFAULT_REPEAT_COUNT = 4
 INK, WHITE, RED = (20, 18, 24), (255, 255, 255), (235, 30, 40)
 
 
@@ -166,6 +167,19 @@ def caption_text(job):
     return '\n\n'.join([job_caption(job), *asset_credits(job)]) + '\n'
 
 
+def mux_repeated_video(cycle, wav, output, repeat_count):
+    # Loop the encoded picture and uncompressed audio before the final AAC encode.
+    extra_loops = str(repeat_count - 1)
+    command = [
+        'ffmpeg', '-y', '-loglevel', 'error',
+        '-stream_loop', extra_loops, '-i', str(cycle),
+        '-stream_loop', extra_loops, '-i', str(wav),
+        '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy',
+        '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', str(output),
+    ]
+    subprocess.run(command, check=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('job', type=Path)
@@ -183,14 +197,19 @@ def main():
         compose_frame(args.preview_frame, target, background, args.frames, layers).convert('RGB').save(args.output)
         return
 
+    repeat_count = job.get('repeat_count', DEFAULT_REPEAT_COUNT)
+    if type(repeat_count) is not int or repeat_count < 1:
+        raise ValueError('repeat_count must be a positive integer')
+
     with TemporaryDirectory(dir=args.output.parent) as tmp:
         wav = Path(tmp) / 'sound.wav'
+        cycle = Path(tmp) / 'cycle.mp4'
         video = Path(tmp) / 'video.mp4'
         audio(wav, info)
         command = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
-                   '-s', f'{W}x{H}', '-r', str(info['fps']), '-i', '-', '-i', str(wav),
+                   '-s', f'{W}x{H}', '-r', str(info['fps']), '-i', '-',
                    '-c:v', 'libx264', '-preset', 'fast', '-crf', '19', '-pix_fmt', 'yuv420p',
-                   '-c:a', 'aac', '-b:a', '128k', '-shortest', '-movflags', '+faststart', str(video)]
+                   str(cycle)]
         with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:
             try:
                 for number in range(info['frames']):
@@ -200,6 +219,7 @@ def main():
                 encoder.stdin.close()
             if encoder.wait() != 0:
                 raise RuntimeError('FFmpeg 영상 인코딩 실패')
+        mux_repeated_video(cycle, wav, video, repeat_count)
         video.replace(args.output)
     args.output.with_name(args.output.stem + '_캡션.txt').write_text(caption_text(job), encoding='utf-8')
     print('compose done', args.output)
