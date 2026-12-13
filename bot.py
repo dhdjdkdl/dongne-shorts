@@ -316,7 +316,92 @@ def on_photo(state, jobs, m, text):
         say(state, f'{label(jid, info)}: 사진 {n}/{len(info["need"])}장 받았어요. {len(info["need"]) - n}장 더 보내주세요.')
     else:
         state['jobs'].setdefault(jid, {})['status'] = 'ready'
-        say(state, f'{label(jid, info)}: 사진 {n}장 다 받았어요! 지금 만들기 시작해요. (5~10분)')
+        note = fix_order(jid, info)
+        say(state, f'{label(jid, info)}: 사진 {n}장 다 받았어요! 지금 만들기 시작해요. (5~10분)' + (f'\n{note}' if note else ''))
+
+
+# ---------------------------------------------------------------- 사진 순서 자동 맞추기 (Gemini 무료 키, 사진 읽기만)
+VISION_MODELS = ['gemini-flash-latest', 'gemini-flash-lite-latest']
+
+
+def prompt_sections(jid):
+    """jobs/<번호>_프롬프트.txt 의 '──── N번 (설명) ────' 구역을 순서대로 [설명+프롬프트 글] 로."""
+    pf = sorted(glob.glob(f'jobs/{jid}_프롬프트*.txt') + glob.glob(f'jobs/{jid}_prompt*.txt'))
+    if not pf: return []
+    parts = re.split(r'^─+\s*\d+번\s*', open(pf[0], encoding='utf-8').read(), flags=re.M)[1:]
+    out = []
+    for p in parts:
+        p = re.sub(r'─+', '', p)
+        p = '\n'.join(l for l in p.splitlines() if not l.startswith(('✅', '↻'))).strip()
+        out.append(p[:1500])
+    return out
+
+
+def _small_jpeg(path):
+    import base64, io
+    from PIL import Image
+    im = Image.open(path).convert('RGB'); im.thumbnail((640, 640))
+    b = io.BytesIO(); im.save(b, 'JPEG', quality=80)
+    return base64.b64encode(b.getvalue()).decode()
+
+
+def _vision_models(key):
+    try:
+        with urllib.request.urlopen(f'https://generativelanguage.googleapis.com/v1beta/models?key={key}&pageSize=200', timeout=30) as r:
+            names = [m['name'].split('/')[-1] for m in json.load(r).get('models', [])
+                     if 'generateContent' in m.get('supportedGenerationMethods', [])]
+        extra = [n for n in names if 'flash' in n and not re.search(r'tts|image|audio|live|embed|thinking', n)]
+    except Exception as e:
+        print('model list failed', repr(e)[:200]); extra = []
+    return VISION_MODELS + [n for n in sorted(extra, reverse=True) if n not in VISION_MODELS][:4]
+
+
+def ask_order(key, imgs, descs):
+    """사진 k장과 설명 k개를 보여 주고, 사진마다 맞는 설명 번호를 받는다. 확실한 순열일 때만 돌려줌."""
+    k = len(imgs)
+    parts = [{'text': f'아래는 사진 프롬프트 {k}개예요.\n\n' +
+              '\n\n'.join(f'[설명 {i + 1}]\n{d}' for i, d in enumerate(descs)) +
+              f'\n\n이어서 사진 {k}장이 순서대로 나와요. 사진마다 가장 잘 맞는 설명 번호를 골라 주세요. '
+              f'모든 사진은 서로 다른 설명에 하나씩 맞아요. 잘 모르겠으면 confident 를 false 로.'}]
+    for i, path in enumerate(imgs):
+        parts += [{'text': f'[사진 {i + 1}]'}, {'inlineData': {'mimeType': 'image/jpeg', 'data': _small_jpeg(path)}}]
+    body = {'contents': [{'parts': parts}],
+            'generationConfig': {'temperature': 0, 'responseMimeType': 'application/json',
+                                 'responseSchema': {'type': 'OBJECT', 'properties': {
+                                     'match': {'type': 'ARRAY', 'items': {'type': 'INTEGER'}},
+                                     'confident': {'type': 'BOOLEAN'}}, 'required': ['match', 'confident']}}}
+    for model in _vision_models(key):
+        url = f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}'
+        try:
+            req = urllib.request.Request(url, json.dumps(body).encode(), {'Content-Type': 'application/json'})
+            with urllib.request.urlopen(req, timeout=90) as r:
+                data = json.load(r)
+            ans = json.loads(data['candidates'][0]['content']['parts'][0]['text'])
+            match = [int(x) - 1 for x in ans.get('match', [])]
+            print('photo order', model, ans)
+            if ans.get('confident') and sorted(match) == list(range(k)): return match
+            return None
+        except Exception as e:
+            print('vision failed', model, repr(e)[:200])
+    return None
+
+
+def fix_order(jid, info):
+    """사진이 다 모이면 프롬프트 설명과 맞춰 보고, 순서가 바뀌었으면 파일 자리를 바꾼다. 실패하면 보낸 순서 그대로."""
+    try:
+        key = (os.environ.get('GEMINI_API_KEY') or '').strip(); need = info['need']
+        descs = prompt_sections(jid)
+        if not key or len(need) < 2 or len(descs) != len(need): return ''
+        paths = [os.path.join('images', jid, n) for n in need]
+        match = ask_order(key, paths, descs)
+        if not match or match == list(range(len(need))): return ''
+        tmp = [p + '.swap' for p in paths]
+        for p, t in zip(paths, tmp): os.rename(p, t)
+        for i, t in enumerate(tmp): os.rename(t, paths[match[i]])   # 받은 i번째 사진 → 맞는 설명 자리
+        got = ', '.join(f'{i + 1}번째로 보낸 사진 → {m + 1}번 자리' for i, m in enumerate(match) if i != m)
+        return f'🔀 사진 순서가 바뀐 것 같아서 바로잡았어요 ({got}). 틀렸으면 /사진초기화 {jid} 후 다시 보내주세요.'
+    except Exception as e:
+        print('fix_order failed', repr(e)[:300]); return ''
 
 
 def on_command(state, jobs, text):
