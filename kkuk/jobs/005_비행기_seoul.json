@@ -1,0 +1,64 @@
+{
+  "id": "005",
+  "title": "STOP THAT PLANE!",
+  "model": {
+    "procedural": "airplane",
+    "variant": "narrowbody",
+    "livery": [
+      0.03,
+      0.13,
+      0.72
+    ],
+    "length_m": 38,
+    "gear_down": false
+  },
+  "background": {
+    "png": "seoul.png",
+    "label": "Seoul, South Korea",
+    "country": "SOUTH KOREA",
+    "flag": "kr.png",
+    "caption_flag": "🇰🇷",
+    "source": "AI-generated",
+    "sky_bottom": 0.53,
+    "category": "real_city",
+    "variation": {
+      "flip": false,
+      "zoom": 1.12,
+      "pan": 0.69,
+      "tone": "cool"
+    }
+  },
+  "motion": {
+    "duration_s": 4.5,
+    "start_s": 0.0,
+    "pass_s": 3.6,
+    "from": [
+      0.0,
+      330,
+      26.0
+    ],
+    "to": [
+      -0.0,
+      -20,
+      14.0
+    ],
+    "target_distance_m": 62,
+    "rotation": {
+      "roll": 0
+    },
+    "ease": 0,
+    "curve": {
+      "offset_m": 10,
+      "until": 0.77,
+      "bank_deg": 13
+    }
+  },
+  "text": {
+    "top": "STOP THAT PLANE!",
+    "sub": "Tap when it fits the red outline",
+    "perfect": "PERFECT!",
+    "hook": "MOST PEOPLE MISS THIS",
+    "cta": "How many tries did it take?\nComment a number ↓"
+  },
+  "caption": "Stopped it on try #__? Drop your number. ✈️\nTap when the plane fits the red outline.\nComment your number 👇\n\n#PauseChallenge #TimingChallenge #ReflexTest #Aviation"
+}

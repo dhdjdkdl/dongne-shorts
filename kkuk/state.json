@@ -1,10 +1,11 @@
 {
- "next": 5,
+ "next": 6,
  "used_bg": [
   "blouberg_sunrise_2",
   "ahornsteig",
   "fictional-city.png",
-  "clear-sky.png"
+  "clear-sky.png",
+  "seoul.png"
  ],
  "posts": [
   {
@@ -28,6 +29,7 @@
  ],
  "used_aircraft": [
   "regional",
-  "turboprop"
+  "turboprop",
+  "narrowbody"
  ]
 }
