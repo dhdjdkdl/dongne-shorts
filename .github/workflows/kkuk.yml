@@ -3,7 +3,10 @@ name: kkuk (꾹멈춰 3D 영상)
 # 한국 오전 11시에 검토가 끝난 시안을 게시하고, 이어서 다음 편 시안을 만든다.
 on:
   schedule:
-    - cron: "0 2 * * *"
+    # 정각은 GitHub 예약이 잘 밀리거나 빠져서 11:17에 돌리고, 놓치면 11:47·12:37에 한 번 더 (이미 게시했으면 아무것도 안 함)
+    - cron: "17 2 * * *"
+    - cron: "47 2 * * *"
+    - cron: "37 3 * * *"
   workflow_dispatch:
     inputs:
       action:
@@ -65,7 +68,7 @@ jobs:
       - name: 할 일 확인
         id: plan
         env:
-          REVIEW_ACTION: ${{ inputs.action || 'prepare' }}
+          REVIEW_ACTION: ${{ github.event_name == 'schedule' && 'daily' || inputs.action || 'prepare' }}
           REQUESTED_JOB: ${{ inputs.job }}
           WANT_PREVIEW: ${{ inputs.upload }}
         run: python kkuk/review.py plan
