@@ -869,6 +869,39 @@ def wake_again():
         print('wake_again failed', e)
 
 
+_kkuk_checked = 0
+
+
+def kkuk_kick():
+    """Mr. Airplane(kkuk) 게시 시각이 20분 넘게 지났는데 GitHub 예약 실행이 안 돌았으면 대신 daily 실행을 부른다.
+    (GitHub 예약 실행은 몇 시간씩 밀리거나 빠지기도 함. 이미 게시했거나 실행 중이면 아무것도 안 함)"""
+    global _kkuk_checked
+    if time.time() - _kkuk_checked < 600: return
+    _kkuk_checked = time.time()
+    tok = os.environ.get('GITHUB_TOKEN'); repo = os.environ.get('GITHUB_REPOSITORY')
+    if not (tok and repo): return
+    try:
+        from datetime import datetime, timezone, timedelta
+        hdr = {'Authorization': f'Bearer {tok}', 'Accept': 'application/vnd.github+json'}
+        def api(url, data=None):
+            req = urllib.request.Request(f'https://api.github.com/repos/{repo}/{url}', data, hdr)
+            with urllib.request.urlopen(req, timeout=30) as r:
+                body = r.read(); return json.loads(body) if body else {}
+        import base64
+        st = json.loads(base64.b64decode(api('contents/kkuk/state.json?ref=main')['content']))
+        review = st.get('review') or {}
+        if review.get('status') != 'ready' or not review.get('publish_at'): return
+        if datetime.now(timezone.utc) < datetime.fromisoformat(review['publish_at']) + timedelta(minutes=20): return
+        runs = api('actions/workflows/kkuk.yml/runs?per_page=5').get('workflow_runs', [])
+        recent = datetime.now(timezone.utc) - timedelta(minutes=45)
+        if any(r['status'] != 'completed' or datetime.fromisoformat(r['created_at'].replace('Z', '+00:00')) > recent for r in runs):
+            return
+        api('actions/workflows/kkuk.yml/dispatches', json.dumps({'ref': 'main', 'inputs': {'action': 'daily'}}).encode())
+        print('kkuk daily 실행을 대신 불렀어요', review.get('id'))
+    except Exception as e:
+        print('kkuk_kick failed', repr(e)[:200])
+
+
 def main():
     state = json.load(open(STATE_PATH, encoding='utf-8')) if os.path.exists(STATE_PATH) else {}
     state.setdefault('offset', 0); state.setdefault('jobs', {})
@@ -880,6 +913,7 @@ def main():
         # 사진이 다 있는데 '기다리는 중'이면 어긋난 상태: 목소리 캐시가 있으면 이미 만든 것, 없으면 만들 차례
         if 'need' in info and len(have(jid, info['need'])) == len(info['need']):
             v['status'] = 'done' if os.path.exists(os.path.join('work', jid, 'full_raw.wav')) else 'ready'
+    kkuk_kick()
     try:
         if state.get('owner') and not state.get('notify') and not state.get('notify_hint'):
             state['notify_hint'] = True
@@ -910,6 +944,7 @@ def main():
                     handle_updates(state, jobs, poll=25)
                     render_ready(state, jobs)
                     publish_due(state, jobs)
+                    kkuk_kick()
                     if json.dumps(state['jobs'], sort_keys=True) != before or time.time() - last_sync > 120:
                         persist(state); last_sync = time.time()
                         jobs = load_jobs(); prune(state, jobs); announce(state, jobs); covers_request(state, jobs); notice(state); proposal(state)
