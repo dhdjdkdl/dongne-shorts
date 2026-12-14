@@ -13,19 +13,20 @@
     "gear_down": false
   },
   "background": {
-    "png": "seoul.png",
-    "label": "Seoul, South Korea",
-    "country": "SOUTH KOREA",
-    "flag": "kr.png",
-    "caption_flag": "🇰🇷",
+    "png": "new-york.png",
+    "label": "New York City, USA",
+    "country": "USA",
+    "flag": "us.png",
+    "caption_flag": "🇺🇸",
+    "caption_place": "New York, USA",
     "source": "AI-generated",
-    "sky_bottom": 0.53,
+    "sky_bottom": 0.595,
     "category": "real_city",
     "variation": {
       "flip": false,
-      "zoom": 1.12,
-      "pan": 0.69,
-      "tone": "cool"
+      "zoom": 1.0,
+      "pan": 0.5,
+      "tone": "dusk"
     }
   },
   "motion": {

@@ -33,10 +33,19 @@ def save_state(s):
     STATE.write_text(json.dumps(s, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
 
 
+PRIORITY_COUNTRIES = ('USA',)   # 2026-12-15 사용자: 한국 말고 미국 배경을 먼저 (해외 시청자 겨냥)
+
+
+def priority_backgrounds(allowed):
+    registered = background_catalog()
+    return [name for name in allowed or [] if registered.get(name, {}).get('country') in PRIORITY_COUNTRIES]
+
+
 def choose_background(variant, allowed, used_aircraft, used_bg):
     registered = background_catalog()
     if not allowed or any(name not in registered for name in allowed):
         raise ValueError(f'{variant}: aircraft.json의 배경 후보를 등록된 PNG 파일로 지정하세요')
+    allowed = priority_backgrounds(allowed) or allowed
     recent = used_bg[-1] if used_bg else None
     candidates = [name for name in allowed if name != recent] or allowed
 
@@ -61,6 +70,8 @@ def choose_aircraft(used):
     catalog = json.loads(AIRCRAFT.read_text(encoding='utf-8'))
     recent = used[-1] if used else None
     candidates = [key for key in catalog if key != recent] or list(catalog)
+    # 우선 나라(미국) 배경이 있는 기체를 먼저 쓴다
+    candidates = [key for key in candidates if priority_backgrounds(catalog[key].get('backgrounds'))] or candidates
     fewest = min(used.count(key) for key in candidates)
     variant = random.choice([key for key in candidates if used.count(key) == fewest])
     return variant, catalog[variant]
