@@ -3,30 +3,34 @@
   "title": "STOP THAT PLANE!",
   "model": {
     "procedural": "airplane",
-    "variant": "narrowbody",
+    "variant": "regional",
     "livery": [
-      0.03,
-      0.13,
-      0.72
+      0.77,
+      0.025,
+      0.045
     ],
-    "length_m": 38,
+    "length_m": 32,
     "gear_down": false
   },
   "background": {
-    "png": "new-york.png",
-    "label": "New York City, USA",
+    "png": "san-francisco.png",
+    "label": "San Francisco, USA",
     "country": "USA",
     "flag": "us.png",
     "caption_flag": "🇺🇸",
-    "caption_place": "New York, USA",
     "source": "AI-generated",
-    "sky_bottom": 0.595,
+    "sky_bottom": 0.72,
+    "lighting": {
+      "sky_strength": 0.42,
+      "sun_energy": 1.25,
+      "sun_angle_deg": 3
+    },
     "category": "real_city",
     "variation": {
       "flip": false,
-      "zoom": 1.0,
-      "pan": 0.5,
-      "tone": "dusk"
+      "zoom": 1.06,
+      "pan": 0.9,
+      "tone": "warm"
     }
   },
   "motion": {
@@ -36,21 +40,21 @@
     "from": [
       0.0,
       330,
-      26.0
+      19.3
     ],
     "to": [
       -0.0,
       -20,
-      14.0
+      10.4
     ],
-    "target_distance_m": 62,
+    "target_distance_m": 46,
     "rotation": {
       "roll": 0
     },
     "ease": 0,
     "curve": {
       "offset_m": 10,
-      "until": 0.77,
+      "until": 0.82,
       "bank_deg": 13
     }
   },

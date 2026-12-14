@@ -5,7 +5,7 @@
   "ahornsteig",
   "fictional-city.png",
   "clear-sky.png",
-  "new-york.png"
+  "san-francisco.png"
  ],
  "posts": [
   {
@@ -30,7 +30,7 @@
  "used_aircraft": [
   "regional",
   "turboprop",
-  "narrowbody"
+  "regional"
  ],
  "review": {
   "status": "held",
@@ -41,5 +41,8 @@
   "publish_at": "2026-12-15T11:00:00+09:00",
   "job_sha256": "ed79036f0607f46bda5fd4214fe277ad1bc07395e0db5960b4c6c0458dfaee6b",
   "video_sha256": "2d7f1e2db1431d5dedd0a4125c5baad4a3ee76f373f5b5251e88ea5e02d250ef"
- }
+ },
+ "bg_queue": [
+  "sydney.png"
+ ]
 }

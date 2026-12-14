@@ -89,8 +89,19 @@ def flight_style(side, target):
 def new_job():
     s = load_state()
     used_aircraft = s.setdefault('used_aircraft', [])
-    variant, aircraft = choose_aircraft(used_aircraft)
-    background = choose_background(variant, aircraft.get('backgrounds'), used_aircraft, s['used_bg'])
+    queue = s.setdefault('bg_queue', [])   # 사용자가 다음 편 배경을 정해 둔 순서 (예: ["sydney.png"])
+    if queue:
+        wanted = queue.pop(0)
+        catalog = json.loads(AIRCRAFT.read_text(encoding='utf-8'))
+        fits = [k for k, v in catalog.items() if wanted in v.get('backgrounds', [])]
+        if not fits: raise ValueError(f'{wanted} 를 쓸 수 있는 기체가 aircraft.json 에 없어요')
+        recent = used_aircraft[-1] if used_aircraft else None
+        variant = min([k for k in fits if k != recent] or fits, key=used_aircraft.count)
+        aircraft = catalog[variant]
+        background = dict(background_catalog()[wanted])
+    else:
+        variant, aircraft = choose_aircraft(used_aircraft)
+        background = choose_background(variant, aircraft.get('backgrounds'), used_aircraft, s['used_bg'])
     background['variation'] = vary_png(background)
     target = aircraft['target_distance_m']
     height_factor = target / 62
