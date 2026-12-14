@@ -1,0 +1,15 @@
+[36 빈 상자 하나가 주문서 역할을 한다? (토요타의 비밀 2)] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 36 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 카드 꽂힌 부품 상자 선반) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Close-up, eye-level, of a factory parts shelf with slanted rollers. Exactly four (4) blue plastic parts bins sit on the shelf; three hold small metal parts and one in front is empty. Each bin has a plain white card in a clear plastic sleeve clipped to its front, with no writing on the cards. Factory softly blurred behind. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: four parts bins on a slanted shelf, one empty, each with a blank white card on the front.
+✅ 확인: 부품 상자 4개 중 앞의 1개가 비어 있고, 상자마다 글자 없는 흰 카드가 붙어 있나요?
+↻ 틀리면: 경사진 선반에 파란 부품 상자 정확히 4개, 앞 1개만 비어 있고, 상자마다 글자 없는 흰 카드를 붙여서 다시 그려줘
+
+──────────────── 2번 (팔린 만큼 채우는 슈퍼마켓 진열대) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Inside a bright supermarket aisle, side view: a staff member's hands and arms (only hands and forearms visible) placing cans into a small gap on an otherwise full shelf of plain unlabeled cans. A small cardboard box with a few more plain cans sits on a cart beside the shelf. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: full shelf with one small gap being refilled by hands, plain cans with no labels.
+✅ 확인: 꽉 찬 진열대의 빈칸 하나를 손이 채우고 있고, 캔에 글자·상표가 없나요?
+↻ 틀리면: 진열대의 빈칸 하나만 손으로 채우는 모습으로, 캔은 상표 없이 다시 그려줘

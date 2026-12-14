@@ -1,0 +1,15 @@
+[35 편의점은 창고 없이도 물건이 안 떨어진다? (토요타의 비밀 1)] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 35 라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 아침에 도착한 편의점 배송) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Eye-level view inside a small Korean convenience store in the morning. In front of a refrigerated shelf of lunch boxes and triangle rice balls, exactly two (2) plain gray plastic delivery crates are stacked on the floor, the top one holding a few wrapped lunch boxes. The shelf is neatly filled but not overfull. No people. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: two plain gray delivery crates on the floor in front of a chilled shelf of lunch boxes, no people.
+✅ 확인: 도시락 냉장 진열대 앞 바닥에 회색 배송 상자 2개가 쌓여 있고, 사람은 없나요? (포장·상자에 글자·로고 없음)
+↻ 틀리면: 편의점 도시락 진열대 앞에 글자 없는 회색 배송 상자를 정확히 2개만, 사람 없이 다시 그려줘
+
+──────────────── 2번 (부품을 조금씩 두는 자동차 조립 라인) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Inside a clean car assembly factory, eye-level view along the line: a partly assembled car body on the line, and beside it a low rolling shelf holding exactly three (3) small blue plastic parts bins, each only partly filled with bolts and small parts. No big piles of stock anywhere. One worker in a plain gray uniform seen from behind at a distance, face not visible. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: car on assembly line, small rolling shelf with three small parts bins, no large stockpiles.
+✅ 확인: 조립 중인 차 옆에 작은 부품 통 3개만 있고, 부품 더미가 쌓여 있지 않나요? (옷·벽에 글자·로고 없음)
+↻ 틀리면: 조립 라인의 차 옆에 작은 파란 부품 통 3개만 놓인 모습으로, 부품 더미 없이 글자 없이 다시 그려줘
