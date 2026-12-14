@@ -1,0 +1,622 @@
+{
+ "date": "2026-12-15",
+ "rows": {
+  "22": {
+   "id": "22",
+   "title": "카페 음료는 왜 순서대로 안 나올까?",
+   "series": "",
+   "tags": [
+    "#배치처리",
+    "#카페",
+    "#바리스타",
+    "#대기시간"
+   ],
+   "kind": "운영관리",
+   "views": 741,
+   "likes": 2,
+   "yt": {
+    "views": 741,
+    "likes": 2
+   },
+   "week": null,
+   "per_day": 741,
+   "days": 1
+  },
+  "32": {
+   "id": "32",
+   "title": "유행 디저트는 왜 1년을 못 갈까?",
+   "series": "",
+   "tags": [
+    "#유행디저트",
+    "#머랭롤",
+    "#창업"
+   ],
+   "kind": "기타",
+   "views": 1472,
+   "likes": 2,
+   "yt": {
+    "views": 1024,
+    "likes": 0
+   },
+   "ig": {
+    "views": 397,
+    "likes": 2,
+    "comments": 0,
+    "saved": 1,
+    "shares": 0
+   },
+   "th": {
+    "views": 51,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0
+   },
+   "week": null,
+   "per_day": 1472,
+   "days": 1
+  },
+  "19": {
+   "id": "19",
+   "title": "식당 테이블은 왜 2인석이 많을까?",
+   "series": "",
+   "tags": [
+    "#좌석가동률",
+    "#식당",
+    "#테이블",
+    "#자영업"
+   ],
+   "kind": "운영관리",
+   "views": 2323,
+   "likes": 13,
+   "yt": {
+    "views": 701,
+    "likes": 3
+   },
+   "ig": {
+    "views": 1622,
+    "likes": 10,
+    "comments": 0,
+    "saved": 6,
+    "shares": 0
+   },
+   "week": 760,
+   "per_day": 564,
+   "days": 4
+  },
+  "30": {
+   "id": "30",
+   "title": "무인 아이스크림 가게는 너무 쉬워서 줄었다?",
+   "series": "",
+   "tags": [
+    "#무인아이스크림",
+    "#진입장벽",
+    "#자영업"
+   ],
+   "kind": "기타",
+   "views": 3429,
+   "likes": 15,
+   "yt": {
+    "views": 1184,
+    "likes": 4
+   },
+   "ig": {
+    "views": 2240,
+    "likes": 11,
+    "comments": 0,
+    "saved": 5,
+    "shares": 0
+   },
+   "th": {
+    "views": 5,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0
+   },
+   "week": null,
+   "per_day": 3429,
+   "days": 1
+  },
+  "29": {
+   "id": "29",
+   "title": "미리 만든 햄버거가 더 손해일 수 있다?",
+   "series": "맥도날드 4",
+   "tags": [
+    "#맥도날드",
+    "#주문형생산",
+    "#재고"
+   ],
+   "kind": "맥도날드 시리즈",
+   "views": 14239,
+   "likes": 56,
+   "yt": {
+    "views": 1676,
+    "likes": 8
+   },
+   "ig": {
+    "views": 12557,
+    "likes": 48,
+    "comments": 2,
+    "saved": 23,
+    "shares": 90
+   },
+   "th": {
+    "views": 6,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0
+   },
+   "week": null,
+   "per_day": 9691,
+   "days": 1
+  },
+  "28": {
+   "id": "28",
+   "title": "드라이브스루 창구는 일부러 둘로 나눴다?",
+   "series": "맥도날드 3",
+   "tags": [
+    "#맥도날드",
+    "#드라이브스루",
+    "#병목"
+   ],
+   "kind": "맥도날드 시리즈",
+   "views": 1928,
+   "likes": 7,
+   "yt": {
+    "views": 1,
+    "likes": 0
+   },
+   "ig": {
+    "views": 1927,
+    "likes": 7,
+    "comments": 0,
+    "saved": 4,
+    "shares": 7
+   },
+   "th": {
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0
+   },
+   "week": null,
+   "per_day": 952,
+   "days": 2
+  },
+  "16": {
+   "id": "16",
+   "title": "커피 도장 쿠폰은 다음 방문을 묶어둔다?",
+   "series": "",
+   "tags": [
+    "#도장쿠폰",
+    "#전환비용",
+    "#단골",
+    "#카페"
+   ],
+   "kind": "경제학",
+   "views": 781,
+   "likes": 3,
+   "yt": {
+    "views": 3,
+    "likes": 0
+   },
+   "ig": {
+    "views": 778,
+    "likes": 3,
+    "comments": 0,
+    "saved": 4,
+    "shares": 1
+   },
+   "week": 27,
+   "per_day": 118,
+   "days": 7
+  },
+  "15": {
+   "id": "15",
+   "title": "비행기는 자리보다 표를 더 판다?",
+   "series": "",
+   "tags": [
+    "#오버부킹",
+    "#초과예약",
+    "#노쇼",
+    "#항공권"
+   ],
+   "kind": "경제학",
+   "views": 4737,
+   "likes": 18,
+   "yt": {
+    "views": 1211,
+    "likes": 0
+   },
+   "ig": {
+    "views": 3526,
+    "likes": 18,
+    "comments": 0,
+    "saved": 4,
+    "shares": 1
+   },
+   "week": 1385,
+   "per_day": 659,
+   "days": 7
+  },
+  "27": {
+   "id": "27",
+   "title": "한 사람이 다 만들면 왜 더 느릴까?",
+   "series": "맥도날드 2",
+   "tags": [
+    "#맥도날드",
+    "#맥도날드의비밀",
+    "#분업",
+    "#라인방식"
+   ],
+   "kind": "맥도날드 시리즈",
+   "views": 2561,
+   "likes": 9,
+   "yt": {
+    "views": 1007,
+    "likes": 1
+   },
+   "ig": {
+    "views": 1544,
+    "likes": 8,
+    "comments": 0,
+    "saved": 4,
+    "shares": 6
+   },
+   "th": {
+    "views": 10,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0
+   },
+   "week": null,
+   "per_day": 1048,
+   "days": 2
+  },
+  "26": {
+   "id": "26",
+   "title": "메뉴를 줄였더니 가게가 커졌다?",
+   "series": "맥도날드 1",
+   "tags": [
+    "#맥도날드",
+    "#맥도날드의비밀",
+    "#표준화",
+    "#메뉴"
+   ],
+   "kind": "맥도날드 시리즈",
+   "views": 2933,
+   "likes": 16,
+   "yt": {
+    "views": 1006,
+    "likes": 4
+   },
+   "ig": {
+    "views": 1918,
+    "likes": 12,
+    "comments": 0,
+    "saved": 2,
+    "shares": 9
+   },
+   "th": {
+    "views": 9,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0
+   },
+   "week": null,
+   "per_day": 1143,
+   "days": 3
+  },
+  "25": {
+   "id": "25",
+   "title": "노래방 서비스 시간, 가게는 손해일까?",
+   "series": "",
+   "tags": [
+    "#소멸성",
+    "#노래방",
+    "#서비스",
+    "#단골"
+   ],
+   "kind": "운영관리",
+   "views": 263,
+   "likes": 2,
+   "yt": {
+    "views": 5,
+    "likes": 0
+   },
+   "ig": {
+    "views": 255,
+    "likes": 2,
+    "comments": 0,
+    "saved": 0,
+    "shares": 3
+   },
+   "th": {
+    "views": 3,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0
+   },
+   "week": 214,
+   "per_day": 81,
+   "days": 3
+  },
+  "14": {
+   "id": "14",
+   "title": "같은 가게끼리 일부러 붙어 있다?",
+   "series": "",
+   "tags": [
+    "#집적효과",
+    "#상권",
+    "#먹자골목",
+    "#자영업"
+   ],
+   "kind": "경제학",
+   "views": 1878,
+   "likes": 7,
+   "yt": {
+    "views": 1,
+    "likes": 0
+   },
+   "ig": {
+    "views": 1877,
+    "likes": 7,
+    "comments": 0,
+    "saved": 4,
+    "shares": 2
+   },
+   "week": 16,
+   "per_day": 246,
+   "days": 8
+  },
+  "13": {
+   "id": "13",
+   "title": "빵집은 일부러 조금 남게 굽는다?",
+   "series": "",
+   "tags": [
+    "#재고관리",
+    "#신문팔이문제",
+    "#빵집",
+    "#마감할인"
+   ],
+   "kind": "운영관리",
+   "views": 16347,
+   "likes": 87,
+   "yt": {
+    "views": 2,
+    "likes": 0
+   },
+   "ig": {
+    "views": 16345,
+    "likes": 87,
+    "comments": 0,
+    "saved": 129,
+    "shares": 94
+   },
+   "week": 2601,
+   "per_day": 2007,
+   "days": 8
+  },
+  "12": {
+   "id": "12",
+   "title": "헬스장은 회원이 다 안 올 걸 안다?",
+   "series": "",
+   "tags": [
+    "#용량계획",
+    "#헬스장",
+    "#헬스장회원권"
+   ],
+   "kind": "운영관리",
+   "views": 2420,
+   "likes": 7,
+   "yt": {
+    "views": 0,
+    "likes": 0
+   },
+   "ig": {
+    "views": 2420,
+    "likes": 7,
+    "comments": 0,
+    "saved": 2,
+    "shares": 3
+   },
+   "week": 31,
+   "per_day": 286,
+   "days": 8
+  },
+  "23": {
+   "id": "23",
+   "title": "엘리베이터는 왜 1층에서 기다릴까?",
+   "series": "",
+   "tags": [
+    "#엘리베이터",
+    "#대기시간",
+    "#아파트"
+   ],
+   "kind": "운영관리",
+   "views": 1663,
+   "likes": 8,
+   "ig": {
+    "views": 1663,
+    "likes": 8,
+    "comments": 0,
+    "saved": 1,
+    "shares": 3
+   },
+   "week": 121,
+   "per_day": 412,
+   "days": 4
+  },
+  "17": {
+   "id": "17",
+   "title": "무료체험이 끝나면 왜 자동결제일까?",
+   "series": "",
+   "tags": [
+    "#무료체험",
+    "#자동결제",
+    "#구독",
+    "#기본값"
+   ],
+   "kind": "경제학",
+   "views": 195,
+   "likes": 0,
+   "ig": {
+    "views": 194,
+    "likes": 0,
+    "comments": 0,
+    "saved": 0,
+    "shares": 0
+   },
+   "th": {
+    "views": 1,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0
+   },
+   "week": 31,
+   "per_day": 38,
+   "days": 5
+  },
+  "11": {
+   "id": "11",
+   "title": "3천 원 쿠폰엔 숙제가 붙어 있다?",
+   "series": "",
+   "tags": [
+    "#객단가",
+    "#배달쿠폰",
+    "#최소주문금액"
+   ],
+   "kind": "운영관리",
+   "views": 1742,
+   "likes": 8,
+   "ig": {
+    "views": 1742,
+    "likes": 8,
+    "comments": 0,
+    "saved": 4,
+    "shares": 1
+   },
+   "week": 18,
+   "per_day": 185,
+   "days": 9
+  },
+  "10": {
+   "id": "10",
+   "title": "늦은 버스는 점점 더 늦어진다?",
+   "series": "",
+   "tags": [
+    "#버스",
+    "#버스몰림",
+    "#대중교통"
+   ],
+   "kind": "운영관리",
+   "views": 909,
+   "likes": 1,
+   "ig": {
+    "views": 909,
+    "likes": 1,
+    "comments": 0,
+    "saved": 0,
+    "shares": 2
+   },
+   "week": 13,
+   "per_day": 81,
+   "days": 11
+  },
+  "09": {
+   "id": "09",
+   "title": "카드 할인은 공짜가 아니다?",
+   "series": "",
+   "tags": [
+    "#신용카드",
+    "#전월실적",
+    "#카드할인",
+    "#돈공부"
+   ],
+   "kind": "생활경제",
+   "views": 224,
+   "likes": 0,
+   "ig": {
+    "views": 224,
+    "likes": 0,
+    "comments": 0,
+    "saved": 0,
+    "shares": 0
+   },
+   "week": 10,
+   "per_day": 20,
+   "days": 11
+  },
+  "08": {
+   "id": "08",
+   "title": "택배는 일부러 먼 길로 돌아간다?",
+   "series": "",
+   "tags": [
+    "#물류",
+    "#택배",
+    "#허브앤스포크"
+   ],
+   "kind": "운영관리",
+   "views": 161,
+   "likes": 0,
+   "ig": {
+    "views": 161,
+    "likes": 0,
+    "comments": 0,
+    "saved": 0,
+    "shares": 0
+   },
+   "week": -167,
+   "per_day": 13,
+   "days": 12
+  },
+  "07": {
+   "id": "07",
+   "title": "점심 특선이 싼 건 빈자리 때문이다?",
+   "series": "",
+   "tags": [
+    "#수익관리",
+    "#점심특선"
+   ],
+   "kind": "운영관리",
+   "views": 2031,
+   "likes": 1,
+   "ig": {
+    "views": 2031,
+    "likes": 1,
+    "comments": 0,
+    "saved": 3,
+    "shares": 3
+   },
+   "week": -84,
+   "per_day": 162,
+   "days": 13
+  },
+  "60": {
+   "id": "60",
+   "title": "키오스크를 누르면 나도 직원이 된다?",
+   "series": "",
+   "tags": [
+    "#셀프서비스",
+    "#키오스크"
+   ],
+   "kind": "운영관리",
+   "views": 181,
+   "likes": 1,
+   "ig": {
+    "views": 181,
+    "likes": 1,
+    "comments": 0,
+    "saved": 0,
+    "shares": 0
+   },
+   "week": 14,
+   "per_day": 14,
+   "days": 13
+  }
+ },
+ "notes": {
+  "yt": "공개 RSS(최근 15편)",
+  "ig": "",
+  "th": ""
+ }
+}
