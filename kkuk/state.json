@@ -18,20 +18,16 @@
    "bg": "fictional-city.png",
    "link": "https://www.instagram.com/reel/Dg4INnbzEjR/",
    "at": "2026-12-13 05:29"
+  },
+  {
+   "id": "004",
+   "bg": "clear-sky.png",
+   "link": "https://www.instagram.com/reel/Dg6W8_-NIOy/",
+   "at": "2026-12-14 02:16"
   }
  ],
  "used_aircraft": [
   "regional",
   "turboprop"
- ],
- "review": {
-  "status": "publishing",
-  "id": "004",
-  "job": "004_비행기_clear-sky.json",
-  "video": "꾹멈춰_004_비행기_clear-sky.mp4",
-  "run_id": 49091577205,
-  "publish_at": "2026-12-14T11:00:00+09:00",
-  "job_sha256": "29df42a2bd93b5ea0e19fa4a7889d799d857395881ae8db344cc9b75bd33cfad",
-  "video_sha256": "dcccc8a5baa1fa59c94c4fe6de80a3afdd8c8487d02327e1e5c122f0a071ce31"
- }
+ ]
 }
