@@ -85,6 +85,30 @@ def set_thumbnail(vid, png):
         return json.load(r)
 
 
+def pick_text(job):
+    """대본의 "pick"(둘 중 고르기) → 댓글 글. 없으면 빈 글."""
+    p = job.get('pick') or {}
+    if not all(str(p.get(k, '')).strip() for k in ('q', 'a', 'b')): return ''
+    return (f"{p['q'].strip()}\n\n🅰️ {p['a'].strip()}\n🅱️ {p['b'].strip()}\n\n댓글로 A 또는 B 남겨 주세요!"
+            f"\n궁금한 동네 속 경제 이야기도 댓글로 적어 주시면 영상으로 풀어 드릴게요 🙌")
+
+
+def comment(vid, text):
+    """채널 계정으로 댓글을 단다 (commentThreads.insert, 할당량 50). 댓글 id 를 돌려준다.
+    열쇠에 youtube.force-ssl 권한이 있어야 함 (업로드 전용 열쇠면 403 insufficientPermissions).
+    댓글 '고정'은 API 에 없어서 유튜브 앱·스튜디오에서 손으로 해야 한다."""
+    body = {'snippet': {'videoId': vid, 'topLevelComment': {'snippet': {'textOriginal': text}}}}
+    req = urllib.request.Request('https://www.googleapis.com/youtube/v3/commentThreads?part=snippet', json.dumps(body).encode(),
+                                 method='POST', headers={'Authorization': f'Bearer {_token()}', 'Content-Type': 'application/json; charset=UTF-8'})
+    with _open(req, timeout=60, step='댓글') as r:
+        return json.load(r)['id']
+
+
+def scope_missing(e):
+    m = str(e)
+    return '댓글' in m and ('insufficient' in m.lower() or 'SCOPE' in m or 'HTTP 403' in m and 'forbidden' in m.lower())
+
+
 if __name__ == '__main__':   # 손으로 시험: python youtube.py out/영상.mp4 jobs/대본.json [private]
     import sys
     job = json.load(open(sys.argv[2], encoding='utf-8'))

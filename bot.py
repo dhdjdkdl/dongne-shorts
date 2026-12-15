@@ -530,11 +530,52 @@ def yt_upload(state, jid, info, out, js):
         js['youtube'] = vid
         yt_thumb(state, jid, info, out, vid)
         post(state, f'▶️ {label(jid, info)} 유튜브에 올렸어요: https://youtube.com/shorts/{vid}')
+        yt_comment(state, jid, info, js)
     except Exception as e:
         print('youtube upload failed', repr(e)[:500])
         if 'uploadLimitExceeded' in str(e): state['yt_pause_until'] = time.time() + 3 * 3600
         post(state, f'⚠️ {label(jid, info)} 유튜브 업로드 실패: {str(e)[:300]}' + yt_hint(e))
         yt_retry_later(jid)
+
+
+def yt_comment(state, jid, info, js):
+    """대본의 "pick"(둘 중 고르기 질문)을 채널 계정 댓글로 단다. 실패해도 업로드는 그대로, 다음 올리는 시각에 다시.
+    고정(pin)은 유튜브 API 에 없어서 사용자가 앱·스튜디오에서 손으로 한다. 성공하면 True, 멈춰야 하면 False."""
+    vid = js.get('youtube')
+    if not vid or js.get('yt_comment'): return True
+    try:
+        import youtube
+        text = youtube.pick_text(json.load(open(info['file'], encoding='utf-8')))
+        if not text: return True
+        js['yt_comment'] = youtube.comment(vid, text)
+        post(state, f'💬 {label(jid, info)} 고르기 댓글 달았어요. 고정은 손으로: 유튜브 앱에서 영상 열기 → 댓글 ⋮ → 고정\nhttps://youtube.com/shorts/{vid}')
+        return True
+    except Exception as e:
+        print('youtube comment failed', jid, repr(e)[:400])
+        if youtube.scope_missing(e):
+            if not state.get('yt_scope_warned'):
+                state['yt_scope_warned'] = True
+                post(state, '⚠️ 유튜브 고르기 댓글을 못 달았어요: 지금 열쇠는 업로드 전용이라 댓글 권한이 없어요. '
+                            'Claude에게 "유튜브 열쇠 다시 받기"라고 말해 주세요. 새 열쇠를 넣으면 밀린 댓글도 자동으로 달아요.')
+            return False
+        return 'quota' not in str(e).lower()
+
+
+def yt_comment_catchup(state, jobs, limit=3):
+    """올라갔는데 고르기 댓글이 아직 없는 영상(권한 없던 때·처리 중이라 실패 등)에 댓글을 단다. 한 번에 몇 편만."""
+    import youtube
+    if not youtube.enabled(): return
+    n = 0
+    for jid, js in sorted(state.get('jobs', {}).items()):
+        info = jobs.get(jid)
+        if n >= limit or not info or not js.get('youtube') or js.get('yt_comment'): continue
+        try:
+            if not youtube.pick_text(json.load(open(info['file'], encoding='utf-8'))): continue
+        except Exception:
+            continue
+        n += 1
+        if not yt_comment(state, jid, info, js): break
+        if js.get('yt_comment'): state.pop('yt_scope_warned', None)
 
 
 def yt_hint(e):
@@ -599,6 +640,7 @@ def yt_backlog(state, jobs, limit=99):
         js['youtube'] = vid; state['jobs'][jid] = js; left.remove(jid); sent += 1; day['n'] += 1
         yt_thumb(state, jid, info, out, vid)
         post(state, f'▶️ {label(jid, info)} 유튜브에 올렸어요 (밀린 영상): https://youtube.com/shorts/{vid}')
+        yt_comment(state, jid, info, js)
     if left:
         open(YT_REQ, 'w', encoding='utf-8').write('\n'.join(left) + '\n')
     else:
@@ -711,6 +753,10 @@ def publish_due(state, jobs):
             yt_backlog(state, jobs, limit=1)   # 유튜브 밀린 영상도 이 시각에 한 편
         except Exception as e:
             print('yt backlog error', repr(e)[:300])
+        try:
+            yt_comment_catchup(state, jobs)   # 못 단 고르기 댓글 다시
+        except Exception as e:
+            print('yt comment catchup error', repr(e)[:300])
         persist(state)
     elif q and next_slot(now) - now < PRE_RENDER and (q[0], s) not in _PRE_TRIED:
         _PRE_TRIED.add((q[0], s))   # 실패해도 같은 시각엔 한 번만 시도 (올릴 때 한 번 더 시도함)
