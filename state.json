@@ -105,7 +105,8 @@
    "announced": true,
    "status": "done",
    "since": 1796902005.9538884,
-   "done_at": "2026-12-10 13:28"
+   "done_at": "2026-12-10 13:28",
+   "youtube": "-Z6zVy6Gx6c"
   },
   "24": {
    "announced": true,
@@ -183,7 +184,10 @@
    "status": "done",
    "since": 1797191632.6248806,
    "done_at": "2026-12-14 09:06",
-   "check": "🔎 소리 점검 통과 (끝 잡음 없음)"
+   "check": "🔎 소리 점검 통과 (끝 잡음 없음)",
+   "youtube": "1DWAYTqdFew",
+   "instagram": "https://www.instagram.com/reel/Dg9A5WIhT-x/",
+   "threads": "https://www.threads.com/@town.econ/post/Dg9BAleBnVL"
   },
   "34": {
    "announced": true,
@@ -209,14 +213,13 @@
  "notify_hint": true,
  "notify": -1006054717788,
  "yt_backlog_day": {
-  "date": "2026-12-14",
-  "n": 2
+  "date": "2026-12-15",
+  "n": 1
  },
  "publish_queue": [
-  "33",
   "34"
  ],
- "last_slot": 1797244200,
+ "last_slot": 1797303600,
  "media_groups": {
   "14377913195004533": {
    "jid": "33",
