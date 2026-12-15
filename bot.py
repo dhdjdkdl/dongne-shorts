@@ -264,18 +264,56 @@ def num_job(jobs, text):
     return None
 
 
-def start_job(state, jobs, jid, new=False):
+def prompt_text(jid, compact=False):
+    """jobs/<번호>_프롬프트.txt 글. compact 면 ✅ 확인·↻ 틀리면 줄을 빼서 짧게."""
+    pf = sorted(glob.glob(f'jobs/{jid}_프롬프트*.txt') + glob.glob(f'jobs/{jid}_prompt*.txt'))
+    if not pf: return ''
+    t = open(pf[0], encoding='utf-8').read().strip()
+    if compact: t = '\n'.join(l for l in t.splitlines() if not l.startswith(('✅', '↻')))
+    return t
+
+
+def start_job(state, jobs, jid, new=False, quiet=False):
+    """대본 하나 시작. 안내 + 프롬프트를 메시지 하나로 보낸다. quiet 면 보내지 않고 (번호, 사진 수)를 돌려줌(announce 가 묶어 보냄)."""
     info = jobs[jid]; js = state['jobs'].setdefault(jid, {})
     if js.get('status') in ('ready', 'done'):
-        say(state, f'{label(jid, info)}: 이미 {"완성됐어요" if js["status"] == "done" else "만드는 중이에요"}. 다시 만들려면 /다시 {jid}'); return
+        say(state, f'{label(jid, info)}: 이미 {"완성됐어요" if js["status"] == "done" else "만드는 중이에요"}. 다시 만들려면 /다시 {jid}'); return None
     if len(have(jid, info['need'])) == len(info['need']):
-        js['status'] = 'ready'; say(state, f'{"🆕" if new else "▶️"} {label(jid, info)}: 사진이 필요 없어서 바로 만들게요.'); return
+        js['status'] = 'ready'; say(state, f'{"🆕" if new else "▶️"} {label(jid, info)}: 사진이 필요 없어서 바로 만들게요.'); return None
     js['status'] = 'waiting'; js['since'] = time.time()
-    n = len(have(jid, info['need']))
-    head = f'🆕 {label(jid, info)} 대본이 올라왔어요!' if new else f'▶️ {label(jid, info)}'
-    say(state, f'{head}\n사진 {len(info["need"]) - n}장을 순서대로 보내주세요. (설명에 {jid} 라고 적으면 확실해요)')
-    pf = glob.glob(f'jobs/{jid}_프롬프트*.txt') + glob.glob(f'jobs/{jid}_prompt*.txt')
-    if pf: say(state, open(pf[0], encoding='utf-8').read())
+    k = len(info['need']) - len(have(jid, info['need']))
+    if quiet: return (jid, k)
+    send_prompts(state, jobs, [(jid, k)], new)
+    return None
+
+
+def send_prompts(state, jobs, items, new=True):
+    """사진 프롬프트를 한 메시지로: 통째로 복사해서 ChatGPT에 한 번에 붙여 넣을 수 있게.
+    텔레그램 한도(4096자)를 넘으면 ✅·↻ 줄을 빼고, 그래도 넘으면 대본별로 나눠 보낸다."""
+    def build(group, compact):
+        total = sum(k for _, k in group)
+        if len(group) == 1:
+            jid, k = group[0]
+            head = f'🆕 {label(jid, jobs[jid])} 대본이 올라왔어요!' if new else f'▶️ {label(jid, jobs[jid])}'
+            order = f'사진 {k}장'; gpt_order = '1번부터'
+        else:
+            head = f'🆕 대본 {len(group)}편이 올라왔어요! ({", ".join(j for j, _ in group)})'
+            order = ' → '.join(f'{j}번 {k}장' for j, k in group)
+            gpt_order = ' → '.join(f'[{j}]의 1~{k}번' for j, k in group)
+        body = '\n\n'.join(prompt_text(j, compact) for j, _ in group)
+        return (f'{head}\n아래 글을 통째로 복사해서 ChatGPT에 한 번에 붙여 넣으세요.\n\n'
+                f'[ChatGPT에게] 아래 사진 {total}장을 {gpt_order} 순서로, 한 장씩 따로 만들어 줘. 여러 장을 한 이미지에 합치지 말 것.\n\n'
+                f'{body}\n\n'
+                f'📮 다 뽑으면 이 봇에게 {order} 순서로 보내 주세요.'
+                + ('\n(✅ 확인·↻ 틀리면 줄은 /시작 <번호> 로 다시 받을 수 있어요)' if compact else ''))
+    for compact in (False, True):
+        msg = build(items, compact)
+        if len(msg) <= 3900:
+            say(state, msg); return
+    if len(items) > 1:
+        for it in items: send_prompts(state, jobs, [it], new)
+    else:
+        say(state, build(items, True))   # 한 편도 너무 길면 say 가 문단 사이에서 나눠 보냄
 
 
 def target_job(state, jobs, text):
@@ -292,8 +330,11 @@ def target_job(state, jobs, text):
 def on_photo(state, jobs, m, text):
     # 앨범(여러 장 한 번에)으로 보내면 설명은 첫 장에만 붙는다 → 같은 앨범의 나머지 사진도 그 번호로
     gid = m.get('media_group_id'); groups = state.setdefault('media_groups', {})
-    if gid and not re.search(r'\d', text or '') and gid in groups: text = groups[gid]['jid']
+    inherited = bool(gid and not re.search(r'\d', text or '') and gid in groups)
+    if inherited: text = groups[gid]['jid']
     jid = target_job(state, jobs, text)
+    if inherited and jid in jobs and 'need' in jobs[jid] and len(have(jid, jobs[jid]['need'])) >= len(jobs[jid]['need']):
+        jid = target_job(state, jobs, '') or jid   # 두 편 사진을 한 앨범으로 보내면, 앞 편이 다 차면 다음 기다리는 편으로
     if gid and jid:
         groups[gid] = {'jid': jid, 'at': time.time()}
         for k in [k for k, v in groups.items() if time.time() - v.get('at', 0) > 86400]: groups.pop(k)
@@ -460,6 +501,7 @@ def on_command(state, jobs, text):
 
 # ---------------------------------------------------------------- 새 대본 알림 + 렌더링
 def announce(state, jobs):
+    fresh = []
     for jid, info in jobs.items():
         if 'need' not in info:
             if not state['jobs'].get(jid, {}).get('warned'):
@@ -469,7 +511,9 @@ def announce(state, jobs):
         js = state['jobs'].setdefault(jid, {})
         if js.get('announced') and js.get('status') != 'saved': continue   # saved = 예전 '저장만' 방식에서 남은 대본
         js['announced'] = True
-        start_job(state, jobs, jid, new=True)
+        it = start_job(state, jobs, jid, new=True, quiet=True)
+        if it: fresh.append(it)
+    if fresh: send_prompts(state, jobs, fresh, new=True)   # 같이 올라온 대본들은 프롬프트를 한 메시지로
 
 
 def render_ready(state, jobs):
