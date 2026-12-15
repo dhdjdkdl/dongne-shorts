@@ -1,0 +1,18 @@
+name: yt-playlist-setup
+# 이미 올라간 영상을 유튜브 재생목록에 넣는 한 번짜리 정리 (비밀값은 출력하지 않음). playlist_setup.py 를 고쳐 올리거나 Actions 탭에서 수동 실행.
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: [".github/workflows/playlist_setup.yml", "playlist_setup.py"]
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 playlist_setup.py
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
