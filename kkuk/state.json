@@ -25,6 +25,12 @@
    "bg": "clear-sky.png",
    "link": "https://www.instagram.com/reel/Dg6W8_-NIOy/",
    "at": "2026-12-14 02:16"
+  },
+  {
+   "id": "005",
+   "bg": "san-francisco.png",
+   "link": "https://www.instagram.com/reel/Dg88ZqJh_Lv/",
+   "at": "2026-12-15 02:22"
   }
  ],
  "used_aircraft": [
@@ -32,16 +38,6 @@
   "turboprop",
   "regional"
  ],
- "review": {
-  "status": "publishing",
-  "id": "005",
-  "job": "005_비행기_seoul.json",
-  "video": "꾹멈춰_005_비행기_seoul.mp4",
-  "run_id": 49347564926,
-  "publish_at": "2026-12-15T11:00:00+09:00",
-  "job_sha256": "eab03900e755ed852c1c4a2923904bd75eee9c6f91ea25791eef40815601c5c6",
-  "video_sha256": "a2c087399e50750ecbc92170135cbc356613b533f9306977f07a5f9c65dcb165"
- },
  "bg_queue": [
   "sydney.png"
  ]
