@@ -182,7 +182,8 @@ def _api(method, path, body=None, step='재생목록'):
     req = urllib.request.Request('https://www.googleapis.com/youtube/v3/' + path, json.dumps(body).encode() if body is not None else None,
                                  method=method, headers={'Authorization': f'Bearer {_token()}', 'Content-Type': 'application/json; charset=UTF-8'})
     with _open(req, timeout=60, step=step) as r:
-        return json.load(r)
+        b = r.read()
+        return json.loads(b) if b.strip() else {}
 
 
 def _find_playlist(title):
@@ -195,19 +196,28 @@ def _find_playlist(title):
         if not tok: return None
 
 
+_PL_NEW = {}   # 이번 실행에서 만든 목록 (만든 직후엔 목록 조회에 바로 안 잡혀 중복 생성·404 가 남)
+
+
 def ensure_playlist(title, desc=''):
     """이름이 같은 재생목록 id. 없으면 공개로 새로 만든다."""
+    if title in _PL_NEW: return _PL_NEW[title], False
     pid = _find_playlist(title)
     if pid: return pid, False
     r = _api('POST', 'playlists?part=snippet,status', {'snippet': {'title': title, 'description': desc, 'defaultLanguage': 'ko'},
                                                         'status': {'privacyStatus': 'public'}}, '재생목록 만들기')
+    _PL_NEW[title] = r['id']
     return r['id'], True
 
 
 def _items(pid):
     out, tok = [], ''
     while True:
-        r = _api('GET', f'playlistItems?part=snippet&playlistId={pid}&maxResults=50' + (f'&pageToken={tok}' if tok else ''), step='재생목록 영상')
+        try:
+            r = _api('GET', f'playlistItems?part=snippet&playlistId={pid}&maxResults=50' + (f'&pageToken={tok}' if tok else ''), step='재생목록 영상')
+        except YTError as e:
+            if 'playlistNotFound' in str(e) and pid in _PL_NEW.values(): return out   # 방금 만든 빈 목록
+            raise
         out += [it['snippet']['resourceId']['videoId'] for it in r.get('items', [])]
         tok = r.get('nextPageToken')
         if not tok: return out
@@ -225,5 +235,11 @@ def add_to_playlist(vid, job, jid='', keys=None):
     keys = keys or {}
     pos = sum(1 for v in have if keys.get(v, -1) < key)   # 모르는 영상은 앞쪽으로 침
     body = {'snippet': {'playlistId': pid, 'position': pos, 'resourceId': {'kind': 'youtube#video', 'videoId': vid}}}
-    _api('POST', 'playlistItems?part=snippet', body, '재생목록에 넣기')
+    import time
+    for i in range(4):   # 방금 만든 목록은 몇 초 뒤에야 넣기가 됨
+        try:
+            _api('POST', 'playlistItems?part=snippet', body, '재생목록에 넣기'); break
+        except YTError as e:
+            if 'playlistNotFound' not in str(e) or i == 3: raise
+            time.sleep(5 * (i + 1))
     return title, True
