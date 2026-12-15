@@ -648,6 +648,10 @@ def sns_comment(state, k, jid, info, js, pid=None, quiet=False):
         import youtube, meta
         text = youtube.pick_text(json.load(open(info['file'], encoding='utf-8')))
         if not text: return True
+        try: old = meta.has_pick_comment(k, pid)
+        except Exception as e: print(k, 'comment list failed', repr(e)[:200]); old = ''
+        if old:   # 이미 달려 있음 (손으로·한꺼번에 단 것) → 기록만
+            js[k + '_comment'] = old; js.setdefault(k + '_id', pid); return True
         js[k + '_comment'] = (meta.ig_comment if k == 'ig' else meta.th_comment)(pid, text); js.setdefault(k + '_id', pid)
         if not quiet: post(state, f'💬 {label(jid, info)} {SNS[k]["name"]} 고르기 댓글 달았어요. 고정은 손으로: {SNS[k]["pin"]}')
         state.pop(k + '_comment_warned', None)

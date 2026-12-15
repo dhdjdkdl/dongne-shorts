@@ -226,6 +226,22 @@ def ig_media_map(match):
     return out
 
 
+PICK_MARK = '댓글로 A 또는 B'
+
+
+def has_pick_comment(k, pid):
+    """그 글에 이미 우리 고르기 댓글이 있으면 그 댓글 id, 없으면 ''. (같은 댓글 두 번 달기 방지)"""
+    if k == 'ig':
+        host_, _, tok = _ig_host()
+        url, q = f'{host_}/{pid}/comments', dict(fields='id,text', limit=50, access_token=tok)
+    else:
+        tok = tokens()['th']
+        url, q = f'{TH}/{pid}/replies', dict(fields='id,text', limit=50, access_token=tok)
+    for m in _get(url, **q).get('data', []):
+        if PICK_MARK in (m.get('text') or ''): return m['id']
+    return ''
+
+
 def ig_comment_permission():
     """통합 로그인(EAA) 토큰이면 댓글 권한이 있는지 본다. True/False, 알 수 없으면 None."""
     tok = tokens()['ig']

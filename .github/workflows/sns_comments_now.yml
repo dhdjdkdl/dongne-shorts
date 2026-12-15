@@ -1,0 +1,17 @@
+name: sns-comments-now
+# 한 번만: 인스타·스레드 예전 글에 고르기 댓글 (sns_comments_now.py). 이 파일이나 스크립트를 고쳐 올리면 실행.
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: [".github/workflows/sns_comments_now.yml", "sns_comments_now.py"]
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 sns_comments_now.py
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
