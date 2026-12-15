@@ -24,3 +24,28 @@ try:
         print('upload start OK (session made, nothing sent)')
 except Exception as e:
     print('UPLOAD START FAIL:', e)
+
+# ---- 댓글 권한 점검 (2026-12-15): 실제 댓글은 달지 않음
+try:
+    with urllib.request.urlopen('https://oauth2.googleapis.com/tokeninfo?access_token=' + tok) as r:
+        print('YT scopes:', json.load(r).get('scope'))
+except Exception as e:
+    print('YT tokeninfo fail:', e)
+try:
+    import meta
+    t = meta.tokens()
+    print('IG token kind:', 'IG' if t['ig'].startswith('IG') else ('EAA' if t['ig'] else 'none'))
+    if t['ig'] and not t['ig'].startswith('IG'):
+        d = meta._get(f'{meta.FB}/me/permissions', access_token=t['ig']).get('data', [])
+        print('IG perms:', [p['permission'] for p in d if p.get('status') == 'granted'])
+    elif t['ig']:
+        print('IG me:', meta._get(f'{meta.IG}/me', fields='user_id,username', access_token=t['ig']).get('username'))
+except Exception as e:
+    print('IG check fail:', e)
+try:
+    tt = meta.tokens()['th']
+    last = meta._get(f'{meta.TH}/me/threads', fields='id', limit=1, access_token=tt)['data'][0]['id']
+    c = meta._post(f'{meta.TH}/me/threads', media_type='TEXT', text='권한 점검(게시 안 함)', reply_to_id=last, access_token=tt)
+    print('TH reply container OK (not published)')
+except Exception as e:
+    print('TH reply fail:', str(e)[:300])
