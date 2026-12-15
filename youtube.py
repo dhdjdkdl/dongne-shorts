@@ -90,7 +90,19 @@ def meta(job):
     title = (title[:90] + ' #Shorts').strip()
     cap = job.get('caption', '')
     tags = [t.lstrip('#') for t in cap.split() if t.startswith('#')][:15]
-    return title[:100], cap[:4900], tags
+    return title[:100], with_link(cap)[:4900], tags
+
+
+IG_LINE = '📸 인스타그램: https://www.instagram.com/town.econ/'
+
+
+def with_link(cap, line=IG_LINE):
+    """설명의 해시태그 줄 바로 앞에 링크 줄을 넣는다(이미 있으면 그대로)."""
+    if not cap or line in cap: return cap
+    lines = cap.rstrip().splitlines()
+    i = next((k for k, l in enumerate(lines) if l.strip().startswith('#')), len(lines))
+    while i > 0 and not lines[i - 1].strip(): i -= 1
+    return '\n'.join(lines[:i] + [line] + lines[i:])
 
 
 def upload(path, job, privacy='public'):

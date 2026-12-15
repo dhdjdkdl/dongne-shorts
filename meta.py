@@ -252,6 +252,9 @@ def th_post(video_url, text):
     except Exception: return 'https://www.threads.net/'
 
 
+YT_LINE = '▶️ 유튜브: @동네경제학쇼츠'
+
+
 def ig_caption(caption, limit=5):
     """인스타는 해시태그 5개까지: 본문은 그대로, 해시태그는 #동네경제학 을 맨 앞에 두고 5개만."""
     words = caption.split()
@@ -259,6 +262,7 @@ def ig_caption(caption, limit=5):
     for w in ['#동네경제학'] + [w for w in words if w.startswith('#')]:
         if w not in tags: tags.append(w)
     body = '\n'.join(l for l in caption.splitlines() if not l.strip().startswith('#')).rstrip()
+    if body and YT_LINE not in body: body += '\n' + YT_LINE
     return (body + '\n\n' + ' '.join(tags[:limit])).strip()
 
 
