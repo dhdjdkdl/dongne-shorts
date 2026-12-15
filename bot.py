@@ -42,6 +42,7 @@ HELP = ('📌 사용법\n'
         '/다시 07 - 07번 다시 만들기 (목소리는 재사용)\n'
         '/사진초기화 07 - 07번 사진 지우고 다시 받기\n'
         '/보고서 - 조회수 보고서 바로 받기 (매주 월요일 아침엔 저절로 와요)\n'
+        '/퀴즈 - 유튜브 커뮤니티 퀴즈 글 하나 바로 받기 (매주 월요일 9시엔 저절로 와요)\n'
         '/유튜브열쇠 - 유튜브 업로드·댓글 열쇠 다시 받기\n'
         '/도움말 - 이 안내')
 
@@ -444,6 +445,8 @@ def on_command(state, jobs, text):
     elif cmd in ('/보고서', '/report', '/조회수'):
         say(state, '조회수를 모으는 중이에요. 결과 창으로 보내드릴게요. (1분쯤)')
         weekly_report(state)
+    elif cmd in ('/퀴즈', '/quiz'):
+        if not send_quiz(state, jobs): say(state, '보낼 퀴즈가 없어요. 유튜브에 올라간 영상 퀴즈를 다 썼어요.')
     elif cmd in ('/사진초기화', '/resetphotos'):
         jid = (re.search(r'\d+', arg) or [None])[0]
         jid = jid.zfill(2) if jid else None
@@ -995,6 +998,61 @@ def weekly_report(state):
         post(state, f'⚠️ 조회수 보고서 만들기 실패: {repr(e)[:200]}')
 
 
+# ---------------------------------------------------------------- 유튜브 커뮤니티 퀴즈 (2026-12-15 사용자: 주 1회)
+# 유튜브 API 의 게시물 올리기(posts.insert)는 아직 일부 파트너 전용 시범 기능이고 퀴즈 형식도 없음 →
+# 매주 월요일 09:00(KST) 이미 올라간 영상 하나의 퀴즈 글을 1:1 대화로 보내고, 사용자가 앱 커뮤니티에 붙여 넣는다.
+# 퀴즈 내용은 대본 JSON "quiz": {"q", "options"(2~4개), "answer"(1부터)} (Claude가 씀). 같은 영상은 다시 안 씀(state quiz_done).
+QUIZ_WEEKDAY, QUIZ_HM = 0, (9, 0)   # 월요일 09:00 KST
+NUMS = '①②③④'
+
+
+def quiz_week(now):
+    """이번 주 퀴즈 시각(월요일 09:00 KST)의 시각값."""
+    kst = now + KST
+    day0 = (int(kst) // 86400) * 86400
+    wd = time.gmtime(kst).tm_wday
+    return day0 - ((wd - QUIZ_WEEKDAY) % 7) * 86400 + QUIZ_HM[0] * 3600 + QUIZ_HM[1] * 60 - KST
+
+
+def send_quiz(state, jobs):
+    done = state.setdefault('quiz_done', [])
+    for jid in sorted(jobs, key=lambda x: (len(x), x)):
+        info = jobs[jid]; vid = state['jobs'].get(jid, {}).get('youtube')
+        if jid in done or not vid or 'need' not in info: continue
+        try:
+            qz = json.load(open(info['file'], encoding='utf-8-sig')).get('quiz')
+        except Exception:
+            continue
+        if not qz or not 2 <= len(qz.get('options', [])) <= 4: continue
+        opts = qz['options']; ans = int(qz['answer'])
+        link = f'https://youtube.com/shorts/{vid}'
+        say(state, f'📝 이번 주 유튜브 커뮤니티 퀴즈 ({label(jid, info)})\n'
+                   '유튜브 앱 → ＋ → 게시물 → 퀴즈 에서:\n'
+                   '1) 다음 메시지(질문)를 통째로 복사해 글 칸에\n'
+                   '2) 보기를 하나씩 칸에 넣고\n'
+                   f'3) 정답으로 {NUMS[ans - 1]}번 고르기\n\n'
+                   + '\n'.join(f'{NUMS[i]} {o}' for i, o in enumerate(opts))
+                   + f'\n\n✅ 정답: {NUMS[ans - 1]} {opts[ans - 1]}')
+        say(state, f'{qz["q"]}\n\n💡 정답과 이유는 영상에 있어요 👉 {link}')
+        done.append(jid)
+        return True
+    return False
+
+
+def weekly_quiz(state, jobs):
+    """매주 월요일 09:00(KST) 이후 첫 실행에서 한 번. 그 주에 못 보냈으면 주중에 늦게라도 보낸다."""
+    if not state.get('owner'): return
+    w = quiz_week(time.time())
+    if time.time() < w: return
+    if 'quiz_week' not in state:   # 처음 켤 때: 이번 주는 건너뛰고 다음 월요일부터
+        state['quiz_week'] = w; return
+    if state['quiz_week'] >= w: return
+    state['quiz_week'] = w
+    if not send_quiz(state, jobs) and state.get('quiz_empty_warned') != w:
+        state['quiz_empty_warned'] = w
+        say(state, '📝 이번 주 커뮤니티 퀴즈로 보낼 영상이 없어요 (올라간 영상 퀴즈를 다 썼어요). Claude에게 새 퀴즈를 써 달라고 해 주세요.')
+
+
 NOTICE = 'jobs/notice.txt'
 
 
@@ -1106,7 +1164,7 @@ def main():
                        '이 대화에는 사진 프롬프트와 사진 받기만 남아요.\n'
                        '(이미 넣었다면 그 채널에 아무 글이나 하나 써 주세요)')
         if state.get('owner'): announce(state, jobs)   # 새 대본 먼저 알려야 사진이 그 대본으로 들어감
-        covers_request(state, jobs); notice(state); proposal(state)
+        covers_request(state, jobs); notice(state); proposal(state); weekly_quiz(state, jobs)
         try:
             handle_updates(state, jobs)
         except Exception as e:   # 시작하자마자 텔레그램 연결이 끊겨도(502·reset) 죽지 않고 반복에서 다시 받음
@@ -1132,6 +1190,7 @@ def main():
                     handle_updates(state, jobs, poll=25)
                     render_ready(state, jobs)
                     publish_due(state, jobs)
+                    weekly_quiz(state, jobs)
                     kkuk_kick()
                     if json.dumps(state['jobs'], sort_keys=True) != before or time.time() - last_sync > 120:
                         persist(state); last_sync = time.time()
