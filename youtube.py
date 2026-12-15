@@ -155,3 +155,75 @@ if __name__ == '__main__':   # 손으로 시험: python youtube.py out/영상.mp
     import sys
     job = json.load(open(sys.argv[2], encoding='utf-8'))
     print(upload(sys.argv[1], job, sys.argv[3] if len(sys.argv) > 3 else 'public'))
+
+
+# ---------------------------------------------------------------- 재생목록 (2026-12-15)
+# playlists.list 1, playlistItems.list 1, playlists.insert 50, playlistItems.insert 50 (할당량 하루 10,000). force-ssl 권한 필요.
+PL_FILE = 'playlists.json'
+
+
+def _pl_conf():
+    try: return json.load(open(PL_FILE, encoding='utf-8'))
+    except Exception: return {}
+
+
+def playlist_of(job, jid=''):
+    """대본 → (재생목록 이름, 설명, 순서 키). 맞는 목록이 없으면 None."""
+    c = _pl_conf(); s = job.get('series')
+    if s:
+        n = s['name']; ga = '이' if n and 0xAC00 <= ord(n[-1]) <= 0xD7A3 and (ord(n[-1]) - 0xAC00) % 28 else '가'
+        return (f"{n}의 비밀", c.get('series_desc', '').replace('{name}', n).replace('{ga}', ga), int(s.get('ep', 0)))
+    t = (job.get('playlist') or c.get('by_job', {}).get(jid, '')).strip()
+    if not t: return None
+    return (t, c.get('topics', {}).get(t, ''), int(jid) if jid.isdigit() else 999)
+
+
+def _api(method, path, body=None, step='재생목록'):
+    req = urllib.request.Request('https://www.googleapis.com/youtube/v3/' + path, json.dumps(body).encode() if body is not None else None,
+                                 method=method, headers={'Authorization': f'Bearer {_token()}', 'Content-Type': 'application/json; charset=UTF-8'})
+    with _open(req, timeout=60, step=step) as r:
+        return json.load(r)
+
+
+def _find_playlist(title):
+    tok = ''
+    while True:
+        r = _api('GET', 'playlists?part=snippet&mine=true&maxResults=50' + (f'&pageToken={tok}' if tok else ''), step='재생목록 찾기')
+        for it in r.get('items', []):
+            if it['snippet']['title'] == title: return it['id']
+        tok = r.get('nextPageToken')
+        if not tok: return None
+
+
+def ensure_playlist(title, desc=''):
+    """이름이 같은 재생목록 id. 없으면 공개로 새로 만든다."""
+    pid = _find_playlist(title)
+    if pid: return pid, False
+    r = _api('POST', 'playlists?part=snippet,status', {'snippet': {'title': title, 'description': desc, 'defaultLanguage': 'ko'},
+                                                        'status': {'privacyStatus': 'public'}}, '재생목록 만들기')
+    return r['id'], True
+
+
+def _items(pid):
+    out, tok = [], ''
+    while True:
+        r = _api('GET', f'playlistItems?part=snippet&playlistId={pid}&maxResults=50' + (f'&pageToken={tok}' if tok else ''), step='재생목록 영상')
+        out += [it['snippet']['resourceId']['videoId'] for it in r.get('items', [])]
+        tok = r.get('nextPageToken')
+        if not tok: return out
+
+
+def add_to_playlist(vid, job, jid='', keys=None):
+    """영상을 맞는 재생목록에 넣는다 (이미 있으면 그대로). keys = {영상id: 순서 키} 로 주면 순서 맞는 자리에 끼운다.
+    돌려주는 값: (목록 이름, 새로 넣었나) 또는 None(맞는 목록 없음)."""
+    p = playlist_of(job, jid)
+    if not p: return None
+    title, desc, key = p
+    pid, _ = ensure_playlist(title, desc)
+    have = _items(pid)
+    if vid in have: return title, False
+    keys = keys or {}
+    pos = sum(1 for v in have if keys.get(v, -1) < key)   # 모르는 영상은 앞쪽으로 침
+    body = {'snippet': {'playlistId': pid, 'position': pos, 'resourceId': {'kind': 'youtube#video', 'videoId': vid}}}
+    _api('POST', 'playlistItems?part=snippet', body, '재생목록에 넣기')
+    return title, True

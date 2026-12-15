@@ -543,6 +543,7 @@ def yt_upload(state, jid, info, out, js):
         yt_thumb(state, jid, info, out, vid)
         post(state, f'▶️ {label(jid, info)} 유튜브에 올렸어요: https://youtube.com/shorts/{vid}')
         yt_comment(state, jid, info, js)
+        yt_playlist(state, jid, info, js)
     except Exception as e:
         print('youtube upload failed', repr(e)[:500])
         if 'uploadLimitExceeded' in str(e): state['yt_pause_until'] = time.time() + 3 * 3600
@@ -668,6 +669,43 @@ def yt_comment_catchup(state, jobs, limit=3):
     if done: post(state, f'💬 유튜브 예전 영상 고르기 댓글: {", ".join(done)}번 달았어요. 고정은 손으로: 유튜브 앱에서 댓글 ⋮ → 고정')
 
 
+def yt_playlist(state, jid, info, js, quiet=False):
+    """올라간 영상을 맞는 재생목록에 넣는다 (시리즈 → '<기업>의 비밀', 일반 → playlist 값 / playlists.json). 실패해도 그대로."""
+    vid = js.get('youtube')
+    if not vid or js.get('yt_playlist'): return True
+    try:
+        import youtube
+        job = json.load(open(info['file'], encoding='utf-8'))
+        keys = {}
+        for j2, v2 in state.get('jobs', {}).items():
+            f2 = glob.glob(f'jobs/{j2}_*.json')
+            if v2.get('youtube') and f2:
+                try:
+                    p2 = youtube.playlist_of(json.load(open(f2[0], encoding='utf-8')), j2)
+                    if p2: keys[v2['youtube']] = p2[2]
+                except Exception: pass
+        r = youtube.add_to_playlist(vid, job, jid, keys)
+        js['yt_playlist'] = r[0] if r else '-'
+        if r and r[1] and not quiet: post(state, f'📂 {label(jid, info)} 재생목록 "{r[0]}"에 넣었어요.')
+        return True
+    except Exception as e:
+        print('youtube playlist failed', jid, repr(e)[:400])
+        return False
+
+
+def yt_playlist_catchup(state, jobs, limit=30):
+    """유튜브에 올라갔는데 아직 재생목록에 안 넣은 영상들을 번호 순서대로 넣는다."""
+    import youtube
+    if not youtube.enabled(): return
+    done = {}
+    for jid, js in sorted(state.get('jobs', {}).items()):
+        info = jobs.get(jid)
+        if len(done) >= limit or not info or 'file' not in info or not js.get('youtube') or js.get('yt_playlist'): continue
+        if not yt_playlist(state, jid, info, js, quiet=True): break
+        if js.get('yt_playlist') not in (None, '-'): done.setdefault(js['yt_playlist'], []).append(jid)
+    if done: post(state, '📂 유튜브 재생목록 정리: ' + ' / '.join(f'{k} ({", ".join(v)})' for k, v in done.items()))
+
+
 def yt_hint(e):
     m = str(e)
     if 'uploadLimitExceeded' in m:
@@ -731,6 +769,7 @@ def yt_backlog(state, jobs, limit=99):
         yt_thumb(state, jid, info, out, vid)
         post(state, f'▶️ {label(jid, info)} 유튜브에 올렸어요 (밀린 영상): https://youtube.com/shorts/{vid}')
         yt_comment(state, jid, info, js)
+        yt_playlist(state, jid, info, js)
     if left:
         open(YT_REQ, 'w', encoding='utf-8').write('\n'.join(left) + '\n')
     else:
@@ -851,6 +890,10 @@ def publish_due(state, jobs):
             sns_comment_catchup(state, jobs)   # 인스타·스레드도
         except Exception as e:
             print('ig comment catchup error', repr(e)[:300])
+        try:
+            yt_playlist_catchup(state, jobs)   # 재생목록에 아직 안 넣은 영상
+        except Exception as e:
+            print('yt playlist catchup error', repr(e)[:300])
         persist(state)
     elif q and next_slot(now) - now < PRE_RENDER and (q[0], s) not in _PRE_TRIED:
         _PRE_TRIED.add((q[0], s))   # 실패해도 같은 시각엔 한 번만 시도 (올릴 때 한 번 더 시도함)
@@ -1072,6 +1115,10 @@ def main():
             announce(state, jobs)
             render_ready(state, jobs)
             publish_due(state, jobs)
+            try:
+                yt_playlist_catchup(state, jobs)   # 시작할 때 한 번: 재생목록에 안 넣은 영상 정리
+            except Exception as e:
+                print('yt playlist catchup error', repr(e)[:300])
             try:
                 meta_backlog(state, jobs)
             except Exception as e:
