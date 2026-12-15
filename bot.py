@@ -1243,6 +1243,9 @@ def main():
                     if json.dumps(state['jobs'], sort_keys=True) != before or time.time() - last_sync > 120:
                         persist(state); last_sync = time.time()
                         jobs = load_jobs(); prune(state, jobs); announce(state, jobs); covers_request(state, jobs); notice(state); proposal(state)
+                        if os.path.exists(META_REQ):   # 깨어 있는 동안 올라온 인스타·스레드 요청도 바로
+                            try: meta_backlog(state, jobs)
+                            except Exception as e: print('meta backlog error', repr(e)[:300])
                     errors = 0
                 except Exception as e:   # 텔레그램 502 같은 일시적 오류로 봇이 죽지 않게
                     errors += 1
