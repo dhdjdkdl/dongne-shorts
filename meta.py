@@ -167,8 +167,79 @@ def ig_post(video_url, caption, cover_url=None):
     c = _post(f'{IGH}/{uid}/media', **f)['id']
     _wait(f'{IGH}/{c}', tok, 'status_code', ('FINISHED',), ('ERROR', 'EXPIRED'))
     mid = _post(f'{IGH}/{uid}/media_publish', creation_id=c, access_token=tok)['id']
+    global last_ig_id; last_ig_id = mid
     try: return _get(f'{IGH}/{mid}', fields='permalink', access_token=tok)['permalink']
     except Exception: return f'https://www.instagram.com/{me.get("username", "")}/'
+
+
+last_ig_id = None
+last_th_id = None
+
+
+def th_comment(post_id, text):
+    """스레드 글에 내 계정 답글(댓글)을 단다. 권한: threads_manage_replies. 고정은 API 에 없음."""
+    tok = tokens()['th']
+    c = _post(f'{TH}/me/threads', media_type='TEXT', text=text[:500], reply_to_id=post_id, access_token=tok)['id']
+    time.sleep(3)
+    return _post(f'{TH}/me/threads_publish', creation_id=c, access_token=tok)['id']
+
+
+def th_post_map(match):
+    """올라간 스레드 글 → {대본 번호: 글 id}. 같은 편이 둘이면 최신 것."""
+    tok = tokens()['th']
+    out, url, q, pages = {}, f'{TH}/me/threads', dict(fields='id,text', limit=50, access_token=tok), 0
+    while url and pages < 6:
+        r = _get(url, **q) if q else _call(urllib.request.Request(url))
+        q = None; pages += 1
+        for m in r.get('data', []):
+            jid = match(m.get('text', ''))
+            if jid and jid not in out: out[jid] = m['id']
+        url = r.get('paging', {}).get('next')
+    return out
+
+
+def _ig_host():
+    tok = tokens()['ig']
+    if tok.startswith('IG'):
+        return IG, _get(f'{IG}/me', fields='user_id', access_token=tok)['user_id'], tok
+    return FB, IG_USER_ID, tok
+
+
+def ig_comment(media_id, text):
+    """릴스에 계정 댓글을 단다. 권한: instagram_manage_comments (통합 로그인) / instagram_business_manage_comments (인스타 로그인).
+    댓글 '고정'은 API 에 없어서 인스타 앱에서 손으로."""
+    host_, _, tok = _ig_host()
+    return _post(f'{host_}/{media_id}/comments', message=text, access_token=tok)['id']
+
+
+def ig_media_map(match):
+    """올라간 릴스 → {대본 번호: media id}. match(캡션) 가 번호를 돌려준다. 같은 편이 둘이면 최신 것."""
+    host_, uid, tok = _ig_host()
+    out, url, q, pages = {}, f'{host_}/{uid}/media', dict(fields='id,caption', limit=50, access_token=tok), 0
+    while url and pages < 6:
+        r = _get(url, **q) if q else _call(urllib.request.Request(url))
+        q = None; pages += 1
+        for m in r.get('data', []):
+            jid = match(m.get('caption', ''))
+            if jid and jid not in out: out[jid] = m['id']
+        url = r.get('paging', {}).get('next')
+    return out
+
+
+def ig_comment_permission():
+    """통합 로그인(EAA) 토큰이면 댓글 권한이 있는지 본다. True/False, 알 수 없으면 None."""
+    tok = tokens()['ig']
+    if not tok or tok.startswith('IG'): return None
+    try:
+        d = _get(f'{FB}/me/permissions', access_token=tok).get('data', [])
+        return any(p.get('permission') == 'instagram_manage_comments' and p.get('status') == 'granted' for p in d)
+    except Exception as e:
+        print('ig permission check failed', repr(e)[:200]); return None
+
+
+def comment_denied(e):
+    m = repr(e)
+    return '(#10)' in m or '(#200)' in m or '(#3)' in m or 'permission' in m.lower()
 
 
 def th_post(video_url, text):
@@ -176,6 +247,7 @@ def th_post(video_url, text):
     c = _post(f'{TH}/me/threads', media_type='VIDEO', video_url=video_url, text=text[:500], access_token=tok)['id']
     _wait(f'{TH}/{c}', tok, 'status', ('FINISHED',), ('ERROR', 'EXPIRED'))
     pid = _post(f'{TH}/me/threads_publish', creation_id=c, access_token=tok)['id']
+    global last_th_id; last_th_id = pid
     try: return _get(f'{TH}/{pid}', fields='permalink', access_token=tok)['permalink']
     except Exception: return 'https://www.threads.net/'
 
@@ -212,6 +284,8 @@ def upload_all(out, job, js, say=print):
             try:
                 link = ig_post(vurl, cap, curl) if k == 'instagram' else th_post(vurl, threads_text(cap))
                 js[k] = link
+                if k == 'instagram' and last_ig_id: js['ig_id'] = last_ig_id
+                if k == 'threads' and last_th_id: js['th_id'] = last_th_id
                 say(f'{"📸 인스타 릴스" if k == "instagram" else "🧵 스레드"}에 올렸어요: {link}')
             except Exception as e:
                 print(k, 'upload failed', repr(e)[:500])

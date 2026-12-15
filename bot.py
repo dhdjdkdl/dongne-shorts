@@ -564,7 +564,7 @@ def yt_auth_finish(state, text):
         say(state, f'⚠️ 열쇠 받기 실패: {str(e)[:300]}\n/유튜브열쇠 로 링크를 다시 받아 처음부터 해 주세요.')
 
 
-def yt_comment(state, jid, info, js):
+def yt_comment(state, jid, info, js, quiet=False):
     """대본의 "pick"(둘 중 고르기 질문)을 채널 계정 댓글로 단다. 실패해도 업로드는 그대로, 다음 올리는 시각에 다시.
     고정(pin)은 유튜브 API 에 없어서 사용자가 앱·스튜디오에서 손으로 한다. 성공하면 True, 멈춰야 하면 False."""
     vid = js.get('youtube')
@@ -574,7 +574,7 @@ def yt_comment(state, jid, info, js):
         text = youtube.pick_text(json.load(open(info['file'], encoding='utf-8')))
         if not text: return True
         js['yt_comment'] = youtube.comment(vid, text)
-        post(state, f'💬 {label(jid, info)} 고르기 댓글 달았어요. 고정은 손으로: 유튜브 앱에서 영상 열기 → 댓글 ⋮ → 고정\nhttps://youtube.com/shorts/{vid}')
+        if not quiet: post(state, f'💬 {label(jid, info)} 고르기 댓글 달았어요. 고정은 손으로: 유튜브 앱에서 영상 열기 → 댓글 ⋮ → 고정\nhttps://youtube.com/shorts/{vid}')
         return True
     except Exception as e:
         print('youtube comment failed', jid, repr(e)[:400])
@@ -587,11 +587,74 @@ def yt_comment(state, jid, info, js):
         return 'quota' not in str(e).lower()
 
 
+# 인스타·스레드 고르기 댓글 (2026-12-15 사용자: 유튜브와 같은 댓글을 인스타·스레드에도). 고정은 API 에 없어 앱에서 손으로.
+SNS = {'ig': {'name': '인스타', 'posted': 'instagram', 'perm': 'instagram_manage_comments', 'pin': '인스타 앱에서 댓글 길게 누르기(또는 밀기) → 📌'},
+       'th': {'name': '스레드', 'posted': 'threads', 'perm': 'threads_manage_replies', 'pin': '스레드 앱에서 답글 ⋯ → 고정'}}
+
+
+def sns_comment(state, k, jid, info, js, pid=None, quiet=False):
+    """k = 'ig' | 'th'. 성공 True, 멈춰야 하면(권한 없음) False."""
+    pid = pid or js.get(k + '_id')
+    if not pid or js.get(k + '_comment'): return True
+    try:
+        import youtube, meta
+        text = youtube.pick_text(json.load(open(info['file'], encoding='utf-8')))
+        if not text: return True
+        js[k + '_comment'] = (meta.ig_comment if k == 'ig' else meta.th_comment)(pid, text); js.setdefault(k + '_id', pid)
+        if not quiet: post(state, f'💬 {label(jid, info)} {SNS[k]["name"]} 고르기 댓글 달았어요. 고정은 손으로: {SNS[k]["pin"]}')
+        state.pop(k + '_comment_warned', None)
+        return True
+    except Exception as e:
+        print(k, 'comment failed', jid, repr(e)[:400])
+        import meta
+        if meta.comment_denied(e):
+            sns_perm_warn(state, k); return False
+        return True
+
+
+def sns_perm_warn(state, k):
+    if state.get(k + '_comment_warned'): return
+    state[k + '_comment_warned'] = True
+    post(state, f'⚠️ {SNS[k]["name"]} 고르기 댓글을 못 달아요: 토큰에 댓글 권한({SNS[k]["perm"]})이 없어요. '
+                f'Meta 앱에 권한을 넣고 토큰을 새로 받아야 해요. Claude에게 "{SNS[k]["name"]} 댓글 권한"이라고 말해 주세요.')
+
+
+def sns_comment_catchup(state, jobs, limit=3):
+    """인스타·스레드에 올라갔는데 고르기 댓글이 없는 글(손으로 올린 예전 것 포함)에 댓글. 곳마다 한 번에 몇 편만."""
+    import meta, youtube, report
+    rj = None
+    for k, on in (('ig', meta.ig_enabled()), ('th', meta.th_enabled())):
+        if not on: continue
+        want = {}
+        for jid, info in jobs.items():
+            if state['jobs'].get(jid, {}).get(k + '_comment') or 'file' not in info: continue
+            try:
+                if youtube.pick_text(json.load(open(info['file'], encoding='utf-8'))): want[jid] = info
+            except Exception: pass
+        if not want: continue
+        if k == 'ig' and meta.ig_comment_permission() is False:
+            sns_perm_warn(state, k); continue
+        try:
+            rj = rj or report.load_jobs()
+            m = (meta.ig_media_map if k == 'ig' else meta.th_post_map)(lambda cap: report.match(rj, cap))
+        except Exception as e:
+            print(k, 'post list failed', repr(e)[:300]); continue
+        n, done = 0, []
+        for jid in sorted(want):
+            if jid not in m: continue
+            if n >= limit: break
+            n += 1
+            js = state['jobs'].setdefault(jid, {})
+            if not sns_comment(state, k, jid, want[jid], js, m[jid], quiet=True): break
+            if js.get(k + '_comment'): done.append(jid)
+        if done: post(state, f'💬 {SNS[k]["name"]} 예전 글 고르기 댓글: {", ".join(done)}번 달았어요. 고정은 손으로: {SNS[k]["pin"]}')
+
+
 def yt_comment_catchup(state, jobs, limit=3):
     """올라갔는데 고르기 댓글이 아직 없는 영상(권한 없던 때·처리 중이라 실패 등)에 댓글을 단다. 한 번에 몇 편만."""
     import youtube
     if not youtube.enabled(): return
-    n = 0
+    n, done = 0, []
     for jid, js in sorted(state.get('jobs', {}).items()):
         info = jobs.get(jid)
         if n >= limit or not info or not js.get('youtube') or js.get('yt_comment'): continue
@@ -600,8 +663,9 @@ def yt_comment_catchup(state, jobs, limit=3):
         except Exception:
             continue
         n += 1
-        if not yt_comment(state, jid, info, js): break
-        if js.get('yt_comment'): state.pop('yt_scope_warned', None)
+        if not yt_comment(state, jid, info, js, quiet=True): break
+        if js.get('yt_comment'): state.pop('yt_scope_warned', None); done.append(jid)
+    if done: post(state, f'💬 유튜브 예전 영상 고르기 댓글: {", ".join(done)}번 달았어요. 고정은 손으로: 유튜브 앱에서 댓글 ⋮ → 고정')
 
 
 def yt_hint(e):
@@ -783,6 +847,10 @@ def publish_due(state, jobs):
             yt_comment_catchup(state, jobs)   # 못 단 고르기 댓글 다시
         except Exception as e:
             print('yt comment catchup error', repr(e)[:300])
+        try:
+            sns_comment_catchup(state, jobs)   # 인스타·스레드도
+        except Exception as e:
+            print('ig comment catchup error', repr(e)[:300])
         persist(state)
     elif q and next_slot(now) - now < PRE_RENDER and (q[0], s) not in _PRE_TRIED:
         _PRE_TRIED.add((q[0], s))   # 실패해도 같은 시각엔 한 번만 시도 (올릴 때 한 번 더 시도함)
@@ -799,6 +867,7 @@ def meta_upload(state, jid, info, out, js):
         if not (meta.ig_enabled() or meta.th_enabled()): return
         meta.upload_all(out, json.load(open(info['file'], encoding='utf-8')), js,
                         say=lambda t: post(state, f'{label(jid, info)} {t}'))
+        for k in ('ig', 'th'): sns_comment(state, k, jid, info, js)
     except Exception as e:
         print('meta upload failed', repr(e)[:500])
         post(state, f'⚠️ {label(jid, info)} 인스타·스레드 업로드 실패: {repr(e)[:200]}')
