@@ -40,5 +40,15 @@
   "regional",
   "turboprop"
  ],
- "bg_queue": []
+ "bg_queue": [],
+ "review": {
+  "status": "ready",
+  "id": "006",
+  "job": "006_비행기_sydney.json",
+  "video": "꾹멈춰_006_비행기_sydney.mp4",
+  "run_id": 49446007590,
+  "publish_at": "2026-12-16T11:00:00+09:00",
+  "job_sha256": "b176608799e66eddbaa83252a17e47474b350468614de20e59129fec500bc935",
+  "video_sha256": "1d8ca17393404c79d7fcdb2dff46f60b6a9f247598f573d2c0584f9cacb3c3e8"
+ }
 }
