@@ -18,6 +18,8 @@
 - 완성 MP4 한 편에 같은 장면과 효과음이 총 3회 나온다. 기본 4.5초 장면은 13.5초 영상이 되며 회차마다 정답 프레임이 한 번 나온다. 개별 작업에서 `repeat_count`를 `1`로 정하면 한 회만 출력한다.
 - 출처: 직접 만든 여객기 메시(`airplane.py`) / Poly Haven의 Blouberg Sunrise 2 (CC0) / Black Han Sans·Jua·Liberation Sans (OFL) / [브라질 국기의 별 배치 참고](https://commons.wikimedia.org/wiki/File:Flag_of_Brazil.svg)
 
+- 새 도시 배경 15곳(LA·라스베이거스·마이애미·호놀룰루·시카고·시애틀·멜버른·골드코스트·이스탄불·카파도키아·마닐라·세부·부산·밴쿠버·토론토)은 AI 생성 이미지다. 튀르키예·필리핀·캐나다 국기 PNG는 공식 도안 비율을 참고해 코드로 그렸다.
+
 다른 영상을 만들 때는 기존 JSON을 복사해서 `model`, `background`, `motion`, `text`, `caption`을 바꾼다. 외부 모델은 `model.url`에 무료 라이선스 GLB 주소를 넣고 `model.procedural`을 제거한다. `model.length_m`은 장면에서의 모델 길이이며 `model.remove_parts`로 제외할 메시 이름 일부를 지정할 수 있다. 배경은 `background.polyhaven`에 HDRI 이름을 넣고 같은 에셋의 예비 HDR 주소를 `background.fallback_url`에 지정할 수 있다.
 
 CC BY 에셋에는 해당 `model` 또는 `background` 안에 `license`와 `credit`을 넣는다. `credit`의 작품명, 저작자, 출처 링크, 라이선스 링크와 수정 내용을 캡션 끝에 덧붙인다. 영상별 품질 조정은 선택 항목인 `render.foreground_percent`, `render.samples`에서 할 수 있다.
