@@ -1,0 +1,15 @@
+[38 경유 주유기는 휘발유 차에 안 들어간다? (토요타의 비밀 4)] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 38 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 굵기가 다른 주유기 노즐 두 개) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Close-up at a gas station pump: exactly two (2) fuel nozzles hang side by side in their holders, seen from the front. The left nozzle has a thin spout and a plain yellow handle; the right nozzle has a noticeably thicker spout and a plain green handle. The difference in spout thickness is clearly visible. Pump background softly blurred. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: two fuel nozzles side by side, the right spout clearly thicker than the left.
+✅ 확인: 주유기 노즐 2개가 나란히 있고, 오른쪽 노즐 끝이 눈에 띄게 더 굵나요? (주유기에 글자·숫자·로고 없음)
+↻ 틀리면: 노즐 2개만 나란히, 오른쪽 노즐 끝을 확실히 더 굵게, 글자·로고 없이 다시 그려줘
+
+──────────────── 2번 (한쪽으로만 끼워지는 부품) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Close-up of a factory workbench: two gloved hands (only hands visible) hold a gray plastic electrical connector about to plug into its matching socket. The connector has one corner cut at an angle and the socket has the same angled corner, so it fits only one way. Clean, bright light, shallow depth of field. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: connector and socket with matching angled corner, being joined by gloved hands.
+✅ 확인: 한쪽 모서리가 비스듬히 깎인 커넥터를 같은 모양 소켓에 끼우는 손이 보이나요?
+↻ 틀리면: 한쪽 모서리만 비스듬히 깎인 회색 커넥터를 같은 모양 소켓에 끼우는 장갑 낀 손으로 다시 그려줘

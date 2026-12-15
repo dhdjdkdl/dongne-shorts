@@ -1,0 +1,15 @@
+[37 직원 누구나 공장을 멈출 수 있다? (토요타의 비밀 3)] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 37 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 조립 라인 위에 걸린 당김 줄) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Inside a clean car assembly factory, eye-level view along the line: partly assembled car bodies on a moving line, and a single bright yellow cord running horizontally above the line at head height along its full length. In the foreground, one worker's gloved hand reaches up and holds the yellow cord (only hand and forearm visible). Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: assembly line with cars, one long yellow cord above it, one gloved hand gripping the cord.
+✅ 확인: 조립 라인 위로 노란 줄이 길게 걸려 있고, 장갑 낀 손 하나가 그 줄을 잡고 있나요? (벽·옷에 글자 없음)
+↻ 틀리면: 조립 라인 위에 노란 줄을 길게 하나 걸고, 장갑 낀 손 하나만 그 줄을 잡은 모습으로 글자 없이 다시 그려줘
+
+──────────────── 2번 (불이 켜진 위쪽 알림판) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Looking up from the factory floor at a large overhead signal board hanging above an assembly line. The board is a grid of exactly eight (8) square lamps in two rows of four; one lamp glows bright yellow and the rest are dark. A team leader in a plain gray uniform, seen from behind and small in the frame, walks quickly toward that section of the line. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: overhead board with eight square lamps, exactly one glowing yellow, one person walking toward it seen from behind.
+✅ 확인: 위쪽 알림판에 네모 등 8개 중 1개만 노랗게 켜져 있고, 한 사람이 뒤돌아 그쪽으로 가고 있나요? (판에 글자·숫자 없음)
+↻ 틀리면: 네모 등 8개(4개씩 두 줄) 중 1개만 노랗게 켜진 알림판으로, 글자·숫자 없이 다시 그려줘
