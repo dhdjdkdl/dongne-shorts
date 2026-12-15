@@ -90,22 +90,32 @@ def new_job():
     s = load_state()
     used_aircraft = s.setdefault('used_aircraft', [])
     queue = s.setdefault('bg_queue', [])   # 사용자가 다음 편 배경을 정해 둔 순서 (예: ["sydney.png"])
+    catalog = json.loads(AIRCRAFT.read_text(encoding='utf-8'))
+    registered = background_catalog()
+    # 2026-12-15 사용자: 배경마다 기체를 정하지 말고 기체는 매번 무작위(직전 기체 제외), 배경은 미국 우선·덜 쓴 것
     if queue:
-        wanted = queue.pop(0)
-        catalog = json.loads(AIRCRAFT.read_text(encoding='utf-8'))
-        fits = [k for k, v in catalog.items() if wanted in v.get('backgrounds', [])]
-        if not fits: raise ValueError(f'{wanted} 를 쓸 수 있는 기체가 aircraft.json 에 없어요')
-        recent = used_aircraft[-1] if used_aircraft else None
-        variant = min([k for k in fits if k != recent] or fits, key=used_aircraft.count)
-        aircraft = catalog[variant]
-        background = dict(background_catalog()[wanted])
+        background = dict(registered[queue.pop(0)])
     else:
-        variant, aircraft = choose_aircraft(used_aircraft)
-        background = choose_background(variant, aircraft.get('backgrounds'), used_aircraft, s['used_bg'])
+        names = list(registered)
+        recent_bg = s['used_bg'][-1] if s['used_bg'] else None
+        pool = priority_backgrounds(names) or names
+        pool = [n for n in pool if n != recent_bg] or pool
+        uses = Counter(s['used_bg'])
+        fewest = min(uses[n] for n in pool)
+        background = dict(registered[random.choice([n for n in pool if uses[n] == fewest])])
+    recent = used_aircraft[-1] if used_aircraft else None
+    variant = random.choice([k for k in catalog if k != recent] or list(catalog))
+    aircraft = catalog[variant]
     background['variation'] = vary_png(background)
     target = aircraft['target_distance_m']
     height_factor = target / 62
-    side = random.choice((-1, 0, 1))
+    # 경로도 매번 무작위, 직전 편과 다른 모양(정면/왼쪽/오른쪽 × 곧게/돌아 들어오기)
+    for _ in range(30):
+        side = random.choice((-1, 0, 1))
+        style = flight_style(side, target)
+        shape = f"{side}:{'curve' if 'curve' in style else 'straight'}"
+        if shape != s.get('last_path'): break
+    s['last_path'] = shape
     approach = random.randint(*aircraft['approach_deg'])
     side_slope = side * math.tan(math.radians(approach))
     # Pass near the middle of the camera view at the selected model's target distance.
@@ -126,7 +136,7 @@ def new_job():
             'from': [start_x, 330, round(26 * height_factor, 1)],
             'to': [end_x, -20, round(14 * height_factor, 1)], 'target_distance_m': target,
             'rotation': {'roll': side * random.randint(6, 10)},
-            **flight_style(side, target),
+            **style,
         },
         'text': CHALLENGE_TEXT | {'hook': random.choice(SCREEN_HOOKS), 'cta': random.choice(SCREEN_CTAS)},
         'caption': challenge_caption(CAPTION_HOOK, random.choice(CAPTION_CTAS)),

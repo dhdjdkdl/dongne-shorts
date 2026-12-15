@@ -1,0 +1,60 @@
+{
+  "id": "test",
+  "title": "STOP THAT PLANE!",
+  "model": {
+    "procedural": "airplane",
+    "variant": "cargo",
+    "livery": [
+      0.98,
+      0.28,
+      0.025
+    ],
+    "length_m": 66.8,
+    "gear_down": false
+  },
+  "background": {
+    "png": "gold-coast.png",
+    "label": "Gold Coast, Australia",
+    "country": "AUSTRALIA",
+    "flag": "au.png",
+    "caption_flag": "🇦🇺",
+    "caption_place": "Gold Coast, Australia",
+    "source": "AI-generated",
+    "sky_bottom": 0.622,
+    "category": "real_city",
+    "variation": {
+      "flip": false,
+      "zoom": 1.12,
+      "pan": 0.5,
+      "tone": null
+    }
+  },
+  "motion": {
+    "duration_s": 4.5,
+    "start_s": 0.0,
+    "pass_s": 3.6,
+    "from": [
+      0.0,
+      330,
+      47.8
+    ],
+    "to": [
+      0.0,
+      -20,
+      25.7
+    ],
+    "target_distance_m": 114,
+    "rotation": {
+      "roll": 0
+    },
+    "ease": 0
+  },
+  "text": {
+    "top": "STOP THAT PLANE!",
+    "sub": "Tap when it fits the red outline",
+    "perfect": "PERFECT!",
+    "hook": "MOST PEOPLE MISS THIS",
+    "cta": "How many tries did it take?\nComment a number ↓"
+  },
+  "caption": "Stopped it on try #__? Drop your number. ✈️\nTap when the plane fits the red outline.\nComment your number 👇\n\n#PauseChallenge #TimingChallenge #ReflexTest #Aviation"
+}
