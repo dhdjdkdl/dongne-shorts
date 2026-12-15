@@ -42,6 +42,7 @@ HELP = ('📌 사용법\n'
         '/다시 07 - 07번 다시 만들기 (목소리는 재사용)\n'
         '/사진초기화 07 - 07번 사진 지우고 다시 받기\n'
         '/보고서 - 조회수 보고서 바로 받기 (매주 월요일 아침엔 저절로 와요)\n'
+        '/유튜브열쇠 - 유튜브 업로드·댓글 열쇠 다시 받기\n'
         '/도움말 - 이 안내')
 
 
@@ -181,6 +182,8 @@ def handle_one(state, jobs, u):
         say(state, '파일을 받았는데 사진(png·jpg)이 아니라서 못 썼어요. 사진으로 다시 보내주세요.')
     elif text.startswith('/'):
         on_command(state, jobs, text)
+    elif 'localhost' in text and 'code=' in text:
+        yt_auth_finish(state, text)
     elif text and on_proposal_answer(state, text):
         pass
     elif text and '빼' in text:
@@ -429,6 +432,15 @@ def on_command(state, jobs, text):
         if not jid or jid not in jobs: say(state, '예: /다시 07'); return
         state['jobs'].setdefault(jid, {})['status'] = 'ready' if len(have(jid, jobs[jid]['need'])) == len(jobs[jid]['need']) else 'waiting'
         say(state, f'{label(jid, jobs[jid])}: 다시 만들게요.')
+    elif cmd in ('/유튜브열쇠', '/ytkey'):
+        import youtube
+        if not (os.environ.get('YT_CLIENT_ID') and os.environ.get('YT_CLIENT_SECRET')):
+            say(state, '유튜브 YT_CLIENT_ID/YT_CLIENT_SECRET 비밀이 없어요.'); return
+        say(state, '🔑 유튜브 열쇠 다시 받기 (업로드 + 댓글 권한)\n'
+                   '1) 아래 링크를 열고 동네경제학 채널 계정(dragmonbur2)으로 로그인\n'
+                   '2) "확인되지 않은 앱" 화면이 나오면 고급 → 이동, 권한 모두 허용\n'
+                   '3) 마지막에 "사이트에 연결할 수 없음" 화면이 나오면 정상이에요. 그 화면의 주소창 주소(http://localhost/?code=… 로 시작)를 통째로 복사해서 이 대화에 보내 주세요. (10분 안에)\n\n'
+                   + youtube.auth_url())
     elif cmd in ('/보고서', '/report', '/조회수'):
         say(state, '조회수를 모으는 중이에요. 결과 창으로 보내드릴게요. (1분쯤)')
         weekly_report(state)
@@ -538,6 +550,20 @@ def yt_upload(state, jid, info, out, js):
         yt_retry_later(jid)
 
 
+def yt_auth_finish(state, text):
+    """/유튜브열쇠 링크로 허락한 뒤 붙여 준 localhost 주소 → 새 열쇠 저장 (yt_token.enc)."""
+    try:
+        import youtube
+        scope = youtube.finish_auth(text)
+        state.pop('yt_scope_warned', None)
+        ok = 'force-ssl' in scope
+        say(state, '✅ 유튜브 새 열쇠를 저장했어요. ' + ('댓글 권한도 들어왔어요. 다음 올리는 시각(12:00·19:30)부터 고르기 댓글을 달아요.'
+                                                 if ok else f'그런데 댓글 권한이 빠졌어요 (받은 권한: {scope}). /유튜브열쇠 로 다시 해 주세요.'))
+        persist(state)
+    except Exception as e:
+        say(state, f'⚠️ 열쇠 받기 실패: {str(e)[:300]}\n/유튜브열쇠 로 링크를 다시 받아 처음부터 해 주세요.')
+
+
 def yt_comment(state, jid, info, js):
     """대본의 "pick"(둘 중 고르기 질문)을 채널 계정 댓글로 단다. 실패해도 업로드는 그대로, 다음 올리는 시각에 다시.
     고정(pin)은 유튜브 API 에 없어서 사용자가 앱·스튜디오에서 손으로 한다. 성공하면 True, 멈춰야 하면 False."""
@@ -556,7 +582,7 @@ def yt_comment(state, jid, info, js):
             if not state.get('yt_scope_warned'):
                 state['yt_scope_warned'] = True
                 post(state, '⚠️ 유튜브 고르기 댓글을 못 달았어요: 지금 열쇠는 업로드 전용이라 댓글 권한이 없어요. '
-                            'Claude에게 "유튜브 열쇠 다시 받기"라고 말해 주세요. 새 열쇠를 넣으면 밀린 댓글도 자동으로 달아요.')
+                            '봇에게 /유튜브열쇠 를 보내 새 열쇠를 받아 주세요. 그러면 밀린 댓글도 자동으로 달아요.')
             return False
         return 'quota' not in str(e).lower()
 

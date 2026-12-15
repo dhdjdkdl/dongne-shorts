@@ -29,13 +29,55 @@ def _open(req, data=None, timeout=60, step=''):
         raise YTError(f'{step} HTTP {e.code}: {why.strip()[:300]}') from None
 
 
+TOK_FILE = 'yt_token.enc'   # 텔레그램 /유튜브열쇠 로 새로 받은 열쇠 (공개 저장소라 암호화, meta.py 와 같은 방식). 있으면 Secrets 보다 먼저 씀
+SCOPES = 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.force-ssl'
+REDIRECT = 'http://localhost'
+
+
+def _saved_refresh():
+    if not os.path.exists(TOK_FILE): return ''
+    try:
+        import meta
+        return json.loads(meta._crypt(open(TOK_FILE, 'rb').read(), True)).get('refresh', '')
+    except Exception as e:
+        print('yt token file unreadable', repr(e)[:200]); return ''
+
+
+def _refresh():
+    return _saved_refresh() or os.environ.get('YT_REFRESH_TOKEN', '').strip()
+
+
 def enabled():
-    return all(os.environ.get(k, '').strip() for k in ('YT_CLIENT_ID', 'YT_CLIENT_SECRET', 'YT_REFRESH_TOKEN'))
+    return all(os.environ.get(k, '').strip() for k in ('YT_CLIENT_ID', 'YT_CLIENT_SECRET')) and bool(_refresh())
+
+
+def auth_url():
+    """채널 계정(dragmonbur2)으로 열 허락 링크. 허락하면 localhost 오류 페이지로 가는데, 그 주소를 봇에게 보내면 된다."""
+    q = {'client_id': os.environ['YT_CLIENT_ID'].strip(), 'redirect_uri': REDIRECT, 'response_type': 'code',
+         'scope': SCOPES, 'access_type': 'offline', 'prompt': 'consent'}
+    return 'https://accounts.google.com/o/oauth2/v2/auth?' + urllib.parse.urlencode(q)
+
+
+def finish_auth(pasted):
+    """붙여 준 주소(…?code=…)에서 코드를 꺼내 새 열쇠로 바꾸고 암호화해 저장한다. 받은 권한 목록을 돌려준다."""
+    import re
+    m = re.search(r'[?&]code=([^&\s#]+)', pasted)
+    code = urllib.parse.unquote(m.group(1)) if m else ''
+    if not code: raise YTError('주소에 code= 가 없어요')
+    data = urllib.parse.urlencode({'client_id': os.environ['YT_CLIENT_ID'].strip(), 'client_secret': os.environ['YT_CLIENT_SECRET'].strip(),
+                                   'code': code, 'redirect_uri': REDIRECT, 'grant_type': 'authorization_code'}).encode()
+    with _open('https://oauth2.googleapis.com/token', data, 60, '열쇠 받기') as r:
+        t = json.load(r)
+    if not t.get('refresh_token'): raise YTError('새 열쇠(refresh_token)가 안 왔어요. 링크를 다시 받아 처음부터 해 주세요.')
+    import meta
+    if not meta._key(): raise YTError('암호화 키가 없어 저장 못 함')
+    open(TOK_FILE, 'wb').write(meta._crypt(json.dumps({'refresh': t['refresh_token']}).encode(), False))
+    return t.get('scope', '')
 
 
 def _token():
     data = urllib.parse.urlencode({'client_id': os.environ['YT_CLIENT_ID'].strip(), 'client_secret': os.environ['YT_CLIENT_SECRET'].strip(),
-                                   'refresh_token': os.environ['YT_REFRESH_TOKEN'].strip(), 'grant_type': 'refresh_token'}).encode()
+                                   'refresh_token': _refresh(), 'grant_type': 'refresh_token'}).encode()
     with _open('https://oauth2.googleapis.com/token', data, 60, '열쇠(토큰)') as r:
         return json.load(r)['access_token']
 
