@@ -20,7 +20,9 @@
    "since": 1796177574.9510472,
    "youtube": "u8u1ovIX9Vo",
    "yt_comment": "UgyGlAMHGYQRp5xtqcx4AaABAg",
-   "yt_playlist": "할인·서비스에 숨은 계산"
+   "yt_playlist": "할인·서비스에 숨은 계산",
+   "ig_comment": "18517828333099342",
+   "ig_id": "18025928534949320"
   },
   "08": {
    "announced": true,
@@ -29,7 +31,9 @@
    "done_at": "2026-12-02 02:36",
    "youtube": "M59YaUpFmww",
    "yt_comment": "UgwSkxo6ASAYlewG2jB4AaABAg",
-   "yt_playlist": "기다림과 흐름의 비밀"
+   "yt_playlist": "기다림과 흐름의 비밀",
+   "ig_comment": "17950290300381041",
+   "ig_id": "18117525818161246"
   },
   "09": {
    "announced": true,
@@ -38,7 +42,9 @@
    "done_at": "2026-12-03 06:14",
    "youtube": "6IyDr0aon0A",
    "yt_comment": "UgzVmXGPrKc8D47UjM54AaABAg",
-   "yt_playlist": "할인·서비스에 숨은 계산"
+   "yt_playlist": "할인·서비스에 숨은 계산",
+   "ig_comment": "18117594626623595",
+   "ig_id": "18120274229165974"
   },
   "10": {
    "announced": true,
@@ -46,7 +52,8 @@
    "since": 1796241296.783524,
    "done_at": "2026-12-03 08:50",
    "youtube": "roeuoFDYmeI",
-   "yt_playlist": "기다림과 흐름의 비밀"
+   "yt_playlist": "기다림과 흐름의 비밀",
+   "yt_comment": "UgxSiB_htGzh95F4OwB4AaABAg"
   },
   "11": {
    "announced": true,
@@ -54,7 +61,8 @@
    "since": 1796450946.9795823,
    "done_at": "2026-12-05 06:10",
    "youtube": "o9sLLHlhlOU",
-   "yt_playlist": "할인·서비스에 숨은 계산"
+   "yt_playlist": "할인·서비스에 숨은 계산",
+   "yt_comment": "Ugxeyr8HeJjO6WBlaa94AaABAg"
   },
   "12": {
    "announced": true,
@@ -62,7 +70,8 @@
    "since": 1796327761.030889,
    "done_at": "2026-12-06 04:37",
    "youtube": "gEVKYfqI6cE",
-   "yt_playlist": "사장님의 숨은 계산"
+   "yt_playlist": "사장님의 숨은 계산",
+   "yt_comment": "UgxNnuUXH85htOGdSAB4AaABAg"
   },
   "13": {
    "announced": true,
@@ -147,7 +156,9 @@
    "youtube": "VWivmn14efs",
    "threads": "https://www.threads.com/@town.econ/post/DgzccMlBoo1",
    "instagram": "https://www.instagram.com/reel/DgzeZ1YBR7N/",
-   "yt_playlist": "할인·서비스에 숨은 계산"
+   "yt_playlist": "할인·서비스에 숨은 계산",
+   "th_comment": "17873369673662332",
+   "th_id": "18123188698960071"
   },
   "26": {
    "announced": true,
@@ -157,7 +168,9 @@
    "instagram": "https://www.instagram.com/reel/Dg1NILAwF20/",
    "threads": "https://www.threads.com/@town.econ/post/Dg1NOyFu4_p",
    "youtube": "vJ6CSbqhEb0",
-   "yt_playlist": "맥도날드의 비밀"
+   "yt_playlist": "맥도날드의 비밀",
+   "th_comment": "17961235863298195",
+   "th_id": "17986673439136926"
   },
   "27": {
    "announced": true,
@@ -167,7 +180,9 @@
    "instagram": "https://www.instagram.com/reel/Dg1g-jWxyKF/",
    "threads": "https://www.threads.com/@town.econ/post/Dg1hGyVK9uA",
    "youtube": "2K-5M2FpoCs",
-   "yt_playlist": "맥도날드의 비밀"
+   "yt_playlist": "맥도날드의 비밀",
+   "th_comment": "18112890101309347",
+   "th_id": "17877748671601928"
   },
   "28": {
    "announced": true,
@@ -239,7 +254,16 @@
    "status": "done",
    "since": 1797278061.2555683,
    "done_at": "2026-12-15 08:32",
-   "check": "🔎 소리 점검 통과 (끝 잡음 없음)"
+   "check": "🔎 소리 점검 통과 (끝 잡음 없음)",
+   "youtube": "PV84rmkpq10",
+   "yt_comment": "UgzGagT576euQI3H8gF4AaABAg",
+   "yt_playlist": "토요타의 비밀",
+   "instagram": "https://www.instagram.com/reel/Dg_lrx5Nq-M/",
+   "ig_id": "18088895801333865",
+   "threads": "https://www.threads.com/@town.econ/post/Dg_lzGrBUh4",
+   "th_id": "18038800451911980",
+   "ig_comment": "18136273048606950",
+   "th_comment": "18143174818711793"
   },
   "36": {
    "announced": true,
@@ -269,10 +293,9 @@
   "n": 2
  },
  "publish_queue": [
-  "35",
   "36"
  ],
- "last_slot": 1797330600,
+ "last_slot": 1797390000,
  "media_groups": {
   "14377913195004533": {
    "jid": "33",
