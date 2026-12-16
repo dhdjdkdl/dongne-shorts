@@ -1,0 +1,65 @@
+{
+  "id": "007",
+  "title": "STOP THAT PLANE!",
+  "model": {
+    "procedural": "airplane",
+    "variant": "cargo",
+    "livery": [
+      0.98,
+      0.28,
+      0.025
+    ],
+    "length_m": 66.8,
+    "gear_down": false
+  },
+  "background": {
+    "png": "new-york.png",
+    "label": "New York City, USA",
+    "country": "USA",
+    "flag": "us.png",
+    "caption_flag": "🇺🇸",
+    "caption_place": "New York, USA",
+    "source": "AI-generated",
+    "sky_bottom": 0.595,
+    "category": "real_city",
+    "variation": {
+      "flip": false,
+      "zoom": 1.12,
+      "pan": 0.17,
+      "tone": "haze"
+    }
+  },
+  "motion": {
+    "duration_s": 4.5,
+    "start_s": 0.0,
+    "pass_s": 3.68,
+    "from": [
+      0.0,
+      330,
+      47.8
+    ],
+    "to": [
+      -0.0,
+      -20,
+      25.7
+    ],
+    "target_distance_m": 114,
+    "rotation": {
+      "roll": 0
+    },
+    "ease": 0.2,
+    "curve": {
+      "offset_m": 6,
+      "until": 0.63,
+      "bank_deg": 12
+    }
+  },
+  "text": {
+    "top": "STOP THAT PLANE!",
+    "sub": "Tap when it fits the red outline",
+    "perfect": "PERFECT!",
+    "hook": "CAN YOU DO IT FIRST TRY?",
+    "cta": "How many tries did it take?\nComment a number ↓"
+  },
+  "caption": "Stopped it on try #__? Drop your number. ✈️\nTap when the plane fits the red outline.\nComment your number 👇\n\n#PauseChallenge #TimingChallenge #ReflexTest #Aviation"
+}
