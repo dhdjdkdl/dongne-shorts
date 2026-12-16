@@ -1,0 +1,15 @@
+[39 가게에서 제일 큰 낭비는 기다리는 시간이다? (토요타의 비밀 5)] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 39 라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 분식집 앞에서 기다리는 손님) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Inside a small Korean snack shop (bunsik) at lunchtime, camera behind the counter looking out. On the counter, a large flat pan of red tteokbokki simmering with steam. On the other side of the counter, exactly three (3) customers stand waiting in a short line, faces small and partly hidden (one looking at a phone, one turned slightly sideways, one with a cap). Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: steaming tteokbokki pan in front, three customers standing and waiting across the counter.
+✅ 확인: 앞에 김 나는 떡볶이 판이 있고, 건너편에 손님 3명이 서서 기다리고 있나요? (벽·메뉴판에 글자 없음)
+↻ 틀리면: 김 나는 떡볶이 판 너머로 서서 기다리는 손님을 정확히 3명만, 메뉴판 글자 없이 다시 그려줘
+
+──────────────── 2번 (팔리지 않고 쌓인 김밥) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Close-up of a snack shop counter late in the afternoon: a long tray holding exactly twelve (12) whole uncut gimbap rolls lined up in two rows of six, wrapped in plain clear plastic, looking a little dry. No customers, quiet dim light. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: twelve uncut gimbap rolls in two rows of six on a tray, no people, quiet feeling.
+✅ 확인: 쟁반에 썰지 않은 김밥 12줄이 6줄씩 두 줄로 놓여 있고, 손님은 없나요?
+↻ 틀리면: 쟁반에 썰지 않은 김밥을 정확히 12줄(6줄씩 두 줄)만, 사람 없이 다시 그려줘
