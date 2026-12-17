@@ -189,6 +189,8 @@ def handle_one(state, jobs, u):
         pass
     elif text and '빼' in text:
         on_skip(state, text)
+    elif text and on_title_pick(state, text):
+        pass
     elif text:
         jid = num_job(jobs, text)
         if jid: start_job(state, jobs, jid)
@@ -226,6 +228,23 @@ def on_skip(state, text):
     state.setdefault('skip_requests', []).append({'at': time.time(), 'nums': nums or ['all'], 'text': text[:200]})
     which = ', '.join(nums) + '번은' if nums else '예고한 두 편 모두'
     say(state, f'알겠어요. {which} 새벽에 다른 주제로 바꿔서 쓸게요.')
+
+
+TITLE_PICK = re.compile(r'(\d{1,2})\s*번?\s*([a-cA-C])(?![a-zA-Z])')
+TITLE_ONLY = re.compile(r'^\s*[a-cA-C](\s*[,/ ]\s*[a-cA-C])*\s*$')
+
+
+def on_title_pick(state, text):
+    """주제 예고의 제목 후보(A/B/C)에 "43b 44a" / "b, a"(예고 순서대로) 라고 답하면 기록만 해 둔다.
+    새벽 대본 작업(Claude)이 state.json 의 title_picks 를 읽고 그 제목으로 쓴다. 예고 뒤 6시간 안에만."""
+    if time.time() - state.get('notice_at', 0) > 6 * 3600: return False
+    picks = [(n.zfill(2), c.upper()) for n, c in TITLE_PICK.findall(text)]
+    if not picks and TITLE_ONLY.match(text): picks = [(f'#{i + 1}', c.upper()) for i, c in enumerate(re.findall(r'[a-cA-C]', text))]
+    if not picks: return False
+    state.setdefault('title_picks', []).append({'at': time.time(), 'picks': picks, 'text': text[:200]})
+    which = ', '.join((f'{n}번 {c}' if not n.startswith('#') else f'{n[1:]}번째 편 {c}') for n, c in picks)
+    say(state, f'알겠어요. {which} 제목으로 새벽에 쓸게요.')
+    return True
 
 
 PROPOSAL = 'jobs/proposal.txt'
