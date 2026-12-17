@@ -1,0 +1,15 @@
+[42 오른 주식은 빨리 팔고 떨어진 건 못 판다?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 42 라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 두 그래프를 보는 손) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Top-down close-up of two hands holding a smartphone over a cafe table. The phone screen is split into two simple line charts: the upper one rising in blue, the lower one falling in red. No numbers, no words, no app logos on screen. A coffee cup at the edge of the frame. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: phone screen with exactly two plain charts, one blue going up and one red going down, no text.
+✅ 확인: 휴대폰에 파란 상승 그래프 1개, 빨간 하락 그래프 1개만 있고 숫자·글자는 없나요?
+↻ 틀리면: 휴대폰 화면 위아래로 파란 상승선 1개, 빨간 하락선 1개만, 숫자·글자 없이 다시 그려줘
+
+──────────────── 2번 (안 입은 비싼 옷) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Eye-level view into an open wardrobe at home: exactly one (1) elegant wool coat hangs in front with a plain blank paper price tag still attached to the sleeve, among a few everyday clothes pushed to the side. Soft daylight. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one coat with a blank tag still attached hanging in an open wardrobe.
+✅ 확인: 옷장 안에 꼬리표(글자 없음)가 그대로 달린 코트 1벌이 앞에 걸려 있나요?
+↻ 틀리면: 열린 옷장 앞쪽에 글자 없는 꼬리표가 달린 코트 1벌만 보이게 다시 그려줘
