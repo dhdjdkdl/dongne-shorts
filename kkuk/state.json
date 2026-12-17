@@ -39,6 +39,12 @@
    "bg": "sydney.png",
    "link": "https://www.instagram.com/reel/Dg_hIjEP86u/",
    "at": "2026-12-16 02:21"
+  },
+  {
+   "id": "007",
+   "bg": "new-york.png",
+   "link": "https://www.instagram.com/reel/DhCF9KYzn8M/",
+   "at": "2026-12-17 02:21"
   }
  ],
  "used_aircraft": [
@@ -49,15 +55,5 @@
   "cargo"
  ],
  "bg_queue": [],
- "last_path": "0:curve",
- "review": {
-  "status": "publishing",
-  "id": "007",
-  "job": "007_비행기_new-york.json",
-  "video": "꾹멈춰_007_비행기_new-york.mp4",
-  "run_id": 49700648629,
-  "publish_at": "2026-12-17T11:00:00+09:00",
-  "job_sha256": "7bffad750d1e3fb17125e086c74bab5aaed9989ee79f4f4196e5d35506236ebe",
-  "video_sha256": "f62e655bf7b4a8c8cfb3106f0440bcea34d13fa46ef11217ce934658b1563d12"
- }
+ "last_path": "0:curve"
 }
