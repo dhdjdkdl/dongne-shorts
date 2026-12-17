@@ -86,7 +86,9 @@
    "done_at": "2026-12-06 11:07",
    "youtube": "O40xdFeNh1w",
    "yt_playlist": "사장님의 숨은 계산",
-   "yt_comment": "UgwfKe9sfhSKdN_CnAx4AaABAg"
+   "yt_comment": "UgwfKe9sfhSKdN_CnAx4AaABAg",
+   "ig_comment": "17879120745638748",
+   "ig_id": "17944679709165525"
   },
   "14": {
    "announced": true,
@@ -95,7 +97,9 @@
    "done_at": "2026-12-07 00:46",
    "youtube": "fCP6PS2frQc",
    "yt_playlist": "사장님의 숨은 계산",
-   "yt_comment": "UgzPaX3tnV_i8dx63414AaABAg"
+   "yt_comment": "UgzPaX3tnV_i8dx63414AaABAg",
+   "ig_comment": "17893133646689915",
+   "ig_id": "18086055008413213"
   },
   "15": {
    "announced": true,
@@ -104,7 +108,9 @@
    "done_at": "2026-12-07 11:16",
    "youtube": "NT91nkMfQds",
    "yt_playlist": "사장님의 숨은 계산",
-   "yt_comment": "UgzCiQmelHBislOq8Kt4AaABAg"
+   "yt_comment": "UgzCiQmelHBislOq8Kt4AaABAg",
+   "ig_comment": "18225730873356146",
+   "ig_id": "18224711455350204"
   },
   "16": {
    "announced": true,
@@ -112,7 +118,8 @@
    "since": 1796500471.9934046,
    "done_at": "2026-12-08 01:09",
    "youtube": "-z37R4mOSu0",
-   "yt_playlist": "할인·서비스에 숨은 계산"
+   "yt_playlist": "할인·서비스에 숨은 계산",
+   "yt_comment": "Ugx6_mjsnYWswESubHt4AaABAg"
   },
   "17": {
    "announced": true,
@@ -127,7 +134,8 @@
    "since": 1796759746.7485075,
    "done_at": "2026-12-10 12:44",
    "youtube": "KDt1q_WpHh4",
-   "yt_playlist": "사장님의 숨은 계산"
+   "yt_playlist": "사장님의 숨은 계산",
+   "yt_comment": "Ugyxjf7vbA6F9l8Kc-N4AaABAg"
   },
   "22": {
    "announced": true,
@@ -141,7 +149,8 @@
    "threads": "https://www.threads.com/@town.econ/post/Dg_j8gnJSSs",
    "th_id": "18096904934292522",
    "ig_comment": "18121221359106990",
-   "th_comment": "18114381737284302"
+   "th_comment": "18114381737284302",
+   "yt_comment": "UgwQdRZ8lJ0Yt8EhCr54AaABAg"
   },
   "23": {
    "announced": true,
@@ -239,7 +248,9 @@
    "youtube": "8bSntIW5DoY",
    "instagram": "https://www.instagram.com/reel/Dg7Pl84vEEP/",
    "threads": "https://www.threads.com/@town.econ/post/Dg7Ps4xujvr",
-   "yt_playlist": "동네 가게는 왜 사라질까"
+   "yt_playlist": "동네 가게는 왜 사라질까",
+   "th_comment": "18041105744909988",
+   "th_id": "18173877373472429"
   },
   "33": {
    "announced": true,
@@ -250,7 +261,9 @@
    "youtube": "1DWAYTqdFew",
    "instagram": "https://www.instagram.com/reel/Dg9A5WIhT-x/",
    "threads": "https://www.threads.com/@town.econ/post/Dg9BAleBnVL",
-   "yt_playlist": "동네 가게는 왜 사라질까"
+   "yt_playlist": "동네 가게는 왜 사라질까",
+   "th_comment": "18140326321736949",
+   "th_id": "18107398628052671"
   },
   "34": {
    "announced": true,
@@ -262,7 +275,9 @@
    "yt_comment": "UgyZIw6vgiKpRSbXtFh4AaABAg",
    "instagram": "https://www.instagram.com/reel/Dg90XoiO74P/",
    "threads": "https://www.threads.com/@town.econ/post/Dg90cR9O91-",
-   "yt_playlist": "동네 가게는 왜 사라질까"
+   "yt_playlist": "동네 가게는 왜 사라질까",
+   "th_comment": "18137776819887425",
+   "th_id": "18206081305387430"
   },
   "35": {
    "announced": true,
@@ -301,7 +316,13 @@
    "status": "done",
    "since": 1797364475.8627088,
    "done_at": "2026-12-16 10:11",
-   "check": "🔎 소리 점검 통과 (끝 잡음 없음)"
+   "check": "🔎 소리 점검 통과 (끝 잡음 없음)",
+   "youtube": "WyeSFhc0zG8",
+   "yt_playlist": "토요타의 비밀",
+   "instagram": "https://www.instagram.com/reel/DhCKfjzC1TY/",
+   "ig_id": "17999744412116306",
+   "threads": "https://www.threads.com/@town.econ/post/DhCKoDRBTrE",
+   "th_id": "18118026647521733"
   },
   "38": {
    "announced": true,
@@ -331,10 +352,9 @@
   "n": 2
  },
  "publish_queue": [
-  "37",
   "38"
  ],
- "last_slot": 1797417000,
+ "last_slot": 1797476400,
  "media_groups": {
   "14379326375355325": {
    "jid": "37",
