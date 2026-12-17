@@ -119,7 +119,9 @@
    "done_at": "2026-12-08 01:09",
    "youtube": "-z37R4mOSu0",
    "yt_playlist": "할인·서비스에 숨은 계산",
-   "yt_comment": "Ugx6_mjsnYWswESubHt4AaABAg"
+   "yt_comment": "Ugx6_mjsnYWswESubHt4AaABAg",
+   "ig_comment": "18233092267339580",
+   "ig_id": "18159398749479170"
   },
   "17": {
    "announced": true,
@@ -135,7 +137,9 @@
    "done_at": "2026-12-10 12:44",
    "youtube": "KDt1q_WpHh4",
    "yt_playlist": "사장님의 숨은 계산",
-   "yt_comment": "Ugyxjf7vbA6F9l8Kc-N4AaABAg"
+   "yt_comment": "Ugyxjf7vbA6F9l8Kc-N4AaABAg",
+   "ig_comment": "18363403297218101",
+   "ig_id": "17964893067266664"
   },
   "22": {
    "announced": true,
@@ -158,7 +162,10 @@
    "since": 1796902005.9538884,
    "done_at": "2026-12-10 13:28",
    "youtube": "-Z6zVy6Gx6c",
-   "yt_playlist": "기다림과 흐름의 비밀"
+   "yt_playlist": "기다림과 흐름의 비밀",
+   "yt_comment": "Ugxg66rPLERq5NXGfmx4AaABAg",
+   "ig_comment": "17948512887379736",
+   "ig_id": "18646878172029752"
   },
   "24": {
    "announced": true,
@@ -176,7 +183,8 @@
    "instagram": "https://www.instagram.com/reel/DgzeZ1YBR7N/",
    "yt_playlist": "할인·서비스에 숨은 계산",
    "th_comment": "17873369673662332",
-   "th_id": "18123188698960071"
+   "th_id": "18123188698960071",
+   "yt_comment": "UgxHli4iW6dHIls1cfd4AaABAg"
   },
   "26": {
    "announced": true,
@@ -188,7 +196,8 @@
    "youtube": "vJ6CSbqhEb0",
    "yt_playlist": "맥도날드의 비밀",
    "th_comment": "17961235863298195",
-   "th_id": "17986673439136926"
+   "th_id": "17986673439136926",
+   "yt_comment": "UgwQo4cxBIVNkIQeVqR4AaABAg"
   },
   "27": {
    "announced": true,
@@ -329,7 +338,13 @@
    "status": "done",
    "since": 1797364475.8627222,
    "done_at": "2026-12-16 10:12",
-   "check": "🔎 소리 점검 통과 (끝 잡음 없음)"
+   "check": "🔎 소리 점검 통과 (끝 잡음 없음)",
+   "youtube": "_E1KwRS8QtM",
+   "yt_playlist": "토요타의 비밀",
+   "instagram": "https://www.instagram.com/reel/DhC-BTXyoJh/",
+   "ig_id": "18658712146011343",
+   "threads": "https://www.threads.com/@town.econ/post/DhC-G8Uy3Ef",
+   "th_id": "18141327685632924"
   },
   "39": {
    "announced": true,
@@ -351,10 +366,8 @@
   "date": "2026-12-15",
   "n": 2
  },
- "publish_queue": [
-  "38"
- ],
- "last_slot": 1797476400,
+ "publish_queue": [],
+ "last_slot": 1797503400,
  "media_groups": {
   "14379326375355325": {
    "jid": "37",
