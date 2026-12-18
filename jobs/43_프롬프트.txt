@@ -1,0 +1,15 @@
+[43 주식시장은 왜 같은 실수를 반복할까?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 43 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 올랐다 무너지는 그래프) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Close-up of one hand holding a smartphone at night in a dim living room. The phone screen shows exactly one simple line chart: it climbs steeply in a long rise, peaks, then drops sharply. The rising part is green and the falling part is red. No numbers, no words, no app logos on screen. A blurred sofa in the background. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one phone with a single chart that rises high then crashes, no text on screen.
+✅ 확인: 휴대폰 화면에 크게 올랐다가 뚝 떨어지는 그래프 1개만 있고 숫자·글자는 없나요?
+↻ 틀리면: 휴대폰 화면에 쭉 올랐다가 급하게 떨어지는 선 1개만, 숫자·글자 없이 다시 그려줘
+
+──────────────── 2번 (뒤늦게 몰린 줄) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Eye-level street view in a Korean neighborhood: a long line of about ten (10) people waiting on the sidewalk in front of one small shop with a plain blank sign. Several people in the line are looking at their phones. Late afternoon light, the line stretches toward the camera. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one small shop with a blank sign and a long line of about ten people in front of it.
+✅ 확인: 간판 글자 없는 작은 가게 1곳 앞에 10명쯤 길게 줄 서 있나요?
+↻ 틀리면: 간판에 글자 없는 작은 가게 하나 앞에 10명쯤 길게 줄 선 모습으로 다시 그려줘
