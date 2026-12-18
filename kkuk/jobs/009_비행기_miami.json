@@ -1,0 +1,60 @@
+{
+  "id": "009",
+  "title": "STOP THAT PLANE!",
+  "model": {
+    "procedural": "airplane",
+    "variant": "narrowbody",
+    "livery": [
+      0.03,
+      0.13,
+      0.72
+    ],
+    "length_m": 38,
+    "gear_down": false
+  },
+  "background": {
+    "png": "miami.png",
+    "label": "Miami, USA",
+    "country": "USA",
+    "flag": "us.png",
+    "caption_flag": "🇺🇸",
+    "caption_place": "Miami, USA",
+    "source": "AI-generated",
+    "sky_bottom": 0.6484,
+    "category": "real_city",
+    "variation": {
+      "flip": false,
+      "zoom": 1.12,
+      "pan": 0.93,
+      "tone": null
+    }
+  },
+  "motion": {
+    "duration_s": 4.5,
+    "start_s": 0.0,
+    "pass_s": 3.78,
+    "from": [
+      -62.3,
+      330,
+      26.0
+    ],
+    "to": [
+      18.5,
+      -20,
+      14.0
+    ],
+    "target_distance_m": 62,
+    "rotation": {
+      "roll": -6
+    },
+    "ease": 0
+  },
+  "text": {
+    "top": "STOP THAT PLANE!",
+    "sub": "Tap when it fits the red outline",
+    "perfect": "PERFECT!",
+    "hook": "CAN YOU DO IT FIRST TRY?",
+    "cta": "How many tries did it take?\nComment a number ↓"
+  },
+  "caption": "Stopped it on try #__? Drop your number. ✈️\nTap when the plane fits the red outline.\nComment your number 👇\n\n#PauseChallenge #TimingChallenge #ReflexTest #Aviation"
+}
