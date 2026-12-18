@@ -229,7 +229,9 @@
    "yt_playlist": "맥도날드의 비밀",
    "th_comment": "17925807882466261",
    "th_id": "17973932976192338",
-   "yt_comment": "UgxGr5lspQ9QTxPCI-Z4AaABAg"
+   "yt_comment": "UgxGr5lspQ9QTxPCI-Z4AaABAg",
+   "ig_comment": "18349011763259105",
+   "ig_id": "17934019845203745"
   },
   "29": {
    "announced": true,
@@ -242,7 +244,9 @@
    "yt_playlist": "맥도날드의 비밀",
    "th_comment": "17909760438353089",
    "th_id": "17947883187091024",
-   "yt_comment": "Ugxx06VEeSKCxzT_VON4AaABAg"
+   "yt_comment": "Ugxx06VEeSKCxzT_VON4AaABAg",
+   "ig_comment": "17980800408168070",
+   "ig_id": "18132909634857793"
   },
   "30": {
    "announced": true,
@@ -255,7 +259,10 @@
    "threads": "https://www.threads.com/@town.econ/post/Dg6cPO6hHec",
    "yt_playlist": "동네 가게는 왜 사라질까",
    "th_comment": "18140904814638695",
-   "th_id": "18124465264747508"
+   "th_id": "18124465264747508",
+   "yt_comment": "UgxhA-KS5-N2I2L2I7V4AaABAg",
+   "ig_comment": "18115269545346457",
+   "ig_id": "18113602424248684"
   },
   "32": {
    "announced": true,
@@ -268,7 +275,8 @@
    "threads": "https://www.threads.com/@town.econ/post/Dg7Ps4xujvr",
    "yt_playlist": "동네 가게는 왜 사라질까",
    "th_comment": "18041105744909988",
-   "th_id": "18173877373472429"
+   "th_id": "18173877373472429",
+   "yt_comment": "UgziUIYgFsWrIFZNz7t4AaABAg"
   },
   "33": {
    "announced": true,
@@ -281,7 +289,8 @@
    "threads": "https://www.threads.com/@town.econ/post/Dg9BAleBnVL",
    "yt_playlist": "동네 가게는 왜 사라질까",
    "th_comment": "18140326321736949",
-   "th_id": "18107398628052671"
+   "th_id": "18107398628052671",
+   "yt_comment": "UgwK3cufnbWHC2KiL894AaABAg"
   },
   "34": {
    "announced": true,
@@ -373,7 +382,13 @@
    "status": "done",
    "since": 1797450803.1645913,
    "done_at": "2026-12-17 13:00",
-   "check": "🔎 소리 점검 통과 (끝 잡음 없음)"
+   "check": "🔎 소리 점검 통과 (끝 잡음 없음)",
+   "youtube": "LkbJ6L6j_uI",
+   "yt_playlist": "-",
+   "instagram": "https://www.instagram.com/reel/DhFi0ODBmkx/",
+   "ig_id": "18382512655242855",
+   "threads": "https://www.threads.com/@town.econ/post/DhFi7rOB2CK",
+   "th_id": "18098380307682743"
   },
   "41": {
    "announced": true,
@@ -400,11 +415,10 @@
   "n": 2
  },
  "publish_queue": [
-  "40",
   "41",
   "42"
  ],
- "last_slot": 1797562800,
+ "last_slot": 1797589800,
  "media_groups": {
   "14380096968197349": {
    "jid": "39",
