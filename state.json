@@ -184,7 +184,9 @@
    "yt_playlist": "할인·서비스에 숨은 계산",
    "th_comment": "17873369673662332",
    "th_id": "18123188698960071",
-   "yt_comment": "UgxHli4iW6dHIls1cfd4AaABAg"
+   "yt_comment": "UgxHli4iW6dHIls1cfd4AaABAg",
+   "ig_comment": "17991003810066189",
+   "ig_id": "17920160931500286"
   },
   "26": {
    "announced": true,
@@ -197,7 +199,9 @@
    "yt_playlist": "맥도날드의 비밀",
    "th_comment": "17961235863298195",
    "th_id": "17986673439136926",
-   "yt_comment": "UgwQo4cxBIVNkIQeVqR4AaABAg"
+   "yt_comment": "UgwQo4cxBIVNkIQeVqR4AaABAg",
+   "ig_comment": "17958164697343432",
+   "ig_id": "18097909862496390"
   },
   "27": {
    "announced": true,
@@ -209,7 +213,10 @@
    "youtube": "2K-5M2FpoCs",
    "yt_playlist": "맥도날드의 비밀",
    "th_comment": "18112890101309347",
-   "th_id": "17877748671601928"
+   "th_id": "17877748671601928",
+   "yt_comment": "Ugw0SRqGG2kCCtwYsKJ4AaABAg",
+   "ig_comment": "17983671291134233",
+   "ig_id": "18138916978866830"
   },
   "28": {
    "announced": true,
@@ -221,7 +228,8 @@
    "threads": "https://www.threads.com/@town.econ/post/Dg2mOSJiqHP",
    "yt_playlist": "맥도날드의 비밀",
    "th_comment": "17925807882466261",
-   "th_id": "17973932976192338"
+   "th_id": "17973932976192338",
+   "yt_comment": "UgxGr5lspQ9QTxPCI-Z4AaABAg"
   },
   "29": {
    "announced": true,
@@ -233,7 +241,8 @@
    "threads": "https://www.threads.com/@town.econ/post/Dg4B5_ihsDb",
    "yt_playlist": "맥도날드의 비밀",
    "th_comment": "17909760438353089",
-   "th_id": "17947883187091024"
+   "th_id": "17947883187091024",
+   "yt_comment": "Ugxx06VEeSKCxzT_VON4AaABAg"
   },
   "30": {
    "announced": true,
@@ -351,7 +360,13 @@
    "status": "done",
    "since": 1797450803.164569,
    "done_at": "2026-12-17 12:57",
-   "check": "🔎 소리 점검 통과 (끝 잡음 없음)"
+   "check": "🔎 소리 점검 통과 (끝 잡음 없음)",
+   "youtube": "NzscVitbIpY",
+   "yt_playlist": "토요타의 비밀",
+   "instagram": "https://www.instagram.com/reel/DhEvQTQhKfn/",
+   "ig_id": "17969437923251063",
+   "threads": "https://www.threads.com/@town.econ/post/DhEvXatim6L",
+   "th_id": "18582336532079057"
   },
   "40": {
    "announced": true,
@@ -381,10 +396,9 @@
   "n": 2
  },
  "publish_queue": [
-  "39",
   "40"
  ],
- "last_slot": 1797503400,
+ "last_slot": 1797562800,
  "media_groups": {
   "14380096968197349": {
    "jid": "39",
