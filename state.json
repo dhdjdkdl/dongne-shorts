@@ -12,7 +12,9 @@
    "done_at": "2026-11-29 17:04",
    "youtube": "cwKE8EYXoHw",
    "yt_comment": "UgzybP5J8EtXDtSQJ1R4AaABAg",
-   "yt_playlist": "기다림과 흐름의 비밀"
+   "yt_playlist": "기다림과 흐름의 비밀",
+   "ig_comment": "18157357237531699",
+   "ig_id": "17913949809587550"
   },
   "07": {
    "announced": true,
@@ -414,7 +416,13 @@
    "status": "done",
    "since": 1797537141.645384,
    "done_at": "2026-12-18 07:51",
-   "check": "🔎 소리 점검 통과 (끝 잡음 없음)"
+   "check": "🔎 소리 점검 통과 (끝 잡음 없음)",
+   "youtube": "vdLcrBTS98Q",
+   "yt_playlist": "-",
+   "instagram": "https://www.instagram.com/reel/DhIHi3JzCRy/",
+   "ig_id": "18483527236143120",
+   "threads": "https://www.threads.com/@town.econ/post/DhIHqguCSfi",
+   "th_id": "18236119342331318"
   },
   "43": {
    "announced": true,
@@ -436,10 +444,8 @@
   "date": "2026-12-15",
   "n": 2
  },
- "publish_queue": [
-  "42"
- ],
- "last_slot": 1797649200,
+ "publish_queue": [],
+ "last_slot": 1797676200,
  "media_groups": {
   "14380096968197349": {
    "jid": "39",
