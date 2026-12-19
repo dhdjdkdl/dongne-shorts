@@ -73,7 +73,7 @@ def tts(text, out, key, voice, model=None, style=None):
 
 def read_extra(path, text):
     """음성이 글자 수에 비해 너무 길면(지시문까지 읽은 경우) 그 이유 문자열, 아니면 None.
-    한글·숫자만 세면 정상 영상(06~40)은 쉼 포함 4.96~5.77자/초, 지시문을 읽은 25·41·42는 4.24~4.42자/초였다."""
+    한글·숫자만 세면 정상 영상(06~40)은 쉼 포함 4.96~5.77자/초, 지시문을 읽은 41·42는 4.34~4.42자/초였다."""
     n = len(re.findall(r'[가-힣0-9]', text)); sec = wav_len(path)
     if n < 150 or sec <= 0: return None
     cps = n / sec
@@ -294,7 +294,7 @@ def main():
     if mode == 'batch' and not cached:
         full = os.path.join(work, 'full_raw.wav')
         full_sig = os.path.join(work, 'full_sig.txt')
-        bad_cache = os.path.exists(full) and read_extra(full, '\n\n'.join(texts))
+        bad_cache = os.path.exists(full) and os.path.exists(full_sig) and open(full_sig).read() == sig and read_extra(full, '\n\n'.join(texts))
         if bad_cache: log(f'저장된 목소리가 너무 길어요 ({bad_cache}) → 지시문을 읽은 것 같아 새로 만듦')
         if bad_cache or not (os.path.exists(full) and os.path.exists(full_sig) and open(full_sig).read() == sig):
             key = api_key()

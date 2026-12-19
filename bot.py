@@ -1034,6 +1034,34 @@ def send_cover(state, jid, info, path):
 
 COVER_REQ = 'jobs/covers_request.txt'
 
+REUPLOAD_REQ = 'jobs/reupload_request.txt'
+POST_KEYS = ('youtube', 'yt_playlist', 'yt_comment', 'instagram', 'ig_id', 'ig_comment', 'threads', 'th_id', 'th_comment')
+
+
+def reupload_request(state, jobs):
+    """Claude가 jobs/reupload_request.txt (번호 한 줄씩)를 올리면, 이미 올라간 그 편의 게시 기록을 old_posts 로 옮기고
+    영상·목소리를 새로 만들어 대기열 끝에 다시 넣는다 (정해진 시각에 유튜브·인스타·스레드로 다시 올라감).
+    예전 게시물은 지우지 않는다 → 사용자가 앱에서 직접 지움. (2026-12-19: 41번 TTS 지시문 낭독 사고)"""
+    if not os.path.exists(REUPLOAD_REQ) or not state.get('owner'): return
+    want = [l.strip().zfill(2) for l in open(REUPLOAD_REQ, encoding='utf-8') if l.strip() and not l.startswith('#')]
+    os.remove(REUPLOAD_REQ)
+    q = state.setdefault('publish_queue', [])
+    for jid in want:
+        js = state['jobs'].get(jid); info = jobs.get(jid)
+        if not js or not info or 'slug' not in info or js.get('status') != 'done':
+            say(state, f'{jid}번은 완성된 영상이 아니라서 다시 올리기를 건너뛰었어요.'); continue
+        old = {k: js.pop(k) for k in POST_KEYS if k in js}
+        if old: js.setdefault('old_posts', []).append(dict(old, at=time.strftime('%Y-%m-%d %H:%M', time.gmtime(time.time() + 9 * 3600))))
+        out = os.path.join('out', f"동네경제학_{jid}_{info['slug']}.mp4")
+        if os.path.exists(out): os.remove(out)
+        if jid not in q: q.append(jid)
+        post(state, f'🔁 {label(jid, info)}: 새로 만들어서 {when_text(state, jid)} 다시 올릴게요. '
+                    f'예전 게시물은 지우지 않았어요 → 유튜브·인스타·스레드 앱에서 직접 지워 주세요.\n'
+                    + '\n'.join(v for k, v in old.items() if k in ('instagram', 'threads'))
+                    + (f"\nhttps://youtube.com/shorts/{old['youtube']}" if old.get('youtube') else ''))
+    persist(state)
+
+
 def covers_request(state, jobs):
     """Claude가 jobs/covers_request.txt 를 올리면 (번호 한 줄씩, 또는 all = 완성된 전부) 커버만 만들어 보내고 파일을 지운다."""
     if not os.path.exists(COVER_REQ) or not state.get('owner'): return
@@ -1231,7 +1259,7 @@ def main():
                        '이 대화에는 사진 프롬프트와 사진 받기만 남아요.\n'
                        '(이미 넣었다면 그 채널에 아무 글이나 하나 써 주세요)')
         if state.get('owner'): announce(state, jobs)   # 새 대본 먼저 알려야 사진이 그 대본으로 들어감
-        covers_request(state, jobs); notice(state); proposal(state); weekly_quiz(state, jobs)
+        covers_request(state, jobs); reupload_request(state, jobs); notice(state); proposal(state); weekly_quiz(state, jobs)
         try:
             handle_updates(state, jobs)
         except Exception as e:   # 시작하자마자 텔레그램 연결이 끊겨도(502·reset) 죽지 않고 반복에서 다시 받음
@@ -1261,7 +1289,7 @@ def main():
                     kkuk_kick()
                     if json.dumps(state['jobs'], sort_keys=True) != before or time.time() - last_sync > 120:
                         persist(state); last_sync = time.time()
-                        jobs = load_jobs(); prune(state, jobs); announce(state, jobs); covers_request(state, jobs); notice(state); proposal(state)
+                        jobs = load_jobs(); prune(state, jobs); announce(state, jobs); covers_request(state, jobs); reupload_request(state, jobs); notice(state); proposal(state)
                         if os.path.exists(META_REQ):   # 깨어 있는 동안 올라온 인스타·스레드 요청도 바로
                             try: meta_backlog(state, jobs)
                             except Exception as e: print('meta backlog error', repr(e)[:300])
