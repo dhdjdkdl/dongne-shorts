@@ -404,12 +404,17 @@
    "since": 1797537141.6453693,
    "done_at": "2026-12-18 07:49",
    "check": "🔎 소리 점검 통과 (끝 잡음 없음)",
-   "youtube": "tSBsG9POM6c",
-   "yt_playlist": "-",
-   "instagram": "https://www.instagram.com/reel/DhHUCSHolts/",
-   "ig_id": "18588504214074735",
-   "threads": "https://www.threads.com/@town.econ/post/DhHUKzgh8EK",
-   "th_id": "18107741756408612"
+   "old_posts": [
+    {
+     "youtube": "tSBsG9POM6c",
+     "yt_playlist": "-",
+     "instagram": "https://www.instagram.com/reel/DhHUCSHolts/",
+     "ig_id": "18588504214074735",
+     "threads": "https://www.threads.com/@town.econ/post/DhHUKzgh8EK",
+     "th_id": "18107741756408612",
+     "at": "2026-12-19 19:57"
+    }
+   ]
   },
   "42": {
    "announced": true,
@@ -444,7 +449,9 @@
   "date": "2026-12-15",
   "n": 2
  },
- "publish_queue": [],
+ "publish_queue": [
+  "41"
+ ],
  "last_slot": 1797676200,
  "media_groups": {
   "14380096968197349": {
