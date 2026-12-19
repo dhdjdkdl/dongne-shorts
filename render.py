@@ -49,7 +49,10 @@ def tts(text, out, key, voice, model=None, style=None):
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
     sc = {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}
     if CFG.get('language_code'): sc["languageCode"] = CFG['language_code']
-    body = {"contents": [{"parts": [{"text": f"{style or CFG['tts_style']}\n\n{text}"}]}],
+    # 지시문과 읽을 글을 머리말로 나눈다 (2026-12-19: 41번이 지시문 "Read the following Korean…"까지 읽음)
+    prompt = (f"### DIRECTOR'S NOTES (instructions only, never read aloud)\n{style or CFG['tts_style']}\n\n"
+              f"#### TRANSCRIPT (read aloud only the text below)\n{text}")
+    body = {"contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": sc}}
     for attempt in range(4):
         req = urllib.request.Request(url, json.dumps(body).encode(), {'Content-Type': 'application/json'})
@@ -68,16 +71,32 @@ def tts(text, out, key, voice, model=None, style=None):
             log('TTS 연결 오류:', e); time.sleep(10)
     return False
 
-def tts_any(text, out, key, voice, style=None):
+def read_extra(path, text):
+    """음성이 글자 수에 비해 너무 길면(지시문까지 읽은 경우) 그 이유 문자열, 아니면 None.
+    한글·숫자만 세면 정상 영상(06~40)은 쉼 포함 4.96~5.77자/초, 지시문을 읽은 25·41·42는 4.24~4.42자/초였다."""
+    n = len(re.findall(r'[가-힣0-9]', text)); sec = wav_len(path)
+    if n < 150 or sec <= 0: return None
+    cps = n / sec
+    return f'{cps:.1f}자/초 (기준 {CFG.get("tts_min_cps", 4.7)})' if cps < CFG.get('tts_min_cps', 4.7) else None
+
+
+def tts_any(text, out, key, voice, style=None, check=False):
     """목소리를 최대한 지킨다: 같은 목소리로 모든 모델을 먼저 시도하고, 그래도 안 되면 예비 목소리로.
-    (Koda 같은 목소리는 일부 모델에만 있음. 하루 한도가 끝난 모델은 건너뜀)"""
+    (Koda 같은 목소리는 일부 모델에만 있음. 하루 한도가 끝난 모델은 건너뜀)
+    check=True 면 지시문까지 읽은 것 같은 음성은 버리고 같은 모델로 한 번 더, 그래도 안 되면 다음 모델."""
     voices = [voice] + ([CFG['fallback_voice']] if CFG.get('fallback_voice') and CFG['fallback_voice'] != voice else [])
     spent = set()
     for v in voices:
         for model in CFG['tts_models']:
             if model in spent: continue
             try:
-                if tts(text, out, key, v, model, style):
+                ok = False
+                for _try in range(2 if check else 1):
+                    if not tts(text, out, key, v, model, style): break
+                    bad = read_extra(out, text) if check else None
+                    if not bad: ok = True; break
+                    log(f'TTS 음성이 너무 길어요 ({bad}) → 지시문을 읽은 것 같아 다시 만듦')
+                if ok:
                     log(f'TTS 성공: {model} / {v}')
                     open(out + '.voice', 'w').write(f'{model} {v}')
                     return True
@@ -275,10 +294,12 @@ def main():
     if mode == 'batch' and not cached:
         full = os.path.join(work, 'full_raw.wav')
         full_sig = os.path.join(work, 'full_sig.txt')
-        if not (os.path.exists(full) and os.path.exists(full_sig) and open(full_sig).read() == sig):
+        bad_cache = os.path.exists(full) and read_extra(full, '\n\n'.join(texts))
+        if bad_cache: log(f'저장된 목소리가 너무 길어요 ({bad_cache}) → 지시문을 읽은 것 같아 새로 만듦')
+        if bad_cache or not (os.path.exists(full) and os.path.exists(full_sig) and open(full_sig).read() == sig):
             key = api_key()
             style = CFG['tts_style'] + ' ' + CFG.get('batch_pause_hint', '')
-            if not tts_any('\n\n'.join(texts), full, key, voice, style): sys.exit('TTS 실패 (모든 모델 한도 소진 또는 오류)')
+            if not tts_any('\n\n'.join(texts), full, key, voice, style, check=True): sys.exit('TTS 실패 (모든 모델 한도 소진 또는 오류)')
             open(full_sig, 'w').write(sig)
         pts = split_points(full, texts); edges = [0] + pts + [wav_len(full)]
         for i in range(len(segs)):
