@@ -1,0 +1,52 @@
+name: voice-prep (영상 목소리 미리 만들기)
+
+# 정해진 목소리(Koda)로 음성을 미리 만들어 work/<번호>/ 에 저장한다. 올릴 때 봇은 이 음성을 그대로 쓴다.
+on:
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: "번호 (여러 개면 띄어쓰기)"
+        required: true
+        default: "41"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: voice-prep
+  cancel-in-progress: false
+
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: |
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          pip install -q pillow
+      - name: Render (음성 점검 포함)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          JOBS: ${{ inputs.jobs }}
+        run: |
+          for j in $JOBS; do
+            f=$(ls jobs/${j}_*.json | head -1)
+            echo "=== $j $f"
+            python -u render.py "$f" || echo "!!! $j 실패"
+            cat work/$j/full_raw.wav.voice 2>/dev/null; echo
+          done
+      - name: Save voice
+        env:
+          JOBS: ${{ inputs.jobs }}
+        run: |
+          git config user.name "dongne-bot"
+          git config user.email "dongne-bot@users.noreply.github.com"
+          for j in $JOBS; do git add -A work/$j/full_raw.wav work/$j/full_raw.wav.voice work/$j/full_sig.txt 2>/dev/null || true; done
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -q -m "voice-prep: $JOBS [skip ci]"
+          for i in 1 2 3; do git pull -q --rebase -X theirs && git push -q && break; sleep 5; done

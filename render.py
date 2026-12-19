@@ -43,15 +43,18 @@ def wav_len(path):
 
 class QuotaDay(Exception): pass
 
-def tts(text, out, key, voice, model=None, style=None):
-    """음성 1개 생성. 성공 True / 목소리·요청 문제 False / 하루 한도 소진 QuotaDay."""
+def tts(text, out, key, voice, model=None, style=None, form='notes'):
+    """음성 1개 생성. 성공 True / 목소리·요청 문제 False / 하루 한도 소진 QuotaDay.
+    form='notes': 지시문과 읽을 글을 머리말로 나눔, form='classic': 06~40 때 쓰던 '지시문 + 빈 줄 + 글' 그대로."""
     model = model or CFG['tts_models'][0]
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
     sc = {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}
     if CFG.get('language_code'): sc["languageCode"] = CFG['language_code']
-    # 지시문과 읽을 글을 머리말로 나눈다 (2026-12-19: 41번이 지시문 "Read the following Korean…"까지 읽음)
-    prompt = (f"### DIRECTOR'S NOTES (instructions only, never read aloud)\n{style or CFG['tts_style']}\n\n"
-              f"#### TRANSCRIPT (read aloud only the text below)\n{text}")
+    if form == 'classic':
+        prompt = f"{style or CFG['tts_style']}\n\n{text}"
+    else:  # 2026-12-19: 41번이 지시문 "Read the following Korean…"까지 읽어서 머리말로 나눔
+        prompt = (f"### DIRECTOR'S NOTES (instructions only, never read aloud)\n{style or CFG['tts_style']}\n\n"
+                  f"#### TRANSCRIPT (read aloud only the text below)\n{text}")
     body = {"contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": sc}}
     for attempt in range(4):
@@ -83,26 +86,36 @@ def read_extra(path, text):
 def tts_any(text, out, key, voice, style=None, check=False):
     """목소리를 최대한 지킨다: 같은 목소리로 모든 모델을 먼저 시도하고, 그래도 안 되면 예비 목소리로.
     (Koda 같은 목소리는 일부 모델에만 있음. 하루 한도가 끝난 모델은 건너뜀)
-    check=True 면 지시문까지 읽은 것 같은 음성은 버리고 같은 모델로 한 번 더, 그래도 안 되면 다음 모델."""
-    voices = [voice] + ([CFG['fallback_voice']] if CFG.get('fallback_voice') and CFG['fallback_voice'] != voice else [])
+    check=True(영상 전체 음성): 지시문까지 읽은 것 같은 음성은 버리고 다시. 이때는 예비 목소리로 절대 바꾸지 않는다
+    (2026-12-19: 42번이 Koda 점검에 걸리자 Kore로 바뀌어 목소리가 다른 영상이 올라감). 대신 같은 목소리로
+    두 가지 프롬프트 모양(notes/classic)을 번갈아 모델마다 4번까지 시도하고, 끝내 안 되면 실패로 돌려준다."""
+    voices = [voice]
+    if not check and CFG.get('fallback_voice') and CFG['fallback_voice'] != voice:
+        voices.append(CFG['fallback_voice'])
+    forms = ['notes', 'classic', 'notes', 'classic'] if check else ['notes']
     spent = set()
     for v in voices:
         for model in CFG['tts_models']:
             if model in spent: continue
             try:
-                ok = False
-                for _try in range(2 if check else 1):
-                    if not tts(text, out, key, v, model, style): break
+                for form in forms:
+                    if not tts(text, out, key, v, model, style, form): break   # 이 모델엔 이 목소리가 없음 등
                     bad = read_extra(out, text) if check else None
-                    if not bad: ok = True; break
-                    log(f'TTS 음성이 너무 길어요 ({bad}) → 지시문을 읽은 것 같아 다시 만듦')
-                if ok:
-                    log(f'TTS 성공: {model} / {v}')
-                    open(out + '.voice', 'w').write(f'{model} {v}')
-                    return True
+                    if not bad:
+                        log(f'TTS 성공: {model} / {v} / {form}')
+                        open(out + '.voice', 'w').write(f'{model} {v}')
+                        return True
+                    log(f'TTS 음성이 너무 길어요 ({bad}, {model}/{v}/{form}) → 지시문을 읽은 것 같아 다시 만듦')
             except QuotaDay:
                 log(f'{model} 오늘 무료 한도 소진 → 다음 모델'); spent.add(model)
+    if os.path.exists(out): os.remove(out)   # 점검에 걸린 음성이 캐시로 남지 않게
     return False
+
+
+def cached_voice(path):
+    """저장된 음성을 만든 목소리 이름 (기록 없으면 None)."""
+    try: return open(path + '.voice').read().split()[-1]
+    except Exception: return None
 
 
 def _fade(out, rate, head=False, tail=True, sec=0.015):
@@ -291,15 +304,19 @@ def main():
     sig_file = os.path.join(work, 'line_sig.txt')
     line_sig = sig + '-v3'  # 분할 방식이 바뀌면 숫자를 올림 (음성은 다시 안 만듦)
     cached = os.path.exists(sig_file) and open(sig_file).read() == line_sig and all(os.path.exists(c) for c in clips)
+    if cached and mode == 'batch' and cached_voice(os.path.join(work, 'full_raw.wav')) not in (None, voice): cached = False   # 예비 목소리로 잘라 둔 것은 버림
     if mode == 'batch' and not cached:
         full = os.path.join(work, 'full_raw.wav')
         full_sig = os.path.join(work, 'full_sig.txt')
         bad_cache = os.path.exists(full) and os.path.exists(full_sig) and open(full_sig).read() == sig and read_extra(full, '\n\n'.join(texts))
         if bad_cache: log(f'저장된 목소리가 너무 길어요 ({bad_cache}) → 지시문을 읽은 것 같아 새로 만듦')
+        cv = os.path.exists(full) and cached_voice(full)
+        if cv and cv != voice:   # 예비 목소리(Kore 등)로 만든 음성은 쓰지 않는다
+            log(f'저장된 목소리가 {cv} 라서 {voice} 로 새로 만듦'); bad_cache = bad_cache or f'목소리 {cv}'
         if bad_cache or not (os.path.exists(full) and os.path.exists(full_sig) and open(full_sig).read() == sig):
             key = api_key()
             style = CFG['tts_style'] + ' ' + CFG.get('batch_pause_hint', '')
-            if not tts_any('\n\n'.join(texts), full, key, voice, style, check=True): sys.exit('TTS 실패 (모든 모델 한도 소진 또는 오류)')
+            if not tts_any('\n\n'.join(texts), full, key, voice, style, check=True): sys.exit(f'TTS 실패 ({voice} 목소리로 점검 통과 음성을 못 만듦 / 한도 소진 / 오류)')
             open(full_sig, 'w').write(sig)
         pts = split_points(full, texts); edges = [0] + pts + [wav_len(full)]
         for i in range(len(segs)):

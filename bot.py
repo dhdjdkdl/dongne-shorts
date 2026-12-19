@@ -945,9 +945,10 @@ def publish_due(state, jobs):
                 send_result(state, jid, info, out, js, f'✅ {kst_hm(s)} 업로드')
                 yt_upload(state, jid, info, out, js)
                 meta_upload(state, jid, info, out, js)
-            else:
-                post(state, f'❌ {label(jid, info)} 영상 파일을 다시 만들지 못해 이번 시각엔 못 올렸어요. Claude에게 알려 주세요.')
-            q.remove(jid); state['jobs'][jid] = js
+                q.remove(jid)
+            else:   # 원래 목소리로 못 만들면 다른 목소리로 올리지 않고, 대기열에 남겨 다음 시각에 다시 시도
+                post(state, f'⏸ {label(jid, info)} 원래 목소리로 음성을 못 만들어서 이번 시각엔 안 올렸어요. 다음 시각에 다시 시도해요.')
+            state['jobs'][jid] = js
         try:
             yt_backlog(state, jobs, limit=1)   # 유튜브 밀린 영상도 이 시각에 한 편
         except Exception as e:
