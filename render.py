@@ -108,7 +108,8 @@ def tts_any(text, out, key, voice, style=None, check=False):
                     log(f'TTS 음성이 너무 길어요 ({bad}, {model}/{v}/{form}) → 지시문을 읽은 것 같아 다시 만듦')
             except QuotaDay:
                 log(f'{model} 오늘 무료 한도 소진 → 다음 모델'); spent.add(model)
-    if os.path.exists(out): os.remove(out)   # 점검에 걸린 음성이 캐시로 남지 않게
+    for f in (out, out + '.voice'):   # 점검에 걸린 음성이 캐시로 남지 않게
+        if os.path.exists(f): os.remove(f)
     return False
 
 

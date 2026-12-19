@@ -1,0 +1,27 @@
+name: asr-probe (음성 받아쓰기 점검)
+
+on:
+  workflow_dispatch:
+    inputs:
+      files:
+        description: "커밋:경로 (띄어쓰기로 여러 개)"
+        required: true
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q faster-whisper
+      - env:
+          FILES: ${{ inputs.files }}
+        run: |
+          mkdir -p /tmp/a; args=""
+          for f in $FILES; do n=/tmp/a/$(echo "$f" | tr ':/' '__'); git show "$f" > "$n"; args="$args $n"; done
+          python -u tools/asr_probe.py $args
