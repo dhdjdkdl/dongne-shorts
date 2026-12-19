@@ -53,6 +53,12 @@
    "bg": "los-angeles.png",
    "link": "https://www.instagram.com/reel/DhEre1NMe3o/",
    "at": "2026-12-18 02:28"
+  },
+  {
+   "id": "009",
+   "bg": "miami.png",
+   "link": "https://www.instagram.com/reel/DhHQh8bTjsY/",
+   "at": "2026-12-19 02:30"
   }
  ],
  "used_aircraft": [
@@ -65,15 +71,5 @@
   "narrowbody"
  ],
  "bg_queue": [],
- "last_path": "-1:straight",
- "review": {
-  "status": "publishing",
-  "id": "009",
-  "job": "009_비행기_miami.json",
-  "video": "꾹멈춰_009_비행기_miami.mp4",
-  "run_id": 50209478023,
-  "publish_at": "2026-12-19T11:00:00+09:00",
-  "job_sha256": "137ca19cc89929cfd33dd5e42f9865436d08b62389ffafe53b1f88e25864a978",
-  "video_sha256": "e1987a3b360ff8b9a1afb7c9818ff22d0baf6f26b33d96e197ef3ac47a54e09b"
- }
+ "last_path": "-1:straight"
 }
