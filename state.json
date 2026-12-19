@@ -276,7 +276,9 @@
    "yt_playlist": "동네 가게는 왜 사라질까",
    "th_comment": "18041105744909988",
    "th_id": "18173877373472429",
-   "yt_comment": "UgziUIYgFsWrIFZNz7t4AaABAg"
+   "yt_comment": "UgziUIYgFsWrIFZNz7t4AaABAg",
+   "ig_comment": "18107227664447100",
+   "ig_id": "18103537622437140"
   },
   "33": {
    "announced": true,
@@ -290,7 +292,9 @@
    "yt_playlist": "동네 가게는 왜 사라질까",
    "th_comment": "18140326321736949",
    "th_id": "18107398628052671",
-   "yt_comment": "UgwK3cufnbWHC2KiL894AaABAg"
+   "yt_comment": "UgwK3cufnbWHC2KiL894AaABAg",
+   "ig_comment": "18104518337537933",
+   "ig_id": "18093980366282852"
   },
   "34": {
    "announced": true,
@@ -304,7 +308,9 @@
    "threads": "https://www.threads.com/@town.econ/post/Dg90cR9O91-",
    "yt_playlist": "동네 가게는 왜 사라질까",
    "th_comment": "18137776819887425",
-   "th_id": "18206081305387430"
+   "th_id": "18206081305387430",
+   "ig_comment": "18159386590540981",
+   "ig_id": "18112965686247617"
   },
   "35": {
    "announced": true,
@@ -395,7 +401,13 @@
    "status": "done",
    "since": 1797537141.6453693,
    "done_at": "2026-12-18 07:49",
-   "check": "🔎 소리 점검 통과 (끝 잡음 없음)"
+   "check": "🔎 소리 점검 통과 (끝 잡음 없음)",
+   "youtube": "tSBsG9POM6c",
+   "yt_playlist": "-",
+   "instagram": "https://www.instagram.com/reel/DhHUCSHolts/",
+   "ig_id": "18588504214074735",
+   "threads": "https://www.threads.com/@town.econ/post/DhHUKzgh8EK",
+   "th_id": "18107741756408612"
   },
   "42": {
    "announced": true,
@@ -425,10 +437,9 @@
   "n": 2
  },
  "publish_queue": [
-  "41",
   "42"
  ],
- "last_slot": 1797589800,
+ "last_slot": 1797649200,
  "media_groups": {
   "14380096968197349": {
    "jid": "39",
