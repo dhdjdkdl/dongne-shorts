@@ -45,13 +45,15 @@ class QuotaDay(Exception): pass
 
 def tts(text, out, key, voice, model=None, style=None, form='notes'):
     """음성 1개 생성. 성공 True / 목소리·요청 문제 False / 하루 한도 소진 QuotaDay.
-    form='notes': 지시문과 읽을 글을 머리말로 나눔, form='classic': 06~40 때 쓰던 '지시문 + 빈 줄 + 글' 그대로."""
+    form='notes': 지시문과 읽을 글을 머리말로 나눔, form='classic': 06~40 때 쓰던 '지시문 + 빈 줄 + 글' 그대로, form='plain': 글만."""
     model = model or CFG['tts_models'][0]
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
     sc = {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}
     if CFG.get('language_code'): sc["languageCode"] = CFG['language_code']
     if form == 'classic':
         prompt = f"{style or CFG['tts_style']}\n\n{text}"
+    elif form == 'plain':  # 지시문 없이 읽을 글만 (읽어 버릴 영어가 아예 없음. 2026-12-19 42번 Koda는 notes/classic 모두 지시문을 읽음)
+        prompt = text
     else:  # 2026-12-19: 41번이 지시문 "Read the following Korean…"까지 읽어서 머리말로 나눔
         prompt = (f"### DIRECTOR'S NOTES (instructions only, never read aloud)\n{style or CFG['tts_style']}\n\n"
                   f"#### TRANSCRIPT (read aloud only the text below)\n{text}")
@@ -88,11 +90,11 @@ def tts_any(text, out, key, voice, style=None, check=False):
     (Koda 같은 목소리는 일부 모델에만 있음. 하루 한도가 끝난 모델은 건너뜀)
     check=True(영상 전체 음성): 지시문까지 읽은 것 같은 음성은 버리고 다시. 이때는 예비 목소리로 절대 바꾸지 않는다
     (2026-12-19: 42번이 Koda 점검에 걸리자 Kore로 바뀌어 목소리가 다른 영상이 올라감). 대신 같은 목소리로
-    두 가지 프롬프트 모양(notes/classic)을 번갈아 모델마다 4번까지 시도하고, 끝내 안 되면 실패로 돌려준다."""
+    프롬프트 모양(notes/plain)을 번갈아 모델마다 4번까지 시도하고, 끝내 안 되면 실패로 돌려준다."""
     voices = [voice]
     if not check and CFG.get('fallback_voice') and CFG['fallback_voice'] != voice:
         voices.append(CFG['fallback_voice'])
-    forms = ['notes', 'classic', 'notes', 'classic'] if check else ['notes']
+    forms = ['notes', 'plain', 'plain', 'notes'] if check else ['notes']
     spent = set()
     for v in voices:
         for model in CFG['tts_models']:
