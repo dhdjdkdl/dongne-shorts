@@ -438,7 +438,13 @@
      "th_id": "18236119342331318",
      "at": "2026-12-20 01:05"
     }
-   ]
+   ],
+   "youtube": "Mai4ezfIn5w",
+   "yt_playlist": "-",
+   "instagram": "https://www.instagram.com/reel/DhKsYH9zPcf/",
+   "ig_id": "18125028428059683",
+   "threads": "https://www.threads.com/@town.econ/post/DhKsebCOjHm",
+   "th_id": "17981048043158650"
   },
   "43": {
    "announced": true,
@@ -460,10 +466,8 @@
   "date": "2026-12-15",
   "n": 2
  },
- "publish_queue": [
-  "42"
- ],
- "last_slot": 1797735600,
+ "publish_queue": [],
+ "last_slot": 1797762600,
  "media_groups": {
   "14380096968197349": {
    "jid": "39",
