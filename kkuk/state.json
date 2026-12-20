@@ -75,7 +75,7 @@
  "bg_queue": [],
  "last_path": "1:straight",
  "review": {
-  "status": "ready",
+  "status": "publishing",
   "id": "010",
   "job": "010_비행기_chicago.json",
   "video": "꾹멈춰_010_비행기_chicago.mp4",
