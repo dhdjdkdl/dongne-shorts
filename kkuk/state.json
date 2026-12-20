@@ -60,6 +60,12 @@
    "bg": "miami.png",
    "link": "https://www.instagram.com/reel/DhHQh8bTjsY/",
    "at": "2026-12-19 02:30"
+  },
+  {
+   "id": "010",
+   "bg": "chicago.png",
+   "link": "https://www.instagram.com/reel/DhJ0wL2hT9R/",
+   "at": "2026-12-20 02:25"
   }
  ],
  "used_aircraft": [
@@ -73,15 +79,5 @@
   "regional"
  ],
  "bg_queue": [],
- "last_path": "1:straight",
- "review": {
-  "status": "publishing",
-  "id": "010",
-  "job": "010_비행기_chicago.json",
-  "video": "꾹멈춰_010_비행기_chicago.mp4",
-  "run_id": 50431819901,
-  "publish_at": "2026-12-20T11:00:00+09:00",
-  "job_sha256": "53be219fbf4582f9db1c2eb01d692ebf3a5adf2b144962bc5aa66538a19f5d77",
-  "video_sha256": "4687110342b542583bde65758d5a375ced264e01f4361bf8cee8892750b7d881"
- }
+ "last_path": "1:straight"
 }
