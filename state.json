@@ -474,7 +474,16 @@
    "status": "done",
    "since": 1797850996.0807714,
    "done_at": "2026-12-21 14:48",
-   "check": "🔎 소리 점검 통과 (끝 잡음 없음)"
+   "check": "🔎 소리 점검 통과 (끝 잡음 없음)",
+   "youtube": "d-el_nZtNB4",
+   "yt_comment": "Ugzz8xBlZ0-b_P3Sqxt4AaABAg",
+   "yt_playlist": "-",
+   "instagram": "https://www.instagram.com/reel/DhN53f3hJV-/",
+   "ig_id": "18144721744759847",
+   "threads": "https://www.threads.com/@town.econ/post/DhN5_eFOzZO",
+   "th_id": "18107551568387617",
+   "ig_comment": "18074616008794644",
+   "th_comment": "17960559264318790"
   },
   "46": {
    "announced": true,
@@ -508,7 +517,6 @@
   "n": 2
  },
  "publish_queue": [
-  "45",
   "46",
   "47",
   "43",
