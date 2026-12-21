@@ -3,10 +3,10 @@
 (사진 설명에 44 라고 적으면 확실해요)
 
 ──────────────── 1번 (첫 장면 · 월급 봉투) ────────────────
-Photorealistic vertical photo, 4:5 ratio. Top-down view of a wooden kitchen table: exactly one (1) plain white paper envelope lies in the center with a few Korean won banknotes (yellow-orange 50,000-won notes) slightly sticking out, their faces mostly hidden. Next to it, one (1) plain calculator with a blank screen and one (1) pen. Soft morning light. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
-Must show: one white envelope with some yellow-orange Korean won banknotes peeking out, one calculator with a blank screen, one pen.
-✅ 확인: 하얀 봉투 1개(지폐 살짝 보임), 화면 빈 계산기 1개, 펜 1개가 있나요?
-↻ 틀리면: 식탁 위에 지폐가 살짝 나온 흰 봉투 1개, 화면에 숫자 없는 계산기 1개, 펜 1개만 다시 그려줘
+Photorealistic vertical photo, 4:5 ratio. Top-down view of a wooden kitchen table: exactly one (1) plain white paper envelope (a standard long envelope, clearly wider than the banknotes) lies in the center with a few Korean won banknotes (yellow-orange 50,000-won notes) slightly sticking out, their faces mostly hidden. Next to it, one (1) palm-sized calculator with a grid of rows of buttons and a wide display strip across the top (the display shows only a few blurred digits) and one (1) pen. Soft morning light. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one white envelope with some yellow-orange Korean won banknotes peeking out, one calculator with a button grid and a display strip, one pen.
+✅ 확인: 하얀 봉투 1개(지폐 살짝 보임), 버튼 격자와 표시창이 보이는 계산기 1개, 펜 1개가 있나요?
+↻ 틀리면: 식탁 위에 지폐가 살짝 나온 흰 봉투 1개, 버튼 격자와 위쪽 표시창이 있는 손바닥만 한 계산기 1개, 펜 1개만 다시 그려줘
 
 ──────────────── 2번 (가벼워진 장바구니) ────────────────
 Photorealistic vertical photo, 4:5 ratio. Eye-level view in a neighborhood supermarket aisle: one hand holds a red plastic shopping basket containing only three (3) items (one carton of eggs, one bunch of green onions, one roll of kimbap wrapped in foil). Shelves blurred in the background. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
