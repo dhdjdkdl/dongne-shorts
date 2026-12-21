@@ -116,7 +116,7 @@
 색: navy, white, cream, yellow, orange, red, green, blue, sky, pink, gray, mute, light, black, 또는 "#RRGGBB".
 같은 자리에 나중 요소를 겹치면 바뀌는 효과(예: 담은 물건 1개 → 2개)를 낼 수 있다.
 
-## 사진 프롬프트 (ChatGPT) 작성 규칙 (2026-12-11 개정)
+## 사진 프롬프트 (ChatGPT) 작성 규칙 (2026-12-11 개정, 12-21 8·9번 추가)
 이상하게 나온 사례에서 찾은 원인: ① 14 카페 "유리문을 여는 순간" → 문이 비현실적으로 크고 경첩·여닫는 방향이 어색함 (움직이는 순간 + 구조물). ② 19 식당 "4인석에 둘만 + 얼굴 안 보이게" → 두 사람이 테이블 반대편에 등을 지고 나란히 앉음 (얼굴 숨기기가 몸 방향을 비틀고, 자리 배치가 안 정해짐). ③ 24 휴지처럼 개수가 대본 핵심인데 문장 중간에 한 번만 나오면 개수가 틀리기 쉬움.
 1. **꼭 보여야 할 것 먼저.** 사진마다 그 장면 자막의 핵심 요소 1~2개(개수·빈자리·크기 차이 등)를 정하고 프롬프트 둘째 문장에 쓴다. 개수는 "exactly two (2)"처럼 숫자로, 끝의 `Must show:` 줄에서 한 번 더 반복.
 2. **카메라 위치와 배치를 구체적으로.** 어디서 찍는지(eye level from the aisle, at the short end of the table, straight on), 사람이 어느 자리에 어느 쪽을 보고 있는지(sitting across from each other, facing the table), 빈 것이 어디 있는지(two empty chairs on the near side, closest to the camera).
@@ -125,6 +125,22 @@
 5. **한 장면 한 가지.** 주요 요소 4개 이하. 나머지는 "in the background, out of focus". 1번 사진은 커버에도 쓰이니 제목의 핵심 요소가 가운데 크게.
 6. **고정 꼬리문구:** "Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks." 다음 줄 `Must show: ...`.
 7. **확인 줄.** 사진마다 프롬프트 아래에 한국어 `✅ 확인:` 한 줄 (받은 사진에서 볼 것)과 틀렸을 때 ChatGPT에 바로 보낼 고침 문장 한 줄 `↻ 틀리면:` 을 둔다 (예: "휴지 롤을 정확히 2개로, 하나는 거의 다 쓴 것으로 다시 그려줘"). 같은 대화에서 고쳐 달라고 하면 추가 비용 없이 다시 뽑을 수 있다.
+8. **소재별 정형 문구 (소재가 나오면 아래 문구를 그대로 프롬프트에 넣는다).** ChatGPT 는 '그래프'·'은행'을 막연히 그리면 어디서 본 듯한 엉뚱한 그림을 낸다. 업종·물건은 한눈에 알아보는 사물로 지정한다.
+   - **주식 앱 화면/차트:** "a Korean stock trading app screen: a candlestick chart with a volume bar chart underneath, a few thin gridlines. Korean convention: rising candles and rising volume bars are RED, falling ones are BLUE (never green). No numbers, no words, no app logos." 단순 꺾은선만 그리지 않는다. 한 화면에 오르는 차트와 내리는 차트를 같이 둘 땐 위·아래로 나누고 각각 색(상승 빨강·하락 파랑)을 적는다. 기본 색은 한국식이다(미국식 초록/빨강 금지). 영상 안 draw 장면의 색도 같은 규칙.
+   - **은행:** 간판 글자는 비워도 업종이 보여야 한다. "bank branch with a visible ATM next to the entrance and teller windows with a counter seen through the glass, a blank sign". 은행·약국·병원·부동산처럼 간판이 없으면 구분이 안 되는 곳은 그 업종의 대표 사물 2개(은행=ATM+창구, 약국=초록 십자 간판 모양+약 진열장, 부동산=유리창 가득 붙은 매물 종이, 세탁소=옷 비닐커버가 걸린 행거, 편의점=냉장 음료 진열장+계산대)를 지정한다.
+   - **돈:** "Korean won banknotes" 로 쓰고 "yellow-orange 50,000-won notes" 처럼 색을 적는다. 달러·엔 같은 외국 돈이 나오지 않게.
+   - **가격표·꼬리표(옷):** 옷의 가격표는 목 안쪽 라벨이나 단추 구멍에 달려 있다. 소매·팔에 달았다고 쓰지 않는다. 신발은 혀 쪽, 가방은 손잡이, 병·통은 목에 걸린 종이.
+   - **스티커·할인 표시:** 포장 윗면이나 옆면에 붙인 둥근 스티커. 글자는 없게.
+   - **한국 일상 배경:** 거리는 "Korean street", 집은 "Korean apartment"(바닥 난방·현관 신발장 가능), 마트·카페는 한국식 진열. 서양식 교외 주택·미국 슈퍼 풍경이 나오지 않게 장소를 적는다.
+9. **써 놓은 뒤 점검: "일상에서 실제로 그렇게 보이는가?"** 프롬프트마다 아래를 하나씩 확인하고, 하나라도 걸리면 고쳐서 올린다.
+   1. 이 물건·화면이 실제로 있는 모양인가? (진짜 앱 화면, 진짜 매장 진열)
+   2. 물건이 놓이거나 달리는 위치가 자연스러운가? (택은 목 라벨, 휴지는 걸이, 카트는 통로)
+   3. 한국 관례와 맞는가? (상승 빨강·하락 파랑, 한국 지폐, 한국 거리)
+   4. 글자 없이도 무엇인지 아는가? (간판이 비어도 ATM·창구·진열대로 업종이 보이는가)
+   5. 구도에 물리적 억지가 없는가? (손 3개, 뒤집힌 화면, 공중에 뜬 물건)
+   6. 개수가 대본과 맞고 `Must show` 에 한 번 더 있는가?
+   7. 사용자가 사진을 받고 "이게 뭐야?" 할 장면이 없는가? (한 줄로 말해 보고 모호하면 사물을 더 구체적으로)
+   점검 결과는 푸시 전에 스스로 한 줄 요약(고친 것)으로 보고서에 남긴다. 사용자가 사진을 받고 고쳐 달라고 한 내용이 있으면 이 규칙에 한 줄로 추가한다 (사례: 2026-12-21 41·42번 - 선 그래프가 주식 같지 않음, 상승/하락 색이 반대, 은행이 은행 같지 않음, 코트 택이 소매에 달림).
 
 형식 예 (jobs/24_프롬프트.txt 참고):
 ```

@@ -3,10 +3,10 @@
 (사진 설명에 43 이라고 적으면 확실해요)
 
 ──────────────── 1번 (첫 장면 · 올랐다 무너지는 그래프) ────────────────
-Photorealistic vertical photo, 4:5 ratio. Close-up of one hand holding a smartphone at night in a dim living room. The phone screen shows exactly one simple line chart: it climbs steeply in a long rise, peaks, then drops sharply. The rising part is green and the falling part is red. No numbers, no words, no app logos on screen. A blurred sofa in the background. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
-Must show: one phone with a single chart that rises high then crashes, no text on screen.
-✅ 확인: 휴대폰 화면에 크게 올랐다가 뚝 떨어지는 그래프 1개만 있고 숫자·글자는 없나요?
-↻ 틀리면: 휴대폰 화면에 쭉 올랐다가 급하게 떨어지는 선 1개만, 숫자·글자 없이 다시 그려줘
+Photorealistic vertical photo, 4:5 ratio. Close-up of one hand holding a smartphone at night in a dim living room. The phone screen shows exactly one Korean stock trading app screen: a candlestick chart with a volume bar chart underneath. The candles climb in a long rise (red candles, tall red volume bars), peak, then drop sharply (blue candles, tall blue volume bars). Korean convention: rising is red, falling is blue, never green. No numbers, no words, no app logos on screen. A blurred sofa in the background. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one phone showing a candlestick chart with volume bars that rises high in red then crashes in blue, no text on screen.
+✅ 확인: 휴대폰 화면이 캔들+거래량 막대의 주식 앱 모양이고, 오를 땐 빨강·떨어질 땐 파랑이며 숫자·글자는 없나요?
+↻ 틀리면: 휴대폰 화면을 캔들 차트와 거래량 막대가 있는 주식 앱으로, 오를 땐 빨강·급락할 땐 파랑으로 숫자·글자 없이 다시 그려줘
 
 ──────────────── 2번 (뒤늦게 몰린 줄) ────────────────
 Photorealistic vertical photo, 4:5 ratio. Eye-level street view in a Korean neighborhood: a long line of about ten (10) people waiting on the sidewalk in front of one small shop with a plain blank sign. Several people in the line are looking at their phones. Late afternoon light, the line stretches toward the camera. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
