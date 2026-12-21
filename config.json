@@ -24,5 +24,7 @@
   "img_dir": "images",
   "out_dir": "out",
   "ffmpeg": "ffmpeg",
-  "batch_pause_hint": "Each blank-line-separated paragraph is one sentence of the script: read them in order, never skip or merge lines, and leave a clear pause of about one second between paragraphs."
+  "batch_pause_hint": "Each blank-line-separated paragraph is one sentence of the script: read them in order, never skip or merge lines, and leave a clear pause of about one second between paragraphs.",
+  "review_model": "opus",
+  "review_model_note": "대본 심사 에이전트 모델 (2026-12-21 사용자: 심사는 오푸스). 한도가 빠듯하면 \"sonnet\" 으로 바꾸기. tools/review_prompt.md"
 }
