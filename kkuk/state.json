@@ -89,5 +89,15 @@
   "regional"
  ],
  "bg_queue": [],
- "last_path": "0:straight"
+ "last_path": "0:straight",
+ "review": {
+  "status": "ready",
+  "id": "012",
+  "job": "012_비행기_honolulu.json",
+  "video": "꾹멈춰_012_비행기_honolulu.mp4",
+  "run_id": 50761996531,
+  "publish_at": "2026-12-22T11:00:00+09:00",
+  "job_sha256": "2e44172195159717a52734a88cb02fb378063b84e0629eaef3152a1f3db5360f",
+  "video_sha256": "1c2cdfe2917094460acc82ce14940b7aaa2ce38d10b71ee75c6e728b973edc26"
+ }
 }
