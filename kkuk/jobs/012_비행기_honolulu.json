@@ -1,0 +1,60 @@
+{
+  "id": "012",
+  "title": "STOP THAT PLANE!",
+  "model": {
+    "procedural": "airplane",
+    "variant": "regional",
+    "livery": [
+      0.77,
+      0.025,
+      0.045
+    ],
+    "length_m": 32,
+    "gear_down": false
+  },
+  "background": {
+    "png": "honolulu.png",
+    "label": "Honolulu, Hawaii, USA",
+    "country": "USA",
+    "flag": "us.png",
+    "caption_flag": "🇺🇸",
+    "caption_place": "Honolulu, Hawaii",
+    "source": "AI-generated",
+    "sky_bottom": 0.6569,
+    "category": "real_city",
+    "variation": {
+      "flip": false,
+      "zoom": 1.12,
+      "pan": 0.27,
+      "tone": "haze"
+    }
+  },
+  "motion": {
+    "duration_s": 4.5,
+    "start_s": 0.0,
+    "pass_s": 3.95,
+    "from": [
+      0.0,
+      330,
+      19.3
+    ],
+    "to": [
+      -0.0,
+      -20,
+      10.4
+    ],
+    "target_distance_m": 46,
+    "rotation": {
+      "roll": 0
+    },
+    "ease": 0
+  },
+  "text": {
+    "top": "STOP THAT PLANE!",
+    "sub": "Tap when it fits the red outline",
+    "perfect": "PERFECT!",
+    "hook": "CAN YOU DO IT FIRST TRY?",
+    "cta": "Tag a friend who\ncan't stop it ↓"
+  },
+  "caption": "Stopped it on try #__? Drop your number. ✈️\nTap when the plane fits the red outline.\nTag a friend who can't stop it 👀\n\n#PauseChallenge #TimingChallenge #ReflexTest #Aviation"
+}
