@@ -357,7 +357,10 @@
    "instagram": "https://www.instagram.com/reel/DhCKfjzC1TY/",
    "ig_id": "17999744412116306",
    "threads": "https://www.threads.com/@town.econ/post/DhCKoDRBTrE",
-   "th_id": "18118026647521733"
+   "th_id": "18118026647521733",
+   "yt_comment": "UgwiWcG4wB5TL-x4ptp4AaABAg",
+   "ig_comment": "18083807267755745",
+   "th_comment": "18128779696929073"
   },
   "38": {
    "announced": true,
@@ -370,7 +373,10 @@
    "instagram": "https://www.instagram.com/reel/DhC-BTXyoJh/",
    "ig_id": "18658712146011343",
    "threads": "https://www.threads.com/@town.econ/post/DhC-G8Uy3Ef",
-   "th_id": "18141327685632924"
+   "th_id": "18141327685632924",
+   "yt_comment": "UgzHg5ruFl619E1eQ_94AaABAg",
+   "ig_comment": "18458224309124450",
+   "th_comment": "18145252426714511"
   },
   "39": {
    "announced": true,
@@ -383,7 +389,10 @@
    "instagram": "https://www.instagram.com/reel/DhEvQTQhKfn/",
    "ig_id": "17969437923251063",
    "threads": "https://www.threads.com/@town.econ/post/DhEvXatim6L",
-   "th_id": "18582336532079057"
+   "th_id": "18582336532079057",
+   "yt_comment": "Ugz7qR4pfYtsv17362l4AaABAg",
+   "ig_comment": "18037251332880646",
+   "th_comment": "18090289094325346"
   },
   "40": {
    "announced": true,
@@ -455,6 +464,16 @@
    "announced": true,
    "status": "waiting",
    "since": 1797623679.0161629
+  },
+  "45": {
+   "announced": true,
+   "status": "waiting",
+   "since": 1797850996.0807714
+  },
+  "46": {
+   "announced": true,
+   "status": "waiting",
+   "since": 1797850996.0807862
   }
  },
  "owner": 5843377507,
@@ -467,7 +486,7 @@
   "n": 2
  },
  "publish_queue": [],
- "last_slot": 1797822000,
+ "last_slot": 1797849000,
  "media_groups": {
   "14380096968197349": {
    "jid": "39",
