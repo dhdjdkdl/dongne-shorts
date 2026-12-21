@@ -1,0 +1,15 @@
+[50 버려지는 도시락 값은 누가 낼까?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 50 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 가득 찬 도시락 진열대) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Eye-level front view of one Korean convenience store open chilled shelf under bright white fluorescent light. On the middle two shelf levels: exactly twelve (12) rectangular lunch boxes in two neat rows of six, each a black plastic tray about the size of a hardcover book with a clear film lid and a small blank white label strip. Some rice balls in triangle shape on the shelf above, out of focus. The shelf is full with no gaps. Ordinary everyday size, not exaggerated. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one chilled shelf with exactly twelve black rectangular lunch boxes in two rows of six with clear lids, blank white strips, no text.
+✅ 확인: 냉장 진열대에 검은 직사각 도시락 12개가 6개씩 두 줄로 가득 놓여 있고 라벨 띠에 글자가 없나요?
+↻ 틀리면: 편의점 냉장 진열대에 투명 뚜껑의 검은 직사각 도시락 딱 12개(6개씩 두 줄), 글자 없는 흰 띠만 붙여 다시 그려줘
+
+──────────────── 2번 (밤의 텅 빈 진열대) ────────────────
+Photorealistic vertical photo, 4:5 ratio. The same kind of Korean convenience store open chilled shelf at night, seen at eye level from the same front angle. Exactly two (2) rectangular black lunch boxes with clear film lids remain at the far left of the middle shelf level; the rest of the shelf level is empty bare metal. Dark window with the store's reflection behind. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one chilled shelf with exactly two lunch boxes left on the far left and the rest of the shelf empty.
+✅ 확인: 냉장 진열대 가운데 칸에 도시락이 맨 왼쪽 2개만 남고 나머지는 텅 비어 있나요?
+↻ 틀리면: 같은 편의점 냉장 진열대 가운데 칸에 검은 직사각 도시락 딱 2개만 맨 왼쪽에 남기고 나머지는 빈 철제 선반으로 다시 그려줘

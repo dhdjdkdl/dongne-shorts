@@ -1,0 +1,15 @@
+[49 핫도그 값은 왜 몇십 년째 그대로일까? · 코스트코의 비밀 2] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 49 라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 푸드코트 핫도그 세트) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Close-up at table level of one (1) plain red food-court tray on a light table in a large warehouse-store food court in Korea. On the tray: exactly one (1) long hot dog in a soft bun with a thin line of yellow mustard, about the length of a hand, and exactly one (1) tall plain white paper cup with a straw, about 1.5 times the height of the hot dog. Blurred tables and a few diners far in the background. Ordinary everyday size, not exaggerated. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one tray with exactly one hot dog in a bun and one tall paper cup with a straw, no text on the cup.
+✅ 확인: 쟁반 위에 핫도그 1개와 빨대 꽂힌 하얀 종이컵 1개만 있고, 컵에 글자·로고가 없나요?
+↻ 틀리면: 푸드코트 테이블 위 빨간 쟁반에 빵에 끼운 핫도그 딱 1개와 글자 없는 흰 종이컵 1개(빨대)만, 크기는 평범하게 다시 그려줘
+
+──────────────── 2번 (한국 푸드코트) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Eye-level view in a Korean warehouse-store food court: one (1) long steel counter with exactly four (4) hot dogs in buns lined up in a row on a tray, and a stack of plain white paper cups beside them. A staff member in a plain dark apron stands behind the counter, face small and softly out of focus. Behind the counter, a plain blank menu board with only simple food pictures, no words. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one steel counter with exactly four hot dogs in buns in a row and a stack of blank paper cups.
+✅ 확인: 철제 카운터에 핫도그 4개가 한 줄로 놓이고 하얀 종이컵이 쌓여 있으며 메뉴판에 글자가 없나요?
+↻ 틀리면: 푸드코트 카운터 위에 빵에 끼운 핫도그 딱 4개를 한 줄로, 옆에 글자 없는 흰 종이컵 더미, 글자 없는 메뉴판으로 다시 그려줘
