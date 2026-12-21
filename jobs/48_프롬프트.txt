@@ -1,0 +1,15 @@
+[48 코스트코는 물건 팔아서 남기는 게 아니다? · 코스트코의 비밀 1] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 48 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 입구에서 회원 카드) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Entrance of a large warehouse-style store: one shopper's hand holds up one (1) plain membership card (blank white card with a small photo square, no text) toward one store employee in a plain red vest at the door. Behind them, very high metal shelves stacked with boxes and a few big shopping carts. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one hand showing a blank membership card to one employee at a warehouse store entrance.
+✅ 확인: 창고형 매장 입구에서 손님 손이 글자 없는 카드 1장을 직원 1명에게 보여 주고 있나요?
+↻ 틀리면: 높은 창고 선반이 보이는 입구에서, 글자 없는 회원 카드 1장을 빨간 조끼 직원에게 보여 주는 손으로 다시 그려줘
+
+──────────────── 2번 (꽉 찬 카트) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Eye-level view in a warehouse-store aisle: one (1) oversized shopping cart filled with bulk items (a large pack of paper towels, a big box of water bottles, a large bag of fruit, plain unlabeled boxes). Very tall metal shelving with pallets on both sides. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one oversized shopping cart full of bulk items in a tall warehouse aisle, no labels.
+✅ 확인: 높은 선반 통로에 대용량 물건이 가득 찬 큰 카트 1대가 있고 포장에 글자가 없나요?
+↻ 틀리면: 창고형 매장 통로에 큰 카트 1대, 휴지·생수·과일 같은 대용량 물건을 글자 없이 가득 담아 다시 그려줘
