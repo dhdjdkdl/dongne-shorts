@@ -17,7 +17,7 @@ _orig_gai = _socket.getaddrinfo
 def _gai4(host, port, family=0, *a, **k):  # GitHub 서버에서 IPv6가 막혀 있어서 IPv4만 쓴다
     return _orig_gai(host, port, _socket.AF_INET, *a, **k)
 _socket.getaddrinfo = _gai4
-import glob, json, os, re, shutil, subprocess, sys, time, urllib.parse, urllib.request, uuid
+import calendar, glob, json, os, re, shutil, subprocess, sys, time, urllib.parse, urllib.request, uuid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
@@ -929,9 +929,45 @@ def clean_queue(state, jobs):
     return q
 
 
+EXTRA_REQ = 'jobs/extra_publish.txt'
+
+
+def extra_publish(state, jobs):
+    """일회성 추가 업로드 (2026-12-21 사용자 요청). jobs/extra_publish.txt 에 한 줄씩 'now' 또는 'YYYY-MM-DD HH:MM'(한국시간).
+    시각이 지난 줄마다 대기열 맨 앞 한 편을 올리고 그 줄을 지운다. 정해진 시각(SLOTS) 규칙은 그대로."""
+    if not os.path.exists(EXTRA_REQ) or not state.get('owner'): return
+    lines = [l.strip() for l in open(EXTRA_REQ, encoding='utf-8') if l.strip() and not l.startswith('#')]
+    now = time.time(); left = []
+    for l in lines:
+        try:
+            due = 0 if l == 'now' else calendar.timegm(time.strptime(l, '%Y-%m-%d %H:%M')) - KST
+        except Exception:
+            print('bad extra line', l); continue
+        if due > now: left.append(l); continue
+        q = clean_queue(state, jobs)
+        if not q: print('extra publish: queue empty'); continue
+        if now - due > SLOT_LATE and l != 'now':
+            post(state, f'⚠️ 추가 업로드({l})가 4시간 넘게 늦어 건너뛰었어요.'); continue
+        jid = q[0]; info = jobs[jid]; js = state['jobs'][jid]
+        out = ensure_video(jid, info)
+        if not out:
+            post(state, f'⏸ 추가 업로드({l}): {label(jid, info)} 원래 목소리로 음성을 못 만들어 대기열에 남겨요.'); continue
+        send_result(state, jid, info, out, js, f'✅ 추가 업로드({l})')
+        yt_upload(state, jid, info, out, js)
+        meta_upload(state, jid, info, out, js)
+        q.remove(jid); state['jobs'][jid] = js
+    if left: open(EXTRA_REQ, 'w', encoding='utf-8').write('\n'.join(left) + '\n')
+    else: os.remove(EXTRA_REQ)
+    persist(state)
+
+
 def publish_due(state, jobs):
     """올리는 시각이 지났으면 대기열 맨 앞 한 편을 올린다. 다음 시각 25분 전엔 영상 파일을 미리 만들어 둔다."""
     if not state.get('owner'): return
+    try:
+        extra_publish(state, jobs)   # 일회성 추가 업로드 (jobs/extra_publish.txt)
+    except Exception as e:
+        print('extra publish error', repr(e)[:300])
     now = time.time(); s = last_slot(now)
     q = clean_queue(state, jobs)
     if 'last_slot' not in state:   # 처음 켤 때: 이미 지난 시각은 건너뛰고 다음 시각부터
