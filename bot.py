@@ -4,7 +4,7 @@
   1) 텔레그램 새 메시지 처리: 사진 저장, 명령어(/상태 /다시 /사진초기화 /도움말)
   2) 새 대본(jobs/*.json)이 올라오면 바로 알리면서 ChatGPT 사진 프롬프트를 보냄
      ("7번 할래" / /시작 07 은 프롬프트 다시 받기)
-  3) 사진이 다 모인 대본을 렌더링해 두고(업로드 대기열), 매일 한국시간 12:00·19:30에 한 편씩
+  3) 사진이 다 모인 대본을 렌더링해 두고(업로드 대기열), 매일 한국시간 12:00·21:00에 한 편씩
      결과 창으로 영상·캡션·커버를 보내면서 유튜브·인스타·스레드에 올림 (2026-12-13 사용자 결정)
 상태는 state.json 에 저장되고, 워크플로가 저장소에 커밋한다.
 창 두 개: 1:1 대화 = 사진 프롬프트·사진 받기·명령어·주제 예고, 결과 창(주인이 만든 채널/그룹에 봇을 넣으면 state.notify) = 완성 영상·캡션·커버·실패·업로드 알림.
@@ -481,7 +481,7 @@ def on_command(state, jobs, text):
             extra = f' (사진 {len(have(jid, info["need"]))}/{len(info["need"])})' if st == 'waiting' else ''
             lines.append(f'• {label(jid, info)}: {names.get(st, "새 대본")}{extra}')
         q = state.get('publish_queue', [])
-        if q: lines.append('\n⏰ 업로드 대기 (매일 12:00·19:30 한 편씩)\n' + '\n'.join(f'• {label(j, jobs[j])}: {when_text(state, j)}' for j in q if j in jobs))
+        if q: lines.append(f'\n⏰ 업로드 대기 (매일 {SLOTS_TEXT} 한 편씩)\n' + '\n'.join(f'• {label(j, jobs[j])}: {when_text(state, j)}' for j in q if j in jobs))
         say(state, '\n'.join(lines) or '아직 대본이 없어요.')
     elif cmd in ('/시작', '/start_job', '/go'):
         jid = num_job(jobs, arg)
@@ -624,7 +624,7 @@ def yt_auth_finish(state, text):
         scope = youtube.finish_auth(text)
         state.pop('yt_scope_warned', None)
         ok = 'force-ssl' in scope
-        say(state, '✅ 유튜브 새 열쇠를 저장했어요. ' + ('댓글 권한도 들어왔어요. 다음 올리는 시각(12:00·19:30)부터 고르기 댓글을 달아요.'
+        say(state, '✅ 유튜브 새 열쇠를 저장했어요. ' + (f'댓글 권한도 들어왔어요. 다음 올리는 시각({SLOTS_TEXT})부터 고르기 댓글을 달아요.'
                                                  if ok else f'그런데 댓글 권한이 빠졌어요 (받은 권한: {scope}). /유튜브열쇠 로 다시 해 주세요.'))
         persist(state)
     except Exception as e:
@@ -844,7 +844,7 @@ def yt_backlog(state, jobs, limit=99):
         open(YT_REQ, 'w', encoding='utf-8').write('\n'.join(left) + '\n')
     else:
         os.remove(YT_REQ)
-    if sent and left: post(state, f'밀린 영상은 올리는 시간(12:00·19:30)마다 한 편씩 올려요. 남은 {len(left)}편.')
+    if sent and left: post(state, f'밀린 영상은 올리는 시간({SLOTS_TEXT})마다 한 편씩 올려요. 남은 {len(left)}편.')
     elif sent: post(state, '밀린 영상을 유튜브에 다 올렸어요.')
 
 
@@ -852,7 +852,9 @@ def yt_backlog(state, jobs, limit=99):
 # 2026-12-13 사용자 결정: 사진은 아무 때나 보내고, 영상은 만들어 둔 뒤 매일 한국시간 12:00·19:30에
 # 한 편씩(대기열 순서) 결과 창 알림 + 유튜브·인스타·스레드 업로드. 유튜브 밀린 영상(youtube_request.txt)도
 # 같은 시각에 한 편씩만 → 유튜브는 하루 최대 4편 (채널 하루 업로드 한도 대비).
-SLOTS = [(12, 0), (19, 30)]   # 한국시간
+# 2026-12-21 사용자 승인: 저녁 시각을 19:30 → 21:00 으로 옮겨 6편 실험 (빵집 편이 21시대에 가장 잘 됨).
+SLOTS = [(12, 0), (21, 0)]    # 한국시간
+SLOTS_TEXT = '·'.join(f'{h:02d}:{m:02d}' for h, m in SLOTS)
 SLOT_LATE = 4 * 3600          # 봇이 늦게 깨어 이보다 늦으면 그 시각은 건너뛰고 다음 시각에 올림
 PRE_RENDER = 25 * 60          # 영상 파일은 실행이 바뀌면 사라지므로, 올리기 25분 전에 저장된 목소리로 다시 만들어 둠
 KST = 9 * 3600

@@ -1,0 +1,60 @@
+name: dongne-check
+
+# 대본 점검 (2026-12-21 사용자 요청). jobs/*.json 이 올라오면 바뀐 대본만 tools/check_script.py 로 점검한다.
+# ❌ 가 있으면 실행이 빨간색이 되고 텔레그램 1:1 대화로 알린다. 봇(bot.yml)과 따로 돌아 사진 받기에 영향 없음.
+on:
+  push:
+    branches: [main]
+    paths: ["jobs/*.json"]
+  workflow_dispatch:
+    inputs:
+      files:
+        description: "점검할 대본 (예: jobs/49_*.json, 비우면 43번부터 전부)"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check scripts
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          BEFORE: ${{ github.event.before }}
+          INPUT_FILES: ${{ github.event.inputs.files }}
+        run: |
+          if [ -n "$INPUT_FILES" ]; then
+            FILES=$(ls $INPUT_FILES)
+          elif [ -n "$BEFORE" ] && git cat-file -e "$BEFORE" 2>/dev/null; then
+            FILES=$(git diff --name-only --diff-filter=AM "$BEFORE" HEAD -- 'jobs/*.json')
+          else
+            FILES=$(ls jobs/4[3-9]*.json jobs/[5-9][0-9]*.json 2>/dev/null | grep -v '^jobs/60_')
+          fi
+          echo "files: $FILES"
+          [ -z "$FILES" ] && exit 0
+          set +e
+          python tools/check_script.py $FILES > result.txt
+          code=$?
+          set -e
+          cat result.txt
+          if [ $code -ne 0 ] && [ -n "$TELEGRAM_BOT_TOKEN" ]; then
+            python - <<'EOF'
+          import json, os, urllib.parse, urllib.request
+          owner = json.load(open('state.json', encoding='utf-8')).get('owner')
+          if owner:
+              body = open('result.txt', encoding='utf-8').read()
+              text = '🧐 대본 점검에서 고칠 게 나왔어요 (Claude가 고쳐 다시 올려요)\n\n' + body[:3500]
+              data = urllib.parse.urlencode({'chat_id': owner, 'text': text}).encode()
+              urllib.request.urlopen(f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/sendMessage", data, timeout=30)
+          EOF
+          fi
+          exit $code
