@@ -1,0 +1,15 @@
+[45 선물세트 속 식용유는 끼워 판 거다?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 45 라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 열어 본 선물세트) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Top-down view of one (1) opened holiday gift box on a living room floor. Inside the box's molded tray: exactly three (3) plain silver canned-ham tins in a row on the bottom, and exactly two (2) plain clear plastic bottles of yellow cooking oil lying above them. The lid with a red ribbon rests beside the box. Warm indoor light. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one open gift box with exactly 3 plain tins and 2 bottles of cooking oil, no labels.
+✅ 확인: 상자 안에 라벨 없는 통조림 3개와 식용유 2병이 있나요?
+↻ 틀리면: 열린 선물 상자 안에 라벨 없는 통조림 딱 3개, 노란 식용유 병 딱 2개만 다시 그려줘
+
+──────────────── 2번 (명절 뒤 할인 매대) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Eye-level view in a neighborhood supermarket: one low display table stacked with about ten (10) identical gift boxes wrapped in plain red and gold paper. A few round blank yellow stickers are on the boxes. One shopper's hand reaches for a box. Shelves blurred in the background. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one display table piled with about ten identical gift boxes with blank yellow stickers.
+✅ 확인: 매대 위에 같은 선물 상자가 10개쯤 쌓여 있고 노란 스티커엔 글자가 없나요?
+↻ 틀리면: 마트 매대 위에 똑같은 선물 상자 10개쯤, 글자 없는 노란 스티커만 붙여서 다시 그려줘
