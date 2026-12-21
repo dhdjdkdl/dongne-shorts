@@ -67,6 +67,12 @@
    "bg": "chicago.png",
    "link": "https://www.instagram.com/reel/DhJ0wL2hT9R/",
    "at": "2026-12-20 02:25"
+  },
+  {
+   "id": "011",
+   "bg": "seattle.png",
+   "link": "https://www.instagram.com/reel/DhNEadeq_nz/",
+   "at": "2026-12-21 08:40"
   }
  ],
  "used_aircraft": [
@@ -81,15 +87,5 @@
   "turboprop"
  ],
  "bg_queue": [],
- "last_path": "-1:curve",
- "review": {
-  "status": "publishing",
-  "id": "011",
-  "job": "011_비행기_seattle.json",
-  "video": "꾹멈춰_011_비행기_seattle.mp4",
-  "run_id": 50570162181,
-  "publish_at": "2026-12-21T11:00:00+09:00",
-  "job_sha256": "737eac5c244071fad0a4d92391394149dcc76656c2ed33c99ee7b6e60711e6fe",
-  "video_sha256": "506cdfa762a2333c174bcb236f65a93a18fde043bfa13bfce466249b0b7e8dce"
- }
+ "last_path": "-1:curve"
 }
