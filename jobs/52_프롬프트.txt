@@ -1,0 +1,15 @@
+[52 맥모닝을 종일 팔면 왜 손해일까? · 맥도날드의 비밀 5] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 52 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 아침 햄버거 가게 쟁반) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Close view at table level by the window of a fast-food restaurant in Korea in the morning. On one (1) plain brown tray: exactly one (1) breakfast muffin sandwich with a round egg and ham, about the size of a palm, exactly one (1) oval flat golden hash brown in a plain paper sleeve, and exactly one (1) plain white paper coffee cup with a lid. Behind the tray, out of focus, the blank counter area and one staff member in a plain dark apron, face small. Soft morning daylight. Ordinary everyday size, not exaggerated. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one muffin egg sandwich, one hash brown, one lidded coffee cup on one tray.
+✅ 확인: 쟁반에 달걀 머핀 샌드위치 1개, 해시브라운 1개, 뚜껑 덮인 커피 1잔이 있고 로고·글자가 없나요?
+↻ 틀리면: 쟁반에 달걀 머핀 샌드위치 1개, 타원형 해시브라운 1개, 흰 커피컵 1개만, 로고·글자 없이 다시 그려줘
+
+──────────────── 2번 (자리가 꽉 찬 주방 철판) ────────────────
+Photorealistic vertical photo, 4:5 ratio. View from slightly above of one (1) flat steel griddle in a fast-food kitchen. The griddle surface is filled with exactly four (4) round eggs cooking in four (4) round metal egg rings, arranged in two rows of two. Beside the griddle, on a small steel tray that is off the heat, exactly two (2) raw thin round beef patties are waiting. A cook's hand holding a flat spatula rests next to the griddle, not moving. Standard kitchen equipment, normal proportions. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: four eggs in four round rings on the griddle, two raw patties waiting on a tray beside it.
+✅ 확인: 철판에 둥근 틀 속 달걀 4개, 옆 쟁반에 굽기 전 패티 2장이 기다리고 있나요?
+↻ 틀리면: 철판 위에는 둥근 틀에 든 달걀 딱 4개만, 옆 쟁반에 생 패티 딱 2장을 놓아 다시 그려줘

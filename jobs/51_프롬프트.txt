@@ -1,0 +1,15 @@
+[51 코스트코는 왜 파는 물건이 이렇게 적을까? · 코스트코의 비밀 3] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 51 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 한 가지 케첩만 쌓인 창고형 매장 통로) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Eye-level view down an aisle of a warehouse-style store in Korea with tall steel pallet racks and a bare concrete floor. In the center, exactly one (1) wooden pallet stacked with one single kind of tomato ketchup: identical red squeeze bottles with white flip caps, four (4) layers, the stack about waist high. Every bottle is the same shape and size; labels are plain color with no writing. One shopper with a metal shopping cart stands a little behind the pallet, facing it, face small and softly out of focus. Ordinary everyday size, not exaggerated. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one pallet holding only one kind of identical ketchup bottle, a shopping cart, tall steel racks.
+✅ 확인: 팔레트에 똑같은 빨간 케첩 병만 4단으로 쌓여 있고, 카트와 높은 철제 선반이 보이며 글자가 없나요?
+↻ 틀리면: 팔레트 하나에 똑같이 생긴 빨간 케첩 병(흰 뚜껑)만 4단으로, 옆에 카트 끄는 손님 한 명, 글자·로고 없이 다시 그려줘
+
+──────────────── 2번 (여러 가지 케첩이 있는 동네 마트 선반) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Straight-on close view of one shelf in a small Korean neighborhood supermarket. On the shelf, exactly six (6) tomato ketchup bottles standing in one row, each a clearly different shape, height or cap color, all filled with red ketchup, with plain color labels and no writing. A shopper's hand rests at the shelf edge below the bottles, not touching them. Shelf price strips are blank. Ordinary everyday bottle size, not exaggerated. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: exactly six different-shaped ketchup bottles in one row, blank price strips.
+✅ 확인: 선반 한 줄에 모양이 서로 다른 케첩 병 6개가 있고, 가격표·라벨에 글자가 없나요?
+↻ 틀리면: 선반 한 줄에 모양이 서로 다른 케첩 병 딱 6개, 빈 가격표, 글자 없이 다시 그려줘
