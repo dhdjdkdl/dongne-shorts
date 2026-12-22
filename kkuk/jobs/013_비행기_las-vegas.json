@@ -1,0 +1,74 @@
+{
+  "id": "013",
+  "title": "STOP THAT PLANE!",
+  "model": {
+    "procedural": "airplane",
+    "variant": "turboprop",
+    "livery": [
+      0.02,
+      0.34,
+      0.19
+    ],
+    "length_m": 27.6,
+    "gear_down": false
+  },
+  "background": {
+    "png": "las-vegas.png",
+    "label": "Las Vegas, USA",
+    "country": "USA",
+    "flag": "us.png",
+    "caption_flag": "🇺🇸",
+    "caption_place": "Las Vegas, USA",
+    "source": "AI-generated",
+    "lighting": {
+      "elevation_deg": 22,
+      "sun_color": [
+        1,
+        0.83,
+        0.65
+      ],
+      "sun_angle_deg": 3
+    },
+    "sky_bottom": 0.6989,
+    "category": "real_city",
+    "variation": {
+      "flip": false,
+      "zoom": 1.0,
+      "pan": 0.5,
+      "tone": "cool"
+    }
+  },
+  "motion": {
+    "duration_s": 4.5,
+    "start_s": 0.0,
+    "pass_s": 3.85,
+    "from": [
+      50.0,
+      330,
+      20.1
+    ],
+    "to": [
+      -11.7,
+      -20,
+      10.8
+    ],
+    "target_distance_m": 48,
+    "rotation": {
+      "roll": 8
+    },
+    "ease": 0.1,
+    "curve": {
+      "offset_m": 13,
+      "until": 0.81,
+      "bank_deg": 13
+    }
+  },
+  "text": {
+    "top": "STOP THAT PLANE!",
+    "sub": "Tap when it fits the red outline",
+    "perfect": "PERFECT!",
+    "hook": "BET YOU CAN'T STOP IT",
+    "cta": "How many tries did it take?\nComment a number ↓"
+  },
+  "caption": "Stopped it on try #__? Drop your number. ✈️\nTap when the plane fits the red outline.\nComment your number 👇\n\n#PauseChallenge #TimingChallenge #ReflexTest #Aviation"
+}
