@@ -405,7 +405,10 @@
    "instagram": "https://www.instagram.com/reel/DhFi0ODBmkx/",
    "ig_id": "18382512655242855",
    "threads": "https://www.threads.com/@town.econ/post/DhFi7rOB2CK",
-   "th_id": "18098380307682743"
+   "th_id": "18098380307682743",
+   "yt_comment": "UgwYULJ4qxLWix-FRkR4AaABAg",
+   "ig_comment": "17964877578295730",
+   "th_comment": "18145943476716357"
   },
   "41": {
    "announced": true,
@@ -429,7 +432,10 @@
    "instagram": "https://www.instagram.com/reel/DhJ465Pg5hT/",
    "ig_id": "18196090846413506",
    "threads": "https://www.threads.com/@town.econ/post/DhJ5B_YimZe",
-   "th_id": "18148697698609057"
+   "th_id": "18148697698609057",
+   "yt_comment": "Ugyt7dW9i3WHLb8qaAp4AaABAg",
+   "ig_comment": "18141419479565517",
+   "th_comment": "18121195799141860"
   },
   "42": {
    "announced": true,
@@ -453,7 +459,10 @@
    "instagram": "https://www.instagram.com/reel/DhKsYH9zPcf/",
    "ig_id": "18125028428059683",
    "threads": "https://www.threads.com/@town.econ/post/DhKsebCOjHm",
-   "th_id": "17981048043158650"
+   "th_id": "17981048043158650",
+   "yt_comment": "UgzXjXNcGvzqUaQGCoJ4AaABAg",
+   "ig_comment": "18362506108270108",
+   "th_comment": "18121525453816955"
   },
   "43": {
    "announced": true,
@@ -506,7 +515,16 @@
    "status": "done",
    "since": 1797851168.414311,
    "done_at": "2026-12-21 15:02",
-   "check": "🔎 소리 점검 통과 (끝 잡음 없음)"
+   "check": "🔎 소리 점검 통과 (끝 잡음 없음)",
+   "youtube": "AWBoyRve4eQ",
+   "yt_comment": "UgwK70u94w_2MSxHdUd4AaABAg",
+   "yt_playlist": "-",
+   "instagram": "https://www.instagram.com/reel/DhPCcDuBMIE/",
+   "ig_id": "18031022777864645",
+   "threads": "https://www.threads.com/@town.econ/post/DhPChHRB4SJ",
+   "th_id": "17946380823403394",
+   "ig_comment": "18123261608092498",
+   "th_comment": "18110928209150779"
   },
   "48": {
    "announced": true,
@@ -536,12 +554,11 @@
   "n": 2
  },
  "publish_queue": [
-  "47",
   "43",
   "44",
   "48"
  ],
- "last_slot": 1797854400,
+ "last_slot": 1797908400,
  "media_groups": {
   "14382915462701925": {
    "jid": "45",
