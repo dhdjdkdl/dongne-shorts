@@ -54,21 +54,38 @@ def normalize_challenge_caption(caption):
     return caption
 
 
+CITY_CAPTION = """{title}
+
+Tap to pause when the plane fits the red outline. ✈
+Too easy, or impossible?
+
+Which city should be next?
+
+{hashtags}"""
+
+
+def city_caption(background, level):
+    """2026-12-23 사용자가 정한 실제 도시 캡션: 국기 도시, 나라 — Level n."""
+    city = background.get('caption_place', background['label']).split(',')[0].strip()
+    if city == 'New York City':
+        city = 'New York'
+    country = background['label'].split(',')[-1].strip()
+    place = city if city == country else f'{city}, {country}'
+    city_tag = '#' + ''.join(ch for ch in city if ch.isalnum())
+    return CITY_CAPTION.format(
+        title=f"{background['caption_flag']} {place} — Level {level}",
+        hashtags=f'{city_tag} #StopThatPlane #PauseChallenge #TimingChallenge #Aviation')
+
+
 def job_caption(job):
     caption = job['caption'].rstrip()
     if job['model'].get('procedural') != 'airplane':
         return caption
 
     background = background_catalog().get(job['background'].get('png'), {})
-    flag = background.get('caption_flag')
-    if not flag:
-        return normalize_challenge_caption(caption)
-
-    place = background.get('caption_place', background['label'])
-    title = f'{flag} {place}'
-    first_line, _, remainder = caption.partition('\n')
-    body = remainder.lstrip('\r\n') if first_line.rstrip() == title else caption
-    return '\n\n'.join(part for part in (title, normalize_challenge_caption(body)) if part)
+    if background.get('caption_flag') and str(job.get('id', '')).isdigit():
+        return city_caption(background, int(job['id']))
+    return normalize_challenge_caption(caption)
 
 
 def needs_ai_label(job):

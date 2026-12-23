@@ -11,7 +11,7 @@
 
 - 작업 파일: `kkuk/jobs/<번호>_<내용>.json` — 3D 모델, 배경, 움직임, 화면 문구, 캡션
 - 실행: Actions 탭 → `kkuk (꾹멈춰 3D 영상)` → Run workflow → 작업 파일 이름 입력 → 끝나면 실행 결과의 Artifacts 에서 mp4·캡션 받기
-- 상단에는 `STOP THAT PLANE!`과 `Tap when it fits the red outline`을 고정한다. 실제 도시에서는 안내문 아래 중앙에 국기 그림과 영어 국가명을 표시한다. 개별 작업은 `text.top`과 `text.sub`에서 문구를 바꿀 수 있다. 판정은 정답 한 프레임에만 `PERFECT!`를 표시한다. 자동으로 만드는 작업의 캡션과 해시태그도 영어로 쓴다.
+- 상단에는 `STOP THAT PLANE!`과 `Tap when it fits the red outline`을 고정한다. 실제 도시에서는 안내문 아래 중앙에 국기 그림과 영어 국가명을 표시한다. 개별 작업은 `text.top`과 `text.sub`에서 문구를 바꿀 수 있다. 판정은 정답 한 프레임에만 `PERFECT!`를 표시한다. 자동으로 만드는 작업의 캡션과 해시태그도 영어로 쓴다. 실제 도시 배경의 게시 캡션은 작업 JSON의 `caption` 대신 `reel_job.city_caption` 형식(국기 도시, 나라 — Level 회차 번호, 도시 해시태그)을 쓴다.
 - AI 생성 배경을 쓴 작업은 인스타에 게시할 때 `AI 정보` 라벨을 요청한다. 다른 AI 생성 요소를 사용한 개별 작업은 작업 JSON에 `"is_ai_generated": true`를 지정할 수 있다.
 - 순서: `fetch_assets.py`(모델·배경 받기) → `scene.py`(블렌더로 배경 한 장과 물체 프레임 계산) → `compose.py`(윤곽선·문구·판정·효과음 → MP4와 캡션)
 - 출력은 1080×1920, 30fps. 배경은 원래 해상도로 한 번 계산하고, 화면에 보이는 물체 영역만 기본 67% 해상도와 최대 10샘플로 계산한다. 무료 CPU 러너 기준 한 편 15분 이내가 목표이며 실제 시간은 모델과 화면 점유율에 따라 달라진다.
