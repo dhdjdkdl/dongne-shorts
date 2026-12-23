@@ -81,6 +81,12 @@
    "bg": "honolulu.png",
    "link": "https://www.instagram.com/reel/DhO-GaJhNXi/",
    "at": "2026-12-22 02:23"
+  },
+  {
+   "id": "013",
+   "bg": "las-vegas.png",
+   "link": "https://www.instagram.com/reel/DhRjNHfOW3U/",
+   "at": "2026-12-23 02:26"
   }
  ],
  "used_aircraft": [
@@ -97,15 +103,5 @@
   "turboprop"
  ],
  "bg_queue": [],
- "last_path": "1:curve",
- "review": {
-  "status": "publishing",
-  "id": "013",
-  "job": "013_비행기_las-vegas.json",
-  "video": "꾹멈춰_013_비행기_las-vegas.mp4",
-  "run_id": 50953262272,
-  "publish_at": "2026-12-23T11:00:00+09:00",
-  "job_sha256": "73786d0e37bf0d1a932e07af383b30495b4862925036138202b5a21c11d19d76",
-  "video_sha256": "069d225e2f4dce802354f44b8f3c56684dff764b45285d0626c8dad393b8a1c1"
- }
+ "last_path": "1:curve"
 }
