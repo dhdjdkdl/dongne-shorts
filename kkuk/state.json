@@ -105,5 +105,15 @@
   "delta"
  ],
  "bg_queue": [],
- "last_path": "1:straight"
+ "last_path": "1:straight",
+ "review": {
+  "status": "ready",
+  "id": "014",
+  "job": "014_비행기_new-york.json",
+  "video": "꾹멈춰_014_비행기_new-york.mp4",
+  "run_id": 51227783463,
+  "publish_at": "2026-12-24T11:00:00+09:00",
+  "job_sha256": "6f6fe3579067c848b804ab639193caeaceee426fffcca25220515428e024858d",
+  "video_sha256": "28e41a275e5ee92f88c1850168d8878b5a811f7f6a37ec5439edc4ec16d5100a"
+ }
 }
