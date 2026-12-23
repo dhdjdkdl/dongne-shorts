@@ -1,0 +1,15 @@
+[53 코스트코는 왜 나갈 때 영수증을 볼까? · 코스트코의 비밀 4] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 53 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 출구 영수증 확인) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Eye-level view at the exit of a warehouse-style store in Korea, bare concrete floor, wide open doorway with daylight. One (1) staff member in a plain dark vest stands still, holding one (1) paper receipt in one hand and a marker pen in the other. In front of the staff, one (1) metal shopping cart with a few boxed groceries, and one (1) shopper standing behind the cart, facing the staff. Faces small and softly out of focus. The receipt is a narrow white paper strip about 1.5 times the length of a hand, with faint blurred lines only. Ordinary everyday size, not exaggerated. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one staff member holding one receipt next to one shopping cart at the store exit.
+✅ 확인: 출구에서 직원이 영수증 한 장을 들고 카트 옆에 서 있고, 손님 1명이 있으며 읽히는 글자가 없나요?
+↻ 틀리면: 창고형 매장 출구에서 직원 1명이 좁고 흰 영수증 한 장과 펜을 들고, 카트 1대와 손님 1명만, 글자·로고 없이 다시 그려줘
+
+──────────────── 2번 (카트와 영수증 클로즈업) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Close view from above and slightly behind the cart handle: one (1) metal shopping cart holding exactly four (4) grocery items: one box, one bag of rice, one pack of toilet rolls and one large-lidded plastic food container. A shopper's hand holds one (1) narrow white paper receipt over the cart, about 1.5 times the length of the hand, with faint blurred lines only. Ordinary everyday size, not exaggerated. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: exactly four grocery items in the cart and one receipt in a hand above them.
+✅ 확인: 카트 안에 물건 4개, 그 위에 손이 영수증 한 장을 들고 있나요? 글자가 읽히지 않나요?
+↻ 틀리면: 카트 안에 상자 1개·쌀 봉지 1개·휴지 묶음 1개·반찬통 1개만, 손에 좁은 영수증 한 장, 글자 없이 다시 그려줘
