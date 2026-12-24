@@ -113,5 +113,15 @@
   "turboprop"
  ],
  "bg_queue": [],
- "last_path": "-1:curve"
+ "last_path": "-1:curve",
+ "review": {
+  "status": "ready",
+  "id": "015",
+  "job": "015_비행기_las-vegas.json",
+  "video": "꾹멈춰_015_비행기_las-vegas.mp4",
+  "run_id": 51491286792,
+  "publish_at": "2026-12-25T11:00:00+09:00",
+  "job_sha256": "7b74e6e27aa524adc0bd1de9b37ec258eb0822bb1af977276e5f823cd3089772",
+  "video_sha256": "6843746c482c679522818d1df73a459585f391e712dd3214da769082e5f88bdb"
+ }
 }
