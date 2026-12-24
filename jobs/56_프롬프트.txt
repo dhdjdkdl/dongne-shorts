@@ -1,0 +1,15 @@
+[56 뷔페는 왜 많이 먹는 손님을 안 말릴까?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 56 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 음식 담는 접시) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Close view from above and slightly to the side at a buffet counter in Korea. A diner's two hands hold one (1) round white plate filled with a few different foods: fried shrimp, sushi pieces, noodles and fruit, piled only slightly. Behind, a row of stainless steel buffet trays with food, out of focus. Ordinary everyday size, not exaggerated. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one filled white plate in two hands at a buffet counter.
+✅ 확인: 뷔페 음식대 앞에서 두 손이 음식 담긴 흰 접시 1개를 들고 있나요? 글자가 없나요?
+↻ 틀리면: 뷔페 음식대 앞, 새우튀김·초밥·면·과일이 담긴 흰 접시 1개를 두 손으로 든 모습만, 글자 없이 다시 그려줘
+
+──────────────── 2번 (입구에서 기다리는 손님) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Eye-level view at the entrance of a busy buffet restaurant in Korea. Exactly two (2) customers in winter coats stand waiting beside a small host stand, facing into the dining room. Inside, out of focus, exactly three (3) tables, all occupied by diners facing their tables and food. One blank round wall clock without numbers above the host stand. Faces small and softly out of focus. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: two waiting customers at the entrance and all tables inside occupied.
+✅ 확인: 입구에 기다리는 손님 2명이 있고, 안쪽 테이블이 모두 차 있으며 글자가 없나요?
+↻ 틀리면: 뷔페 입구에 기다리는 손님 딱 2명, 안쪽 테이블 3개는 모두 손님이 앉아 있게, 글자 없이 다시 그려줘

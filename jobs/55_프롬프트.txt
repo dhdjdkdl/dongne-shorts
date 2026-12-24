@@ -1,0 +1,15 @@
+[55 붕어빵 천 원 깎아 줘도 남는 돈이 똑같다?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 55 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 붕어빵 3개) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Eye-level close view at a Korean street bungeoppang (fish-shaped bread) stall on a winter evening. A vendor's gloved hand holds one (1) small plain brown paper bag, open at the top, containing exactly three (3) golden fish-shaped breads with scales and tails clearly visible, each about the size of a palm. Behind the hand, out of focus, the black cast-iron fish mold and warm stall light. Ordinary everyday size, not exaggerated. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: exactly three fish-shaped breads in one plain paper bag held at the stall.
+✅ 확인: 종이봉투에 물고기 모양 붕어빵이 딱 3개 있고, 뒤에 붕어빵 틀이 보이며 글자가 없나요?
+↻ 틀리면: 무늬 없는 종이봉투에 비늘·꼬리가 보이는 붕어빵 딱 3개, 뒤에 검은 붕어빵 틀, 글자 없이 다시 그려줘
+
+──────────────── 2번 (손님 한 명을 받는 순간) ────────────────
+Photorealistic vertical photo, 4:5 ratio. View from just beside the counter of a Korean street bungeoppang stall. One (1) vendor in a warm jacket and apron stands behind the stall holding an empty plain paper bag and tongs, and one (1) customer in a winter coat stands in front holding one (1) Korean 1,000 won style blue banknote with no readable numbers. Two (2) finished fish-shaped breads rest on the wire rack. Faces small and softly out of focus. Normal proportions. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one vendor with a paper bag and tongs, one customer holding one blue banknote.
+✅ 확인: 주인이 봉투와 집게를 들고, 손님 1명이 파란 지폐 한 장을 들고 있나요? 글자·숫자가 읽히지 않나요?
+↻ 틀리면: 붕어빵 노점에 주인 1명(봉투·집게)과 손님 1명(파란 지폐 1장)만, 망 위에 붕어빵 2개, 글자 없이 다시 그려줘
