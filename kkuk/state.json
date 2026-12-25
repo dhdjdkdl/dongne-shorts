@@ -121,5 +121,15 @@
   "cargo"
  ],
  "bg_queue": [],
- "last_path": "1:straight"
+ "last_path": "1:straight",
+ "review": {
+  "status": "ready",
+  "id": "016",
+  "job": "016_비행기_miami.json",
+  "video": "꾹멈춰_016_비행기_miami.mp4",
+  "run_id": 51709484465,
+  "publish_at": "2026-12-26T11:00:00+09:00",
+  "job_sha256": "1f20c379cbb57968416ac0cf3af1546d7bb3c32fec05469c6a6d8f028d60fe95",
+  "video_sha256": "4b0b24a78ac89636e4bc558fa1c29be1e4914acdb2ba07183ec894cd8797024b"
+ }
 }
