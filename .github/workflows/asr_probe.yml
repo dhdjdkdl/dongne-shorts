@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q faster-whisper
+      - run: pip install -q faster-whisper pillow
       - run: |
           git show 1b7f349~1:work/52/full_raw.wav > /tmp/bad52.wav
           python -u - <<'PY'
