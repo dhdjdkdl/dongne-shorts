@@ -1,0 +1,15 @@
+[57 싼 옷에 왜 전자태그까지 붙일까?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 57 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 옷에 달린 가격표) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Close view inside a bright modern clothing store. One (1) hand holds up the sleeve area of one (1) plain white T-shirt on a hanger, showing one (1) completely blank white paper hang tag attached by a thin string. Behind it, out of focus, a clothing rack with plain solid-color T-shirts. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one hand, one plain white T-shirt, one blank white hang tag.
+✅ 확인: 흰 티셔츠에 아무 글자 없는 흰 가격표 1개가 달려 있고 손이 1개 보이나요?
+↻ 틀리면: 무늬 없는 흰 티셔츠 1벌에 글자 없는 흰 가격표 딱 1개, 손 1개, 뒤에는 흐린 옷걸이로 다시 그려줘
+
+──────────────── 2번 (바구니째 계산대) ────────────────
+Photorealistic vertical photo, 4:5 ratio. View of a self-checkout counter in a clothing store. The counter has one (1) open square bin sunk into the top, and one (1) customer's two hands are placing a small stack of three (3) folded plain solid-color garments into the bin. A blank dark screen stands beside the bin. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: three folded garments going into one open bin at a checkout counter.
+✅ 확인: 계산대의 오목한 칸에 접은 옷 3벌을 두 손으로 넣고 있고, 화면에 글자가 없나요?
+↻ 틀리면: 계산대에 파인 네모 칸 1개, 두 손으로 접은 옷 3벌을 넣는 모습, 화면은 글자 없이 검게 다시 그려줘

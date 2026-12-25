@@ -1,0 +1,15 @@
+[58 똑같은 옷을 몇 년씩 파는 이유는?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 58 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 색색의 기본 티) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Eye-level view of one (1) wooden display table and wall shelves in a bright clothing store, filled with neatly folded plain crew-neck T-shirts stacked by solid color (white, gray, navy, beige). No prints or patterns on any shirt. No people. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: neat stacks of plain solid-color T-shirts sorted by color.
+✅ 확인: 무늬 없는 기본 티가 색깔별로 반듯하게 쌓여 있고 글자가 없나요?
+↻ 틀리면: 프린트 없는 단색 티셔츠만 색깔별로 접어 쌓은 매대를 글자 없이 다시 그려줘
+
+──────────────── 2번 (창고에 넣어 두는 기본 티) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Small clothing store back room. One (1) worker in a plain apron places one (1) stack of folded plain navy T-shirts into one (1) open cardboard box. Behind, shelves with a few closed plain cardboard boxes. Face softly out of focus. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one worker, one stack of plain folded shirts, one open cardboard box.
+✅ 확인: 직원 1명이 무늬 없는 접은 티 묶음을 열린 상자에 넣고 있고, 상자에 글자가 없나요?
+↻ 틀리면: 직원 1명, 단색 접은 티 한 묶음, 열린 상자 1개를 글자 없이 다시 그려줘
