@@ -19,9 +19,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q faster-whisper
-      - env:
-          FILES: ${{ inputs.files }}
-        run: |
-          mkdir -p /tmp/a; args=""
-          for f in $FILES; do n=/tmp/a/$(echo "$f" | tr ':/' '__'); git show "$f" > "$n"; args="$args $n"; done
-          python -u tools/asr_probe.py $args
+      - run: |
+          python -u tools/voice_check.py
+          old41=$(git log --all --format=%h -- work/41/full_raw.wav | tail -1)
+          git show 1b7f349~1:work/52/full_raw.wav > /tmp/bad52.wav
+          git show $old41:work/41/full_raw.wav > /tmp/bad41.wav
+          python -u tools/voice_check.py /tmp/bad52.wav=52 /tmp/bad41.wav=41
