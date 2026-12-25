@@ -28,7 +28,7 @@ jobs:
       - name: Install tools
         run: |
           which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
-          pip install -q pillow
+          pip install -q pillow faster-whisper
       - name: Render (음성 점검 포함)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
