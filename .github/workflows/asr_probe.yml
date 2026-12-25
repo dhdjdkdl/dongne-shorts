@@ -22,9 +22,8 @@ jobs:
       - run: |
           git show 1b7f349~1:work/52/full_raw.wav > /tmp/bad52.wav
           python -u - <<'PY'
-          import json, glob, render, bot
+          import json, glob, render
           for jid, path in [('52', '/tmp/bad52.wav'), ('52', 'work/52/full_raw.wav'), ('53', 'work/53/full_raw.wav')]:
               job = json.load(open(glob.glob(f'jobs/{jid}_*.json')[0]))
               print('RESULT', path, render.read_extra(path, '\n\n'.join(s['say'] for s in job['segments'])), render.VOICE_CHECK)
-          print('RESULT', bot.check_note(json.dumps({'check': {'voice': True}})))
           PY
