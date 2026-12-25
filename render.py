@@ -76,13 +76,20 @@ def tts(text, out, key, voice, model=None, style=None, form='notes'):
             log('TTS 연결 오류:', e); time.sleep(10)
     return False
 
+VOICE_CHECK = {}   # 이번 렌더에서 받아쓰기 점검을 했는지 (ran: True/False)
+
 def read_extra(path, text):
-    """음성이 글자 수에 비해 너무 길면(지시문까지 읽은 경우) 그 이유 문자열, 아니면 None.
+    """영상 전체 음성에 대본에 없는 말이 있으면 그 이유 문자열, 아니면 None.
+    1) 글자 수에 비해 너무 길면 지시문까지 읽은 것  2) 받아써서 대본과 비교 (tools/voice_check.py, 2026-12-25 52번 사고)
     한글·숫자만 세면 정상 영상(06~40)은 쉼 포함 4.96~5.77자/초, 지시문을 읽은 41·42는 4.34~4.42자/초였다."""
     n = len(re.findall(r'[가-힣0-9]', text)); sec = wav_len(path)
     if n < 150 or sec <= 0: return None
     cps = n / sec
-    return f'{cps:.1f}자/초 (기준 {CFG.get("tts_min_cps", 4.7)})' if cps < CFG.get('tts_min_cps', 4.7) else None
+    if cps < CFG.get('tts_min_cps', 4.7): return f'{cps:.1f}자/초 (기준 {CFG.get("tts_min_cps", 4.7)})'
+    from tools.voice_check import extra_speech
+    bad, ran = extra_speech(path, text)
+    VOICE_CHECK['ran'] = ran
+    return bad
 
 
 def tts_any(text, out, key, voice, style=None, check=False):
@@ -107,7 +114,7 @@ def tts_any(text, out, key, voice, style=None, check=False):
                         log(f'TTS 성공: {model} / {v} / {form}')
                         open(out + '.voice', 'w').write(f'{model} {v}')
                         return True
-                    log(f'TTS 음성이 너무 길어요 ({bad}, {model}/{v}/{form}) → 지시문을 읽은 것 같아 다시 만듦')
+                    log(f'TTS 음성 점검에 걸림 ({bad}, {model}/{v}/{form}) → 다시 만듦')
             except QuotaDay:
                 log(f'{model} 오늘 무료 한도 소진 → 다음 모델'); spent.add(model)
     for f in (out, out + '.voice'):   # 점검에 걸린 음성이 캐시로 남지 않게
@@ -312,7 +319,7 @@ def main():
         full = os.path.join(work, 'full_raw.wav')
         full_sig = os.path.join(work, 'full_sig.txt')
         bad_cache = os.path.exists(full) and os.path.exists(full_sig) and open(full_sig).read() == sig and read_extra(full, '\n\n'.join(texts))
-        if bad_cache: log(f'저장된 목소리가 너무 길어요 ({bad_cache}) → 지시문을 읽은 것 같아 새로 만듦')
+        if bad_cache: log(f'저장된 목소리가 점검에 걸림 ({bad_cache}) → 새로 만듦')
         cv = os.path.exists(full) and cached_voice(full)
         if cv and cv != voice:   # 예비 목소리(Kore 등)로 만든 음성은 쓰지 않는다
             log(f'저장된 목소리가 {cv} 라서 {voice} 로 새로 만듦'); bad_cache = bad_cache or f'목소리 {cv}'
@@ -384,7 +391,7 @@ def main():
         subprocess.run([FFMPEG, '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', vlist, '-i', voice_wav,
                         '-vf', 'fps=30'] + aud, check=True)
     # [점검 2] 완성 영상 소리 점검 → 고칠 수 있는 건 voice.wav 에서 지우고 소리만 다시 입힘 → 다시 점검
-    check = {'fixed': [], 'problems': []}
+    check = {'fixed': [], 'problems': [], 'voice': VOICE_CHECK.get('ran')}
     if not dummy:
         probs = check_video_audio(out, total, tail)
         spans = [s for _, s in probs if s]

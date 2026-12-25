@@ -583,6 +583,8 @@ def check_note(stdout):
         return '⚠️ 소리 점검: ' + '; '.join(c['problems']) + ' — 끝부분 한 번 들어보고 이상하면 Claude에게 알려주세요'
     if c.get('fixed'):
         return '🔎 소리 점검: 잡음을 찾아 자동으로 지웠어요 (' + '; '.join(c['fixed']) + ')'
+    if c.get('voice') is True: return '🔎 소리 점검 통과 (끝 잡음 없음, 대본에 없는 말 없음)'
+    if c.get('voice') is False: return '⚠️ 끝 잡음은 없지만 받아쓰기 점검은 못 했어요. 앞부분을 들어 봐 주세요'
     return '🔎 소리 점검 통과 (끝 잡음 없음)'
 
 

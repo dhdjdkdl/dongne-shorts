@@ -20,8 +20,11 @@ jobs:
           python-version: "3.12"
       - run: pip install -q faster-whisper
       - run: |
-          python -u tools/voice_check.py
-          old41=$(git log --all --format=%h -- work/41/full_raw.wav | tail -1)
           git show 1b7f349~1:work/52/full_raw.wav > /tmp/bad52.wav
-          git show $old41:work/41/full_raw.wav > /tmp/bad41.wav
-          python -u tools/voice_check.py /tmp/bad52.wav=52 /tmp/bad41.wav=41
+          python -u - <<'PY'
+          import json, glob, render, bot
+          for jid, path in [('52', '/tmp/bad52.wav'), ('52', 'work/52/full_raw.wav'), ('53', 'work/53/full_raw.wav')]:
+              job = json.load(open(glob.glob(f'jobs/{jid}_*.json')[0]))
+              print('RESULT', path, render.read_extra(path, '\n\n'.join(s['say'] for s in job['segments'])), render.VOICE_CHECK)
+          print('RESULT', bot.check_note(json.dumps({'check': {'voice': True}})))
+          PY

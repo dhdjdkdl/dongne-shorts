@@ -4,7 +4,7 @@
 render.py 가 TTS 음성마다 extra_speech() 를 부른다.
 직접 실행: python tools/voice_check.py [음성.wav=번호 ...]  (없으면 work/ 의 저장된 음성 전부)
 """
-import difflib, glob, json, os, re, sys, wave
+import difflib, glob, json, os, re, subprocess, sys, wave
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIMIT = 10        # 대본보다 이 글자 수 이상 더 말한 구간이 있으면 문제
@@ -14,6 +14,11 @@ _model = None
 
 def _transcribe(path):
     global _model
+    try:
+        import faster_whisper
+    except ImportError:   # 예전 설정으로 시작한 실행에는 아직 안 깔려 있을 수 있음
+        if not os.environ.get('GITHUB_ACTIONS'): raise
+        subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'faster-whisper'], check=True, stdout=sys.stderr, timeout=600)
     import numpy as np
     from faster_whisper import WhisperModel
     with wave.open(path) as w:
