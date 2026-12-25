@@ -613,7 +613,16 @@
    "status": "done",
    "since": 1797969630.2765553,
    "done_at": "2026-12-23 16:05",
-   "check": "🔎 소리 점검 통과 (끝 잡음 없음)"
+   "check": "🔎 소리 점검 통과 (끝 잡음 없음)",
+   "youtube": "C8Op3EWy0Zs",
+   "yt_comment": "Ugz_2DsUmGIWaHbVp3J4AaABAg",
+   "yt_playlist": "맥도날드의 비밀",
+   "instagram": "https://www.instagram.com/reel/DhXuoECMzGP/",
+   "ig_id": "18111361625570849",
+   "threads": "https://www.threads.com/@town.econ/post/DhXuu2iBZyH",
+   "th_id": "18087140669711205",
+   "ig_comment": "17919020865570821",
+   "th_comment": "18098757539186162"
   },
   "53": {
    "announced": true,
@@ -650,11 +659,10 @@
   "n": 2
  },
  "publish_queue": [
-  "52",
   "53",
   "54"
  ],
- "last_slot": 1798167600,
+ "last_slot": 1798200000,
  "media_groups": {
   "14385089753280181": {
    "jid": "53",
