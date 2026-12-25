@@ -54,7 +54,9 @@ def extra_speech(path, script):
 if __name__ == '__main__':
     items = [x.split('=') for x in sys.argv[1:]] or [(p, p.split(os.sep)[-2]) for p in sorted(glob.glob(os.path.join(ROOT, 'work', '*', 'full_raw.wav')))]
     for path, jid in items:
-        job = json.load(open(glob.glob(os.path.join(ROOT, 'jobs', jid + '_*.json'))[0], encoding='utf-8'))
+        found = glob.glob(os.path.join(ROOT, 'jobs', jid + '_*.json'))
+        if not found: print(f'{jid} 대본 없음 [{path}]'); continue
+        job = json.load(open(found[0], encoding='utf-8'))
         script = ' '.join(s['say'] for s in job['segments'])
         heard = _transcribe(path)
         n, text = worst_extra(script, heard)
