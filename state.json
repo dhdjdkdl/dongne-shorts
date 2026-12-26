@@ -634,7 +634,16 @@
    "status": "done",
    "since": 1798055816.904007,
    "done_at": "2026-12-24 18:18",
-   "check": "🔎 소리 점검 통과 (끝 잡음 없음)"
+   "check": "🔎 소리 점검 통과 (끝 잡음 없음)",
+   "youtube": "SUCNbi8y11U",
+   "yt_comment": "Ugx80sRk50cpZF9c5814AaABAg",
+   "yt_playlist": "코스트코의 비밀",
+   "instagram": "https://www.instagram.com/reel/DhZVnvdiurc/",
+   "ig_id": "17876849079646094",
+   "threads": "https://www.threads.com/@town.econ/post/DhZVsiPPO7z",
+   "th_id": "18122351066106385",
+   "ig_comment": "18090384365330566",
+   "th_comment": "18116658539084934"
   },
   "54": {
    "announced": true,
@@ -678,13 +687,12 @@
   "n": 2
  },
  "publish_queue": [
-  "53",
   "54",
   "52",
   "55",
   "56"
  ],
- "last_slot": 1798200000,
+ "last_slot": 1798254000,
  "media_groups": {
   "14385089753280181": {
    "jid": "53",
