@@ -627,7 +627,16 @@
      "th_comment": "18098757539186162",
      "at": "2026-12-25 21:49"
     }
-   ]
+   ],
+   "youtube": "C67Xa4FtYVc",
+   "yt_comment": "UgwPUqfqXiiPRoIaKk54AaABAg",
+   "yt_playlist": "맥도날드의 비밀",
+   "instagram": "https://www.instagram.com/reel/DhZaKHxhqcq/",
+   "ig_id": "17959352856343802",
+   "threads": "https://www.threads.com/@town.econ/post/DhZaRYrhYci",
+   "th_id": "17964103371270829",
+   "ig_comment": "18325785835304749",
+   "th_comment": "18481602895189915"
   },
   "53": {
    "announced": true,
@@ -688,7 +697,6 @@
  },
  "publish_queue": [
   "54",
-  "52",
   "55",
   "56"
  ],
