@@ -659,7 +659,16 @@
    "status": "done",
    "since": 1798055816.904027,
    "done_at": "2026-12-24 18:19",
-   "check": "🔎 소리 점검 통과 (끝 잡음 없음)"
+   "check": "🔎 소리 점검 통과 (끝 잡음 없음)",
+   "youtube": "Vfz4dPwt6io",
+   "yt_comment": "UgxL7teprKXP6oPfbXx4AaABAg",
+   "yt_playlist": "이 회사는 뭘로 돈을 버나",
+   "instagram": "https://www.instagram.com/reel/DhaTaU8I9C4/",
+   "ig_id": "18137325706768054",
+   "threads": "https://www.threads.com/@town.econ/post/DhaThEKsAOm",
+   "th_id": "18092633468309181",
+   "ig_comment": "17972550222229551",
+   "th_comment": "18177903769458268"
   },
   "55": {
    "announced": true,
@@ -696,11 +705,10 @@
   "n": 2
  },
  "publish_queue": [
-  "54",
   "55",
   "56"
  ],
- "last_slot": 1798254000,
+ "last_slot": 1798286400,
  "media_groups": {
   "14385089753280181": {
    "jid": "53",
