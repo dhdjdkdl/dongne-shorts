@@ -936,21 +936,26 @@ EXTRA_REQ = 'jobs/extra_publish.txt'
 
 def extra_publish(state, jobs):
     """일회성 추가 업로드 (2026-12-21 사용자 요청). jobs/extra_publish.txt 에 한 줄씩 'now' 또는 'YYYY-MM-DD HH:MM'(한국시간).
-    시각이 지난 줄마다 대기열 맨 앞 한 편을 올리고 그 줄을 지운다. 정해진 시각(SLOTS) 규칙은 그대로."""
+    시각이 지난 줄마다 대기열 맨 앞 한 편을 올리고 그 줄을 지운다. 정해진 시각(SLOTS) 규칙은 그대로.
+    'now 52' 처럼 번호를 붙이면 대기열 순서와 상관없이 그 편을 바로 올린다."""
     if not os.path.exists(EXTRA_REQ) or not state.get('owner'): return
     lines = [l.strip() for l in open(EXTRA_REQ, encoding='utf-8') if l.strip() and not l.startswith('#')]
     now = time.time(); left = []
     for l in lines:
+        is_now, _, pick = l.partition(' ')
+        is_now = is_now == 'now'
         try:
-            due = 0 if l == 'now' else calendar.timegm(time.strptime(l, '%Y-%m-%d %H:%M')) - KST
+            due = 0 if is_now else calendar.timegm(time.strptime(l, '%Y-%m-%d %H:%M')) - KST
         except Exception:
             print('bad extra line', l); continue
         if due > now: left.append(l); continue
         q = clean_queue(state, jobs)
         if not q: print('extra publish: queue empty'); continue
-        if now - due > SLOT_LATE and l != 'now':
+        if now - due > SLOT_LATE and not is_now:
             post(state, f'⚠️ 추가 업로드({l})가 4시간 넘게 늦어 건너뛰었어요.'); continue
-        jid = q[0]; info = jobs[jid]; js = state['jobs'][jid]
+        jid = pick.strip().zfill(2) if is_now and pick else q[0]
+        if jid not in q: print('extra publish: not in queue', jid); continue
+        info = jobs[jid]; js = state['jobs'][jid]
         out = ensure_video(jid, info)
         if not out:
             post(state, f'⏸ 추가 업로드({l}): {label(jid, info)} 원래 목소리로 음성을 못 만들어 대기열에 남겨요.'); continue
