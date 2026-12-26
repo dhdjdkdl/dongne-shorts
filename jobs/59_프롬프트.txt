@@ -1,0 +1,15 @@
+[59 공짜 바지 수선, 가게에도 이득이다?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 59 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 바지 밑단 표시) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Close view inside a bright clothing store fitting area. One (1) customer's legs wearing one (1) pair of plain dark trousers that are clearly too long, the fabric bunched over the shoes. One (1) staff member's two hands fold the hem of one leg upward and hold a small plain pin. No faces. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one pair of too-long plain trousers with one hem being folded up by two staff hands.
+✅ 확인: 긴 바지를 입은 다리와, 밑단을 접어 올리는 직원 손 2개가 보이고 글자가 없나요?
+↻ 틀리면: 너무 긴 단색 바지를 입은 다리 2개, 직원 손 2개가 한쪽 밑단을 접는 모습만 글자 없이 다시 그려줘
+
+──────────────── 2번 (수선대) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Small alteration corner of a clothing store. One (1) worker in a plain apron sits at one (1) sewing machine, stitching the hem of one (1) pair of plain dark trousers. Face softly out of focus. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one worker, one sewing machine, one pair of trousers being hemmed.
+✅ 확인: 재봉틀 1대에서 직원 1명이 바지 밑단을 박고 있나요?
+↻ 틀리면: 직원 1명, 재봉틀 1대, 단색 바지 1벌의 밑단을 박는 모습만 글자 없이 다시 그려줘

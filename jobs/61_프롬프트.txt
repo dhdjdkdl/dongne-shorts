@@ -1,0 +1,15 @@
+[61 내가 선 줄만 왜 늘 느릴까?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 61 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 마트 계산 줄) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Wide view inside a Korean supermarket checkout area. Three (3) checkout counters side by side, each with its own short line of exactly three (3) shoppers with carts or baskets. In the middle line the front shopper is unloading a very full cart. One (1) shopper in the foreground of the middle line, seen from behind, looks toward the next line. Faces small and soft. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: three separate checkout lines, one of them with a very full cart at the front.
+✅ 확인: 계산대 3곳에 줄이 따로 서 있고, 가운데 줄 맨 앞 카트가 가득한가요? 간판 글자가 없나요?
+↻ 틀리면: 계산대 3곳, 줄마다 손님 3명, 가운데 줄 맨 앞은 가득 찬 카트, 글자 없이 다시 그려줘
+
+──────────────── 2번 (긴 한 줄) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Inside a Korean supermarket, one (1) single long queue of shoppers with carts, about six (6) people, stretching back along an aisle toward a row of checkout counters. Faces small and soft. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: a single long queue of shoppers with carts leading to several counters.
+✅ 확인: 카트를 끈 손님들이 긴 한 줄로 서 있고 앞에 계산대가 여러 개 보이나요?
+↻ 틀리면: 계산대 여러 곳 앞에 카트 손님 약 6명이 딱 한 줄로 선 모습을 글자 없이 다시 그려줘
