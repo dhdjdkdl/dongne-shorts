@@ -129,5 +129,15 @@
   "regional"
  ],
  "bg_queue": [],
- "last_path": "0:curve"
+ "last_path": "0:curve",
+ "review": {
+  "status": "ready",
+  "id": "017",
+  "job": "017_비행기_chicago.json",
+  "video": "꾹멈춰_017_비행기_chicago.mp4",
+  "run_id": 51883903332,
+  "publish_at": "2026-12-27T11:00:00+09:00",
+  "job_sha256": "087bd6088a2463c0af069301e01135890371fb64f9f986b2c601b6deba2818b8",
+  "video_sha256": "24ac48cc797f8d49bd1e94c0feb3e8fd7720833493a0af62e2f9459657ebc24d"
+ }
 }
