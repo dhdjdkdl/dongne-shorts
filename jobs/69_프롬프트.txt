@@ -1,0 +1,15 @@
+[69 1년째 빈 1층, 왜 월세를 안 내릴까?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 69 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 비어 있는 1층) ────────────────
+Photorealistic vertical photo, 4:5 ratio. A Korean neighborhood street with one (1) empty ground-floor shop with dusty glass and nothing inside, next to open shops. One (1) passerby looks at it. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one empty shop, one passerby, blank signs.
+✅ 확인: 빈 가게 1곳을 지나가는 사람이 보나요? 간판·전단에 글자가 없나요?
+↻ 틀리면: 동네 거리의 텅 빈 1층 가게를 행인 1명이 바라보는 모습, 글자 없이 다시 그려줘
+
+──────────────── 2번 (빈 가게 안) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Inside an empty Korean shop space with bare floor and walls, sunlight through the front window, one (1) middle-aged landlord standing with folded arms, looking thoughtful. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one person in an empty shop space.
+✅ 확인: 텅 빈 가게 안에 1명이 팔짱 끼고 서 있나요?
+↻ 틀리면: 빈 상가 안에서 중년의 건물주 1명이 팔짱 끼고 생각하는 모습, 글자 없이 다시 그려줘

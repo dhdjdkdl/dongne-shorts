@@ -1,0 +1,15 @@
+[70 5% 적금인데 이자는 왜 절반뿐일까?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 70 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 통장을 보는 사람) ────────────────
+Photorealistic vertical photo, 4:5 ratio. At a Korean neighborhood bank counter, one (1) young customer looks with a slightly disappointed face at one (1) bankbook in hand, a teller behind the counter. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one customer, one teller, one bankbook.
+✅ 확인: 은행 창구에서 손님 1명이 통장을 보고 있나요? 글자가 없나요?
+↻ 틀리면: 은행 창구에서 통장을 보며 갸우뚱하는 손님 1명, 글자 없이 다시 그려줘
+
+──────────────── 2번 (동전과 지폐) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Close view of a desk: one (1) piggy bank and twelve (12) small equal stacks of coins in a row. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one piggy bank and a row of small coin stacks.
+✅ 확인: 동전 더미가 한 줄로 놓여 있고 저금통이 있나요?
+↻ 틀리면: 책상에 돼지저금통과 작은 동전 더미가 한 줄로 놓인 모습으로 다시 그려줘

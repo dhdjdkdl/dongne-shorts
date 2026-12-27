@@ -1,0 +1,15 @@
+[72 미용실은 왜 예약 한 칸을 비워 둘까?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 72 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 기다리는 손님) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Inside a small Korean hair salon: exactly two (2) customers wait on a bench looking at a wall clock while one (1) stylist works on another customer. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one stylist, one customer in the chair, two waiting.
+✅ 확인: 대기 손님 2명, 시술 중 1명, 미용사 1명인가요?
+↻ 틀리면: 작은 미용실에서 손님 2명이 벽시계를 보며 기다리고 미용사 1명이 일하는 모습, 글자 없이 다시 그려줘
+
+──────────────── 2번 (비어 있는 의자) ────────────────
+Photorealistic vertical photo, 4:5 ratio. The same kind of small Korean hair salon with two styling chairs, one empty and clean, the stylist calmly preparing tools. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one empty styling chair and one calm stylist.
+✅ 확인: 빈 의자 1개와 여유 있는 미용사가 보이나요?
+↻ 틀리면: 미용실의 빈 의자 옆에서 미용사 1명이 여유롭게 도구를 정리하는 모습, 글자 없이 다시 그려줘

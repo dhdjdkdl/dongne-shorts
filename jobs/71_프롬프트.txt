@@ -1,0 +1,15 @@
+[71 공짜로 줄 때보다 천 원 받을 때가 낫다?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 71 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 문 앞의 의자) ────────────────
+Photorealistic vertical photo, 4:5 ratio. One (1) clean used wooden chair placed outside a Korean apartment door, one (1) person waiting beside it checking a smartphone with a slightly tired face. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one chair, one waiting person.
+✅ 확인: 의자 1개와 기다리는 사람 1명인가요?
+↻ 틀리면: 아파트 현관 앞 의자 1개 옆에서 폰을 보며 기다리는 사람 1명, 글자 없이 다시 그려줘
+
+──────────────── 2번 (의자를 건네는 장면) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Two (2) neighbors in front of an apartment building, one handing one (1) wooden chair to the other, both smiling. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: two people, one chair.
+✅ 확인: 두 사람이 의자 1개를 주고받나요?
+↻ 틀리면: 아파트 앞에서 두 이웃이 의자 1개를 웃으며 주고받는 모습, 글자 없이 다시 그려줘
