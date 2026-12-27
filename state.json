@@ -1,5 +1,5 @@
 {
- "offset": 205937354,
+ "offset": 205937356,
  "jobs": {
   "06": {
    "announced": true,
@@ -760,12 +760,39 @@
   },
   "68": {
    "announced": true,
+   "status": "done",
+   "since": 1798382527.563808,
+   "done_at": "2026-12-27 15:03",
+   "check": "🔎 소리 점검 통과 (끝 잡음 없음, 대본에 없는 말 없음)"
+  },
+  "69": {
+   "announced": true,
    "status": "waiting",
-   "since": 1798382527.563808
+   "since": 1798383632.8337615
+  },
+  "70": {
+   "announced": true,
+   "status": "waiting",
+   "since": 1798383632.833782
+  },
+  "71": {
+   "announced": true,
+   "status": "waiting",
+   "since": 1798383632.8337998
+  },
+  "72": {
+   "announced": true,
+   "status": "waiting",
+   "since": 1798383632.8338172
+  },
+  "73": {
+   "announced": true,
+   "status": "waiting",
+   "since": 1798383632.8338346
   }
  },
  "owner": 5843377507,
- "last_msg": 1798383463.7286873,
+ "last_msg": 1798383638.1643074,
  "notice_at": 1798381367.5910108,
  "notify_hint": true,
  "notify": -1006054717788,
@@ -781,7 +808,8 @@
   "64",
   "65",
   "66",
-  "67"
+  "67",
+  "68"
  ],
  "last_slot": 1798372800,
  "media_groups": {
