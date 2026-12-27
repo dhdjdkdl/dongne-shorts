@@ -1,0 +1,15 @@
+[75 매달 250만 원 남는데 손해인 가게?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 75 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 마감 뒤 사장) ────────────────
+Photorealistic vertical photo, 4:5 ratio. After closing time, one (1) tired small-restaurant owner sits at a table inside the empty Korean restaurant with a calculator, a bankbook and blank receipts. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one owner, one calculator, blank receipts.
+✅ 확인: 빈 가게에서 사장 1명이 계산기를 보고 있나요? 글자가 없나요?
+↻ 틀리면: 마감한 식당에서 사장 1명이 계산기와 영수증을 놓고 앉은 모습, 글자 없이 다시 그려줘
+
+──────────────── 2번 (늦은 밤까지 일하는 사장) ────────────────
+Photorealistic vertical photo, 4:5 ratio. One (1) restaurant owner in an apron wiping tables alone late at night, chairs stacked, dim warm light. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one owner working alone at night.
+✅ 확인: 밤에 혼자 테이블을 닦는 사장 1명인가요?
+↻ 틀리면: 늦은 밤 식당에서 앞치마 입은 사장 1명이 혼자 테이블을 닦는 모습으로 다시 그려줘

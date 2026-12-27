@@ -1,0 +1,15 @@
+[74 하루 탄 새 차가 왜 확 싸질까?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 74 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 새 차를 내놓는 사람) ────────────────
+Photorealistic vertical photo, 4:5 ratio. One (1) Korean man stands next to one (1) very clean new-looking sedan in a parking lot, looking a bit disappointed at his smartphone. License plate blank. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one person, one clean car, blank plate.
+✅ 확인: 깨끗한 차 1대와 폰을 보는 사람 1명인가요? 번호판이 비어 있나요?
+↻ 틀리면: 주차장의 깨끗한 새 차 옆에서 폰을 보며 아쉬워하는 사람 1명, 번호판 글자 없이 다시 그려줘
+
+──────────────── 2번 (중고차를 살펴보는 손님) ────────────────
+Photorealistic vertical photo, 4:5 ratio. At a Korean used car lot, one (1) buyer bends to look closely under the open hood of one (1) car while one (1) seller stands beside. No signs with text. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one buyer, one seller, one car with open hood.
+✅ 확인: 보닛을 연 차 1대를 손님이 살펴보나요?
+↻ 틀리면: 중고차 매장에서 보닛을 연 차를 손님 1명이 살펴보고 판매자 1명이 옆에 선 모습, 글자 없이 다시 그려줘

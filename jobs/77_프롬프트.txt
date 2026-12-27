@@ -1,0 +1,15 @@
+[77 손님이 줄 서는데 가게가 망한다?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 77 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 주문이 몰린 도시락 가게) ────────────────
+Photorealistic vertical photo, 4:5 ratio. A small Korean lunchbox shop kitchen with many open lunchboxes lined up on the counter and two (2) busy workers packing them. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: two workers, many lunchboxes.
+✅ 확인: 도시락이 줄지어 있고 직원 2명이 바쁜가요?
+↻ 틀리면: 도시락 가게 주방에 도시락 여러 개가 줄지어 있고 직원 2명이 담는 모습, 글자 없이 다시 그려줘
+
+──────────────── 2번 (통장을 보는 사장) ────────────────
+Photorealistic vertical photo, 4:5 ratio. One (1) lunchbox shop owner at the counter after work, looking worried at one (1) smartphone, stacked empty delivery crates behind. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one worried owner with a phone.
+✅ 확인: 사장 1명이 걱정스럽게 폰을 보나요?
+↻ 틀리면: 도시락 가게 카운터에서 사장 1명이 걱정스럽게 폰을 보는 모습, 글자 없이 다시 그려줘

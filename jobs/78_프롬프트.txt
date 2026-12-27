@@ -1,0 +1,15 @@
+[78 시급을 더 줬는데 돈이 남을 수 있다?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 78 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 일을 배우는 새 직원) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Behind a small Korean cafe counter, one (1) experienced worker teaches one (1) new worker in aprons how to use a coffee machine. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one trainer and one new worker at a coffee machine.
+✅ 확인: 직원 2명이 커피 기계 앞에서 배우고 있나요?
+↻ 틀리면: 작은 카페 카운터에서 선배 직원 1명이 새 직원 1명에게 커피 기계를 가르치는 모습, 글자 없이 다시 그려줘
+
+──────────────── 2번 (익숙하게 일하는 직원) ────────────────
+Photorealistic vertical photo, 4:5 ratio. The same kind of small Korean cafe, one (1) confident worker serving a cup to one (1) smiling customer. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one worker and one customer.
+✅ 확인: 직원 1명이 손님 1명에게 컵을 건네나요?
+↻ 틀리면: 카페에서 익숙한 직원 1명이 손님 1명에게 컵을 건네는 모습, 글자 없이 다시 그려줘
