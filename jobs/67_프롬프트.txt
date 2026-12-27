@@ -1,0 +1,15 @@
+[67 밤 12시, 빈 택시는 다 어디 갔을까?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 67 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 밤거리에서 택시 기다리기) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Late night on a Korean city street in winter. Exactly three (3) people in coats wait at the curb looking down an empty road, one holding a smartphone. No taxis in view. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: three people waiting, an empty road at night.
+✅ 확인: 밤에 3명이 빈 도로를 보며 기다리나요?
+↻ 틀리면: 겨울밤 길가에서 코트 입은 3명이 빈 도로를 보며 택시를 기다리는 모습, 글자 없이 다시 그려줘
+
+──────────────── 2번 (줄지어 선 빈 택시) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Night street with exactly two (2) plain taxis with unlit blank roof signs waiting at the curb, one driver seen inside the front car. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: two plain taxis at the curb at night.
+✅ 확인: 글자 없는 택시 2대가 서 있나요?
+↻ 틀리면: 밤 길가에 글자 없는 택시 2대가 줄지어 서 있고 기사 1명이 보이는 모습으로 다시 그려줘

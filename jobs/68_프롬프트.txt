@@ -1,0 +1,15 @@
+[68 n분의 1 하면 왜 안주가 늘어날까?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 68 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 네 명의 식사 자리) ────────────────
+Photorealistic vertical photo, 4:5 ratio. A casual Korean pub table with exactly four (4) friends seated, one of them pointing at a menu held open with blank pages, several side dishes on the table. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: four friends, one blank menu.
+✅ 확인: 친구 4명이 앉아 있고 메뉴판에 글자가 없나요?
+↻ 틀리면: 술집 테이블에 친구 4명, 한 명이 글자 없는 메뉴판을 가리키는 모습으로 다시 그려줘
+
+──────────────── 2번 (푸짐해진 테이블) ────────────────
+Photorealistic vertical photo, 4:5 ratio. The same kind of pub table crowded with many dishes, four (4) people, one person looking at a long blank receipt with a slightly surprised face. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: four people, many dishes, one blank receipt.
+✅ 확인: 음식이 가득하고 한 사람이 빈 영수증을 보나요?
+↻ 틀리면: 4명 테이블에 음식이 가득하고 한 사람이 글자 없는 영수증을 보며 놀라는 모습으로 다시 그려줘

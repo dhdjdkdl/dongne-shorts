@@ -1,0 +1,15 @@
+[66 10% 세일하면 50% 더 팔아야 본전?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 66 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 세일하는 가게) ────────────────
+Photorealistic vertical photo, 4:5 ratio. A small Korean fried chicken bites takeout shop with one (1) owner filling paper boxes at the counter, a few blank red sale tags hanging with no text or numbers. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one shop owner, one display table, blank red tags.
+✅ 확인: 닭강정 가게 주인 1명과 빈 빨간 태그가 보이나요? 글자·숫자가 없나요?
+↻ 틀리면: 작은 닭강정 가게에서 주인이 상자를 담고, 글자 없는 빨간 태그가 달린 모습으로 다시 그려줘
+
+──────────────── 2번 (북적이는 가게) ────────────────
+Photorealistic vertical photo, 4:5 ratio. The same kind of small Korean fried chicken bites shop, busy, with exactly five (5) customers browsing and one (1) tired owner working at the counter. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: five customers, one owner at the counter.
+✅ 확인: 손님 5명과 바쁜 주인 1명인가요?
+↻ 틀리면: 작은 가게에 손님 5명이 붐비고 주인 1명이 바쁘게 일하는 모습, 글자 없이 다시 그려줘
