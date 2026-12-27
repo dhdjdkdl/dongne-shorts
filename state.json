@@ -1,5 +1,5 @@
 {
- "offset": 205937362,
+ "offset": 205937364,
  "jobs": {
   "06": {
    "announced": true,
@@ -788,17 +788,42 @@
   },
   "72": {
    "announced": true,
-   "status": "waiting",
+   "status": "failed",
    "since": 1798383632.8338172
   },
   "73": {
    "announced": true,
    "status": "waiting",
    "since": 1798383632.8338346
+  },
+  "74": {
+   "announced": true,
+   "status": "waiting",
+   "since": 1798384227.3640766
+  },
+  "75": {
+   "announced": true,
+   "status": "waiting",
+   "since": 1798384227.364098
+  },
+  "76": {
+   "announced": true,
+   "status": "waiting",
+   "since": 1798384227.364116
+  },
+  "77": {
+   "announced": true,
+   "status": "waiting",
+   "since": 1798384227.364134
+  },
+  "78": {
+   "announced": true,
+   "status": "waiting",
+   "since": 1798384227.3641517
   }
  },
  "owner": 5843377507,
- "last_msg": 1798384129.8804677,
+ "last_msg": 1798384279.919955,
  "notice_at": 1798383842.5977426,
  "notify_hint": true,
  "notify": -1006054717788,
