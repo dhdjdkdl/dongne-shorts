@@ -474,7 +474,7 @@ def on_command(state, jobs, text):
         say(state, HELP)
     elif cmd in ('/상태', '/status', '/목록', '/list'):
         lines = []
-        names = {'saved': '저장됨 (시작 전)', 'waiting': '사진 기다리는 중', 'ready': '만들 차례', 'done': '완성', 'failed': '실패'}
+        names = {'saved': '저장됨 (시작 전)', 'waiting': '사진 기다리는 중', 'ready': '만들 차례', 'held': '사진 저장됨 (영상 보류)', 'done': '완성', 'failed': '실패'}
         for jid, info in jobs.items():
             if 'need' not in info: lines.append(f'⚠️ {jid}: 대본 오류'); continue
             st = state['jobs'].get(jid, {}).get('status', 'new')
@@ -535,7 +535,30 @@ def announce(state, jobs):
     if fresh: send_prompts(state, jobs, fresh, new=True)   # 같이 올라온 대본들은 프롬프트를 한 메시지로
 
 
+HOLD_FILE = os.path.join('jobs', 'voice_hold.txt')
+
+
+def voice_hold():
+    """목소리·영상을 잠시 안 만드는 번호들 (jobs/voice_hold.txt, 한 줄에 하나). 사진은 그대로 받아 저장해 둔다."""
+    if not os.path.exists(HOLD_FILE): return set()
+    return {l.strip().zfill(2) for l in open(HOLD_FILE, encoding='utf-8') if l.strip().isdigit()}
+
+
+def apply_hold(state, jobs):
+    """보류 번호는 사진이 다 모이면 'held' 로 두고, 목록에서 빠지면 다시 만들 차례로."""
+    hold = voice_hold()
+    for jid, info in jobs.items():
+        js = state['jobs'].get(jid, {})
+        if jid in hold and 'need' in info and js.get('status') in ('ready', 'failed') and len(have(jid, info['need'])) == len(info['need']):
+            js['status'] = 'held'
+            say(state, f'📦 {label(jid, info)}: 사진만 저장해 뒀어요. 목소리와 영상은 나중에 만들게요.')
+            say_waiting(state, jobs)
+        elif jid not in hold and js.get('status') == 'held':
+            js['status'] = 'ready'
+
+
 def render_ready(state, jobs):
+    apply_hold(state, jobs)
     for jid, info in jobs.items():
         js = state['jobs'].get(jid, {})
         if js.get('status') != 'ready': continue
