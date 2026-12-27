@@ -729,6 +729,31 @@
    "since": 1798344263.0390787,
    "done_at": "2026-12-27 14:18",
    "check": "🔎 소리 점검 통과 (끝 잡음 없음, 대본에 없는 말 없음)"
+  },
+  "64": {
+   "announced": true,
+   "status": "waiting",
+   "since": 1798382527.563729
+  },
+  "65": {
+   "announced": true,
+   "status": "waiting",
+   "since": 1798382527.5637524
+  },
+  "66": {
+   "announced": true,
+   "status": "waiting",
+   "since": 1798382527.563772
+  },
+  "67": {
+   "announced": true,
+   "status": "waiting",
+   "since": 1798382527.56379
+  },
+  "68": {
+   "announced": true,
+   "status": "waiting",
+   "since": 1798382527.563808
   }
  },
  "owner": 5843377507,
