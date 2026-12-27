@@ -1,0 +1,15 @@
+[63 옷 창고를 줄였는데 오히려 손해일 수 있다?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 63 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 벽 선반의 옷) ────────────────
+Photorealistic vertical photo, 4:5 ratio. A Korean clothing store interior with tall wall shelves stacked with folded plain clothes up to near the ceiling, one (1) staff member standing on a step ladder reaching for a stack. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one staff member on a step ladder, tall shelves of folded clothes.
+✅ 확인: 직원 1명이 사다리에 올라 높은 선반의 옷을 꺼내나요? 글자·로고가 없나요?
+↻ 틀리면: 천장 가까이 옷이 쌓인 벽 선반에서 사다리에 올라 옷을 꺼내는 직원 1명, 글자 없이 다시 그려줘
+
+──────────────── 2번 (기다리는 손님) ────────────────
+Photorealistic vertical photo, 4:5 ratio. In a clothing store, one (1) customer waits and looks up while one (1) staff member climbs down a step ladder holding one folded shirt. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one waiting customer, one staff member on a ladder with one shirt.
+✅ 확인: 손님 1명이 기다리고 직원 1명이 옷 1벌을 들고 사다리를 내려오나요?
+↻ 틀리면: 손님 1명이 기다리는 앞에서 직원 1명이 접은 옷 1벌을 들고 사다리를 내려오는 모습으로 다시 그려줘
