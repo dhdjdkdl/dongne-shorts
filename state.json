@@ -1,5 +1,5 @@
 {
- "offset": 205937384,
+ "offset": 205937385,
  "jobs": {
   "06": {
    "announced": true,
@@ -845,12 +845,12 @@
   },
   "83": {
    "announced": true,
-   "status": "waiting",
+   "status": "held",
    "since": 1798385435.9238408
   }
  },
  "owner": 5843377507,
- "last_msg": 1798386315.2583458,
+ "last_msg": 1798386443.1319602,
  "notice_at": 1798383842.5977426,
  "notify_hint": true,
  "notify": -1006054717788,
