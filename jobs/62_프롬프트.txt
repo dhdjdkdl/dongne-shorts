@@ -1,0 +1,15 @@
+[62 맨 윗자리 광고를 샀는데 왜 주문은 그대로일까?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 62 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 광고를 보는 사장님) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Inside a small Korean fried chicken takeout shop. One (1) shop owner in an apron, middle-aged, stands behind the counter and looks with a puzzled face at one (1) smartphone held in one hand. The phone screen faces the owner, so it is not visible to the camera. A few empty takeout boxes on the counter. Warm indoor light, realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one owner in an apron looking at a phone, in a small chicken shop.
+✅ 확인: 치킨집에서 앞치마 입은 사장 한 명이 폰을 보고 있나요? 글자·로고가 없나요?
+↻ 틀리면: 작은 치킨집 카운터 뒤에서 앞치마 입은 사장 한 명이 폰을 갸우뚱하며 보는 모습, 글자 없이 다시 그려줘
+
+──────────────── 2번 (나란히 선 가게들) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Evening view of a Korean neighborhood street with three (3) small takeout food shops side by side, all with lights on and blank signboards. One (1) delivery motorcycle with a plain delivery box is parked in front of the middle shop. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text on any sign, no company names, no brand logos, no watermarks.
+Must show: three small food shops side by side and one delivery motorcycle.
+✅ 확인: 가게 3곳이 나란히 있고 배달 오토바이가 1대 있나요? 간판이 비어 있나요?
+↻ 틀리면: 저녁 골목에 작은 음식점 3곳이 나란히, 배달 오토바이 1대, 간판은 전부 글자 없이 다시 그려줘
