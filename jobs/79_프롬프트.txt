@@ -1,0 +1,15 @@
+[79 기름값은 왜 내릴 때만 느릴까?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 79 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 주유소 앞 운전자) ────────────────
+Photorealistic vertical photo, 4:5 ratio. A Korean gas station at daytime, one (1) driver inside one (1) car looking up at a price sign that is completely blank. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one car, one driver, a blank price sign.
+✅ 확인: 주유소에서 운전자 1명이 빈 가격판을 보나요? 숫자·글자가 없나요?
+↻ 틀리면: 주유소 앞 차 안에서 운전자 1명이 글자 없는 가격판을 올려다보는 모습으로 다시 그려줘
+
+──────────────── 2번 (기름 넣는 장면) ────────────────
+Photorealistic vertical photo, 4:5 ratio. Close view of one (1) hand holding a fuel nozzle filling a car at a gas pump with blank display. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one hand, one nozzle, one car.
+✅ 확인: 주유 노즐을 든 손 1개이고 계기판에 숫자가 없나요?
+↻ 틀리면: 주유 노즐로 차에 기름 넣는 손 1개, 숫자·글자 없이 다시 그려줘

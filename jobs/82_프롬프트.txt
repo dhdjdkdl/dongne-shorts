@@ -1,0 +1,15 @@
+[82 쿠폰은 왜 일부러 귀찮게 만들까?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 82 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 쿠폰을 챙기는 손님) ────────────────
+Photorealistic vertical photo, 4:5 ratio. At a Korean supermarket checkout, one (1) shopper searches through a smartphone while holding one (1) carton of milk, the cashier waiting. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one shopper with a phone and a milk carton, one cashier.
+✅ 확인: 계산대에서 우유를 든 손님 1명이 폰을 뒤지나요? 우유갑에 글자가 없나요?
+↻ 틀리면: 마트 계산대에서 무늬 없는 우유를 든 손님 1명이 폰을 뒤지고 계산원 1명이 기다리는 모습으로 다시 그려줘
+
+──────────────── 2번 (그냥 사는 손님) ────────────────
+Photorealistic vertical photo, 4:5 ratio. One (1) busy shopper in work clothes quickly puts one (1) carton of milk into a basket without looking at a phone. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one hurried shopper, one milk carton.
+✅ 확인: 바쁜 손님 1명이 우유를 바로 담나요?
+↻ 틀리면: 바쁜 직장인 1명이 폰을 보지 않고 우유를 장바구니에 담는 모습, 글자 없이 다시 그려줘

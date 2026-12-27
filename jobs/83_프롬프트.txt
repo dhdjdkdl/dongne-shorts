@@ -1,0 +1,15 @@
+[83 마트는 왜 더 싼 자기 상품을 밀까?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 83 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 진열대 앞 손님) ────────────────
+Photorealistic vertical photo, 4:5 ratio. A Korean supermarket snack aisle, one (1) shopper compares two (2) plain snack bags, one held in each hand, blank packaging. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one shopper holding two plain bags.
+✅ 확인: 손님 1명이 무늬 없는 과자 2봉지를 비교하나요?
+↻ 틀리면: 마트 과자 코너에서 손님 1명이 글자 없는 과자 2봉지를 비교하는 모습으로 다시 그려줘
+
+──────────────── 2번 (눈높이 진열) ────────────────
+Photorealistic vertical photo, 4:5 ratio. A Korean supermarket shelf at eye level filled with one (1) row of identical plain packages, one (1) staff member arranging them. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one staff member arranging identical plain packages.
+✅ 확인: 눈높이에 같은 포장이 한 줄로 있고 직원 1명이 정리하나요?
+↻ 틀리면: 마트 눈높이 선반에 똑같은 무지 포장 한 줄을 직원 1명이 정리하는 모습으로 다시 그려줘
