@@ -116,6 +116,12 @@
    "bg": "chicago.png",
    "link": "https://www.instagram.com/reel/Dhb2irEiPtc/",
    "at": "2026-12-27 02:27"
+  },
+  {
+   "id": "018",
+   "bg": "los-angeles.png",
+   "link": "https://www.instagram.com/reel/DhebRg4Awra/",
+   "at": "2026-12-28 02:26"
   }
  ],
  "used_aircraft": [
@@ -137,15 +143,5 @@
   "cargo"
  ],
  "bg_queue": [],
- "last_path": "-1:curve",
- "review": {
-  "status": "publishing",
-  "id": "018",
-  "job": "018_비행기_los-angeles.json",
-  "video": "꾹멈춰_018_비행기_los-angeles.mp4",
-  "run_id": 52044182217,
-  "publish_at": "2026-12-28T11:00:00+09:00",
-  "job_sha256": "09d75557caab11ecc5b47a6cf8207d6be8b9fd82426dfec0be6a420b7ec1d2d9",
-  "video_sha256": "be65c4f6023c8e682ee1af38e59d0b824b9ca391c27d306de63d6cc988790c77"
- }
+ "last_path": "-1:curve"
 }
