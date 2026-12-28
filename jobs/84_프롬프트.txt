@@ -1,0 +1,15 @@
+[84 주방에 화면을 달았더니 음식이 더 맛있어졌다?] ChatGPT 사진 프롬프트
+사진 2장. 다 뽑으면 이 봇에게 1번, 2번 순서로 보내기
+(사진 설명에 84 이라고 적으면 확실해요)
+
+──────────────── 1번 (첫 장면 · 화면을 보는 요리사) ────────────────
+Photorealistic vertical photo, 4:5 ratio. A small Korean restaurant kitchen, one (1) cook at a griddle glancing at one (1) tablet mounted on the wall that shows a plain video view of two (2) seated customers. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one cook, one wall tablet showing two seated customers.
+✅ 확인: 요리사 1명이 벽의 태블릿 1대를 보고, 화면에 손님 2명만 있나요? 글자가 없나요?
+↻ 틀리면: 작은 식당 주방에서 요리사 1명이 벽의 태블릿으로 앉아 있는 손님 2명을 보는 모습, 화면 글자 없이 다시 그려줘
+
+──────────────── 2번 (접시를 건네는 요리사) ────────────────
+Photorealistic vertical photo, 4:5 ratio. At a small restaurant counter, one (1) cook hands one (1) plate of food to one (1) smiling customer through an open kitchen window. Realistic smartphone photo, natural proportions, physically plausible layout. No readable text, no company names, no brand logos, no watermarks.
+Must show: one cook, one customer, one plate.
+✅ 확인: 요리사 1명이 열린 주방 창으로 손님 1명에게 접시 1개를 건네나요?
+↻ 틀리면: 열린 주방 창으로 요리사 1명이 웃는 손님 1명에게 접시 1개를 건네는 모습, 글자 없이 다시 그려줘
