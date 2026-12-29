@@ -123,6 +123,12 @@
    "bg": "los-angeles.png",
    "link": "https://www.instagram.com/reel/DhebRg4Awra/",
    "at": "2026-12-28 02:26"
+  },
+  {
+   "id": "019",
+   "bg": "san-francisco.png",
+   "link": "https://www.instagram.com/reel/Dhg_-MuBKvr/",
+   "at": "2026-12-29 02:26"
   }
  ],
  "used_aircraft": [
@@ -145,15 +151,5 @@
   "narrowbody"
  ],
  "bg_queue": [],
- "last_path": "0:curve",
- "review": {
-  "status": "publishing",
-  "id": "019",
-  "job": "019_비행기_san-francisco.json",
-  "video": "꾹멈춰_019_비행기_san-francisco.mp4",
-  "run_id": 52209351160,
-  "publish_at": "2026-12-29T11:00:00+09:00",
-  "job_sha256": "40fa61c36b72108143e8b4cc75d8dff21a52731d1afe1d0cdaa97b729d84a1b8",
-  "video_sha256": "efe86f609294e2f021c2e4f2abab68809657d27189e8ab08dfd2e62f436704c3"
- }
+ "last_path": "0:curve"
 }
