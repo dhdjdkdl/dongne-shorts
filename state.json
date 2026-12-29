@@ -739,7 +739,16 @@
    "status": "done",
    "since": 1798315444.7475092,
    "done_at": "2026-12-27 13:29",
-   "check": "🔎 소리 점검 통과 (끝 잡음 없음, 대본에 없는 말 없음)"
+   "check": "🔎 소리 점검 통과 (끝 잡음 없음, 대본에 없는 말 없음)",
+   "youtube": "kojLKSVo81A",
+   "yt_comment": "UgxnSWMT3xkfHK3fHcJ4AaABAg",
+   "yt_playlist": "유니클로의 비밀",
+   "instagram": "https://www.instagram.com/reel/DhhEAwtNdyn/",
+   "ig_id": "17926743489533603",
+   "threads": "https://www.threads.com/@town.econ/post/DhhEH3kBH0e",
+   "th_id": "18148047955616419",
+   "ig_comment": "17924106072538633",
+   "th_comment": "18174370672471302"
   },
   "62": {
    "announced": true,
@@ -882,7 +891,6 @@
   "n": 2
  },
  "publish_queue": [
-  "59",
   "62",
   "64",
   "65",
@@ -894,7 +902,7 @@
   "71",
   "73"
  ],
- "last_slot": 1798459200,
+ "last_slot": 1798513200,
  "media_groups": {
   "14387021628709381": {
    "jid": "57",
