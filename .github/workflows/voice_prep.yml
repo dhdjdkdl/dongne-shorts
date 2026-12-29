@@ -38,7 +38,7 @@ jobs:
             f=$(ls jobs/${j}_*.json | head -1)
             echo "=== $j $f"
             python -u render.py "$f" || echo "!!! $j 실패"
-            cat work/$j/full_raw.wav.voice 2>/dev/null; echo
+            cat work/$j/full_raw.wav.voice 2>/dev/null || true; echo
           done
       - name: Save voice
         env:
