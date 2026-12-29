@@ -153,5 +153,15 @@
   "turboprop"
  ],
  "bg_queue": [],
- "last_path": "0:straight"
+ "last_path": "0:straight",
+ "review": {
+  "status": "ready",
+  "id": "020",
+  "job": "020_비행기_seattle.json",
+  "video": "꾹멈춰_020_비행기_seattle.mp4",
+  "run_id": 52432825370,
+  "publish_at": "2026-12-30T11:00:00+09:00",
+  "job_sha256": "137f97c34f6732a174cabe394e2f3ba006ca88f79dec7a991cb4c2f842697d92",
+  "video_sha256": "d55c8b7a9464874428532e671c30f7a14389ef813694d36c9e5f4fda48ead17f"
+ }
 }
