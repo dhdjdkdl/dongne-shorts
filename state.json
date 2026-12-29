@@ -849,27 +849,31 @@
   },
   "76": {
    "announced": true,
-   "status": "held",
-   "since": 1798384227.364116
+   "status": "done",
+   "since": 1798384227.364116,
+   "done_at": "2026-12-29 15:54",
+   "check": "🔎 소리 점검 통과 (끝 잡음 없음, 대본에 없는 말 없음)"
   },
   "77": {
    "announced": true,
-   "status": "held",
-   "since": 1798384227.364134
+   "status": "done",
+   "since": 1798384227.364134,
+   "done_at": "2026-12-29 15:55",
+   "check": "🔎 소리 점검 통과 (끝 잡음 없음, 대본에 없는 말 없음)"
   },
   "78": {
    "announced": true,
-   "status": "held",
+   "status": "failed",
    "since": 1798384227.3641517
   },
   "79": {
    "announced": true,
-   "status": "held",
+   "status": "failed",
    "since": 1798385435.9238
   },
   "80": {
    "announced": true,
-   "status": "held",
+   "status": "failed",
    "since": 1798385435.9238136
   },
   "82": {
@@ -917,7 +921,9 @@
   "63",
   "72",
   "74",
-  "75"
+  "75",
+  "76",
+  "77"
  ],
  "last_slot": 1798545600,
  "media_groups": {
