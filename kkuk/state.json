@@ -155,7 +155,7 @@
  "bg_queue": [],
  "last_path": "0:straight",
  "review": {
-  "status": "ready",
+  "status": "publishing",
   "id": "020",
   "job": "020_비행기_seattle.json",
   "video": "꾹멈춰_020_비행기_seattle.mp4",
