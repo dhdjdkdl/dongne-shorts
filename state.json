@@ -768,7 +768,16 @@
    "status": "done",
    "since": 1798382527.563729,
    "done_at": "2026-12-27 14:50",
-   "check": "🔎 소리 점검 통과 (끝 잡음 없음, 대본에 없는 말 없음)"
+   "check": "🔎 소리 점검 통과 (끝 잡음 없음, 대본에 없는 말 없음)",
+   "youtube": "HGxWX1ZE4EQ",
+   "yt_comment": "UgyFf_c7fYoP9uVUz3N4AaABAg",
+   "yt_playlist": "할인·서비스에 숨은 계산",
+   "instagram": "https://www.instagram.com/reel/Dhjoy02BQ4V/",
+   "ig_id": "18678051346007457",
+   "threads": "https://www.threads.com/@town.econ/post/Dhjo50PNupp",
+   "th_id": "18109798586397934",
+   "ig_comment": "18426645493085455",
+   "th_comment": "18112265738360158"
   },
   "65": {
    "announced": true,
@@ -911,7 +920,6 @@
   "n": 2
  },
  "publish_queue": [
-  "64",
   "65",
   "66",
   "67",
@@ -928,7 +936,7 @@
   "77",
   "78"
  ],
- "last_slot": 1798545600,
+ "last_slot": 1798599600,
  "media_groups": {
   "14387021628709381": {
    "jid": "57",
