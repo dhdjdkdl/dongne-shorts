@@ -1,5 +1,5 @@
 {
- "next": 21,
+ "next": 22,
  "used_bg": [
   "blouberg_sunrise_2",
   "ahornsteig",
@@ -20,7 +20,8 @@
   "chicago.png",
   "los-angeles.png",
   "san-francisco.png",
-  "seattle.png"
+  "seattle.png",
+  "honolulu.png"
  ],
  "posts": [
   {
@@ -156,8 +157,9 @@
   "regional",
   "cargo",
   "narrowbody",
-  "turboprop"
+  "turboprop",
+  "delta"
  ],
  "bg_queue": [],
- "last_path": "0:straight"
+ "last_path": "1:straight"
 }
