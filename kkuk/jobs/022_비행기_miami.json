@@ -1,0 +1,65 @@
+{
+  "id": "022",
+  "title": "STOP THAT PLANE!",
+  "model": {
+    "procedural": "airplane",
+    "variant": "narrowbody",
+    "livery": [
+      0.03,
+      0.13,
+      0.72
+    ],
+    "length_m": 38,
+    "gear_down": false
+  },
+  "background": {
+    "png": "miami.png",
+    "label": "Miami, USA",
+    "country": "USA",
+    "flag": "us.png",
+    "caption_flag": "🇺🇸",
+    "caption_place": "Miami, USA",
+    "source": "AI-generated",
+    "sky_bottom": 0.6484,
+    "category": "real_city",
+    "variation": {
+      "flip": false,
+      "zoom": 1.06,
+      "pan": 0.33,
+      "tone": "warm"
+    }
+  },
+  "motion": {
+    "duration_s": 4.5,
+    "start_s": 0.0,
+    "pass_s": 3.84,
+    "from": [
+      -37.9,
+      330,
+      26.0
+    ],
+    "to": [
+      11.3,
+      -20,
+      14.0
+    ],
+    "target_distance_m": 62,
+    "rotation": {
+      "roll": -6
+    },
+    "ease": 0.2,
+    "curve": {
+      "offset_m": -10,
+      "until": 0.77,
+      "bank_deg": 14
+    }
+  },
+  "text": {
+    "top": "STOP THAT PLANE!",
+    "sub": "Tap when it fits the red outline",
+    "perfect": "PERFECT!",
+    "hook": "MOST PEOPLE MISS THIS",
+    "cta": "How many tries did it take?\nComment a number ↓"
+  },
+  "caption": "Stopped it on try #__? Drop your number. ✈️\nTap when the plane fits the red outline.\nTag a friend who can't stop it 👀\n\n#PauseChallenge #TimingChallenge #ReflexTest #Aviation"
+}
