@@ -137,6 +137,12 @@
    "bg": "seattle.png",
    "link": "https://www.instagram.com/reel/DhjksWpBDC-/",
    "at": "2026-12-30 02:25"
+  },
+  {
+   "id": "021",
+   "bg": "honolulu.png",
+   "link": "https://www.instagram.com/reel/DhmJvMeq5X6/",
+   "at": "2026-12-31 02:27"
   }
  ],
  "used_aircraft": [
@@ -161,15 +167,5 @@
   "delta"
  ],
  "bg_queue": [],
- "last_path": "1:straight",
- "review": {
-  "status": "publishing",
-  "id": "021",
-  "job": "021_비행기_honolulu.json",
-  "video": "꾹멈춰_021_비행기_honolulu.mp4",
-  "run_id": 52662386169,
-  "publish_at": "2026-12-31T11:00:00+09:00",
-  "job_sha256": "0c8a5614eeb6fd2ad9ba2ce50bcaf9a484ab7b910b2e675a2b90af18d0576442",
-  "video_sha256": "4808361681efacbbc6a75003a2b99a53bbd21f7779cac6d3346fe96c655bd01a"
- }
+ "last_path": "1:straight"
 }
