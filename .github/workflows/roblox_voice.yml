@@ -25,11 +25,11 @@ jobs:
       - env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           VOICE: ${{ inputs.voice }}
-        run: python3 roblox/voice.py
+        run: OUT=money python3 roblox/voice.py
       - name: 저장
         run: |
           git config user.name github-actions
           git config user.email github-actions@github.com
-          git add roblox/voice.wav roblox/voice_words.json
+          git add roblox/money.wav roblox/money_words.json
           git commit -q -m "roblox: 음성 [skip ci]"
           git pull -q --rebase && git push -q
