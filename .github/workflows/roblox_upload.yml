@@ -1,0 +1,45 @@
+name: roblox (홍보 릴스 올리기)
+
+# 손으로 실행할 때만. 예약 없음.
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: "roblox/ 안의 mp4 파일 이름"
+        required: true
+      caption:
+        description: "roblox/ 안의 캡션 파일 이름"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: roblox-upload
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: 인스타에 릴스 올리기
+        env:
+          KKUK_IG_TOKEN: ${{ secrets.KKUK_IG_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VIDEO: ${{ inputs.video }}
+          CAPTION: ${{ inputs.caption }}
+        run: python3 roblox/upload.py "$VIDEO" "$CAPTION"
+      - name: 기록 저장
+        if: always()
+        run: |
+          [ -f roblox/posted.json ] || exit 0
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add roblox/posted.json
+          git commit -m "roblox: 게시 기록 [skip ci]" || exit 0
+          git pull --rebase && git push
