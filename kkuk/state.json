@@ -169,5 +169,15 @@
   "narrowbody"
  ],
  "bg_queue": [],
- "last_path": "-1:curve"
+ "last_path": "-1:curve",
+ "review": {
+  "status": "ready",
+  "id": "022",
+  "job": "022_비행기_miami.json",
+  "video": "꾹멈춰_022_비행기_miami.mp4",
+  "run_id": 52886210828,
+  "publish_at": "2027-01-01T11:00:00+09:00",
+  "job_sha256": "26ea1f2e302e3cfc9fbf1719991b799d711d2a98b1bf2fd79415f4515263a8e7",
+  "video_sha256": "795c4baf8ae2822d4f82584169d59030fc397aefe5274e5920ec56a8fa5f4ac1"
+ }
 }
