@@ -171,7 +171,7 @@
  "bg_queue": [],
  "last_path": "-1:curve",
  "review": {
-  "status": "ready",
+  "status": "held",
   "id": "022",
   "job": "022_비행기_miami.json",
   "video": "꾹멈춰_022_비행기_miami.mp4",
