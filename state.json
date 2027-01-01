@@ -848,7 +848,16 @@
    "status": "done",
    "since": 1798383632.8337615,
    "done_at": "2026-12-27 15:05",
-   "check": "🔎 소리 점검 통과 (끝 잡음 없음, 대본에 없는 말 없음)"
+   "check": "🔎 소리 점검 통과 (끝 잡음 없음, 대본에 없는 말 없음)",
+   "youtube": "ovEbPTc5CKI",
+   "yt_comment": "Ugw5GaSpl1FFCHcFapd4AaABAg",
+   "yt_playlist": "동네 가게는 왜 사라질까",
+   "instagram": "https://www.instagram.com/reel/DhpwLb5ho_M/",
+   "ig_id": "18124798012785929",
+   "threads": "https://www.threads.com/@town.econ/post/DhpwSjBpPgt",
+   "th_id": "18037019354870663",
+   "ig_comment": "18093896798294421",
+   "th_comment": "18001829277115788"
   },
   "70": {
    "announced": true,
@@ -966,7 +975,6 @@
   "n": 2
  },
  "publish_queue": [
-  "69",
   "70",
   "71",
   "73",
@@ -983,7 +991,7 @@
   "83",
   "84"
  ],
- "last_slot": 1798772400,
+ "last_slot": 1798804800,
  "media_groups": {
   "14387021628709381": {
    "jid": "57",
