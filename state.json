@@ -864,7 +864,16 @@
    "status": "done",
    "since": 1798383632.833782,
    "done_at": "2026-12-27 15:08",
-   "check": "🔎 소리 점검 통과 (끝 잡음 없음, 대본에 없는 말 없음)"
+   "check": "🔎 소리 점검 통과 (끝 잡음 없음, 대본에 없는 말 없음)",
+   "youtube": "2pBUz8yD33E",
+   "yt_comment": "UgzSfSPG7RHzx19ShQF4AaABAg",
+   "yt_playlist": "사장님의 숨은 계산",
+   "instagram": "https://www.instagram.com/reel/DhrXOJ8P5xC/",
+   "ig_id": "18350515291259636",
+   "threads": "https://www.threads.com/@town.econ/post/DhrXWXrOzhe",
+   "th_id": "18138965416841856",
+   "ig_comment": "18111694481361230",
+   "th_comment": "17897975970453680"
   },
   "71": {
    "announced": true,
@@ -975,7 +984,6 @@
   "n": 2
  },
  "publish_queue": [
-  "70",
   "71",
   "73",
   "63",
@@ -991,7 +999,7 @@
   "83",
   "84"
  ],
- "last_slot": 1798804800,
+ "last_slot": 1798858800,
  "media_groups": {
   "14387021628709381": {
    "jid": "57",
